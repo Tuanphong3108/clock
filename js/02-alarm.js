@@ -239,6 +239,7 @@
 
   function alarmSubLabel(a) {
     if (a.days === 0) {
+      if (a.enabled && a.snoozeAt > Date.now()) return 'Hôm nay';
       return a.enabled ? oneShotLabel(a.hour, a.minute) : 'Chưa lên lịch';
     }
     return daysLabel(a.days);
@@ -425,10 +426,19 @@
       openBtn.onclick = () => openAlarmSheet(a);
 
       const nowMs = Date.now();
+      const snoozed = a.enabled && a.snoozeAt > nowMs;
       const nextMs = nextAlarmTriggerMs(a, nowMs);
-      if (a.enabled && nextMs > nowMs && (nextMs - nowMs) <= 4 * 3600_000) {
+      if (snoozed || (a.enabled && nextMs > nowMs && (nextMs - nowMs) <= 4 * 3600_000)) {
         const skipRow = document.createElement('div');
         skipRow.className = 'alarm-skip-row';
+        if (snoozed) {
+          const d = new Date(a.snoozeAt);
+          const chip = document.createElement('span');
+          chip.className = 'alarm-snooze-chip';
+          chip.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">snooze</span><span></span>';
+          chip.lastElementChild.textContent = `Hoãn đến ${fmtTime(d.getHours(), d.getMinutes())}`;
+          skipRow.append(chip);
+        }
         const skipBtn = document.createElement('button');
         skipBtn.type = 'button';
         skipBtn.className = 'alarm-skip-btn';
@@ -437,7 +447,7 @@
           e.stopPropagation();
           ClockBridge.haptic('tick');
           Alarms.skip(a.id, nextMs);
-          toast(`Đã bỏ qua báo thức ${fmtTime(a.hour, a.minute)}`);
+          toast(snoozed ? 'Đã huỷ hoãn báo thức' : `Đã bỏ qua báo thức ${fmtTime(a.hour, a.minute)}`);
           renderAlarms();
         };
         skipRow.append(skipBtn);
@@ -892,6 +902,34 @@
     }
   }
 
+  // Thao tác dùng chung cho thẻ trong app và nút trên thông báo Live Update
+  function timerToggle(t) {
+    t.running = !t.running;
+    if (t.running) t.endAt = Date.now() + t.remMs;
+  }
+  function timerReset(t) {
+    t.running = false;
+    t.totalMs = t.origMs;
+    t.remMs = t.origMs;
+  }
+  function timerAddMin(t) {
+    t.totalMs += 60000;
+    t.remMs += 60000;
+    if (t.running) t.endAt += 60000;
+  }
+  // Bộ hẹn giờ mà thông báo Live Update đang hiển thị (cùng cách chọn với syncTimerLiveNotif)
+  const liveTimer = () => timers.filter(t => t.running).sort((a, b) => a.endAt - b.endAt)[0]
+    || (timers.some(t => t.expired) ? null : timers[0]);
+  window.__onLiveTimer = op => {
+    const t = liveTimer();
+    if (!t || t.expired) return;
+    if (op === 'toggle') timerToggle(t);
+    else if (op === 'reset') timerReset(t);
+    else if (op === 'add') timerAddMin(t);
+    renderTimers();
+    syncTimerLiveNotif();
+  };
+
   function paintTimerInput() {
     const s = timerDigits.padStart(6, '0');
     $('#t-hh').textContent = s.slice(0, 2);
@@ -1020,8 +1058,7 @@
           <button type="button" class="timer-ring-toggle"><span class="material-symbols-rounded">${t.running ? 'pause' : 'play_arrow'}</span></button>
         </div>`;
       ring.querySelector('.timer-ring-toggle').onclick = () => {
-        t.running = !t.running;
-        if (t.running) t.endAt = Date.now() + t.remMs;
+        timerToggle(t);
         renderTimers();
         syncTimerLiveNotif();
       };
@@ -1031,9 +1068,7 @@
       const add = document.createElement('button');
       add.type = 'button'; add.className = 'timer-add-min'; add.textContent = '+1:00';
       add.onclick = () => {
-        t.totalMs += 60000;
-        t.remMs += 60000;
-        if (t.running) t.endAt += 60000;
+        timerAddMin(t);
         renderTimers();
         syncTimerLiveNotif();
       };
@@ -1041,9 +1076,7 @@
       rst.type = 'button'; rst.className = 'timer-reset-btn';
       rst.innerHTML = '<span class="material-symbols-rounded">replay</span>';
       rst.onclick = () => {
-        t.running = false;
-        t.totalMs = t.origMs;
-        t.remMs = t.origMs;
+        timerReset(t);
         renderTimers();
         syncTimerLiveNotif();
       };
@@ -1138,8 +1171,7 @@
       return card;
     }));
   }
-  $('#sw-main-btn').onclick = () => {
-    ClockBridge.haptic('tick');
+  function swToggle() {
     if (swRunning) {
       swElapsed += Date.now() - swStartAt;
       swRunning = false;
@@ -1149,13 +1181,19 @@
     }
     renderSwControls();
     syncSwLiveNotif();
-  };
-  $('#sw-reset-btn').onclick = () => {
+  }
+  function swReset() {
     swRunning = false; swElapsed = 0; swLaps = [];
     $('#sw-time').textContent = '00:00.00';
     renderSwControls();
     renderLaps();
     syncSwLiveNotif();
+  }
+  $('#sw-main-btn').onclick = () => { ClockBridge.haptic('tick'); swToggle(); };
+  $('#sw-reset-btn').onclick = swReset;
+  window.__onLiveStopwatch = op => {
+    if (op === 'toggle') swToggle();
+    else if (op === 'reset') swReset();
   };
   $('#sw-lap-btn').onclick = () => {
     const total = swElapsed + (swRunning ? Date.now() - swStartAt : 0);

@@ -1,4 +1,6 @@
-- Thêm 4 âm thanh có sẵn cho báo thức: Bình minh, Chuông gió, Marimba, Điện tử
-- Thêm 4 âm thanh riêng cho hẹn giờ: Ting, Nhà bếp, Bong bóng, Nhịp
-- Chạm vào âm thanh để nghe thử
-- Sửa nút/cử chỉ back thoát thẳng ra màn hình chính: giờ lùi từng lớp, về tab Chuông báo rồi mới thoát
+- Công tắc bật/tắt giống Media Player (màu và icon theo token mặc định)
+- Báo lại: báo thức 1 lần vẫn giữ bật, thẻ hiện "Hoãn đến HH:MM" kèm nút Bỏ qua; thông báo cũng vậy
+- Bỏ qua khi đang hoãn chỉ huỷ lần hoãn, không bỏ lần reo các ngày sau
+- Live Update Bấm giờ: thêm nút Tạm dừng/Tiếp tục và Đặt lại
+- Live Update Hẹn giờ: thêm nút +1:00, Tạm dừng/Tiếp tục và Đặt lại
+- Đóng app thì tự gỡ thông báo Bấm giờ/Hẹn giờ vì bộ đếm đã dừng theo

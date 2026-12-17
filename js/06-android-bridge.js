@@ -36,6 +36,7 @@
     skip: (id, nextTriggerMs) => {
       webAlarms = webAlarms.map(x => {
         if (x.id !== id) return x;
+        if (x.snoozeAt > Date.now()) return { ...x, snoozeAt: 0, enabled: x.days ? x.enabled : false };
         if (!x.days) return { ...x, enabled: false, skipUntil: 0 };
         return { ...x, skipUntil: (nextTriggerMs || Date.now()) + 1000 };
       });

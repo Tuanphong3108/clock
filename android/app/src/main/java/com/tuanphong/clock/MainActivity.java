@@ -45,6 +45,8 @@ public class MainActivity extends Activity {
     private static final String LIVE_CHANNEL_ID = "live_timers";
     private static final int NOTIF_ID_STOPWATCH = 100;
     private static final int NOTIF_ID_TIMER = 101;
+    private static final String ACTION_LIVE = "com.tuanphong.clock.LIVE_ACTION";
+    private BroadcastReceiver liveActionReceiver;
 
     private WebView web;
     private AudioManager audioManager;
@@ -134,6 +136,16 @@ public class MainActivity extends Activity {
         };
         ContextCompat.registerReceiver(this, timerStopReceiver, new IntentFilter(RingActivity.TIMER_STOP), ContextCompat.RECEIVER_NOT_EXPORTED);
 
+        liveActionReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                String target = intent.getStringExtra("target"), op = intent.getStringExtra("op");
+                if (target == null || op == null || !op.matches("toggle|reset|add")) return;
+                if ("stopwatch".equals(target)) evalJs("window.__onLiveStopwatch && window.__onLiveStopwatch('" + op + "')");
+                else if ("timer".equals(target)) evalJs("window.__onLiveTimer && window.__onLiveTimer('" + op + "')");
+            }
+        };
+        ContextCompat.registerReceiver(this, liveActionReceiver, new IntentFilter(ACTION_LIVE), ContextCompat.RECEIVER_NOT_EXPORTED);
+
         alarmChangedReceiver = new BroadcastReceiver() {
             @Override public void onReceive(Context context, Intent intent) {
                 evalJs("window.__onAlarmChanged && window.__onAlarmChanged()");
@@ -169,6 +181,13 @@ public class MainActivity extends Activity {
         }
         if (timerStopReceiver != null) {
             try { unregisterReceiver(timerStopReceiver); } catch (Exception ignored) {}
+        }
+        if (liveActionReceiver != null) {
+            try { unregisterReceiver(liveActionReceiver); } catch (Exception ignored) {}
+        }
+        // Trạng thái bộ đếm nằm trong WebView, đóng app là mất: bỏ thông báo để nút bấm không thành nút chết
+        if (notificationManager != null) {
+            try { notificationManager.cancel(NOTIF_ID_STOPWATCH); notificationManager.cancel(NOTIF_ID_TIMER); } catch (Exception ignored) {}
         }
         if (alarmChangedReceiver != null) {
             try { unregisterReceiver(alarmChangedReceiver); } catch (Exception ignored) {}
@@ -239,6 +258,11 @@ public class MainActivity extends Activity {
         ch.enableVibration(false);
         ch.setShowBadge(false);
         notificationManager.createNotificationChannel(ch);
+    }
+
+    private PendingIntent liveActionIntent(String target, String op, int reqCode) {
+        Intent i = new Intent(ACTION_LIVE).setPackage(getPackageName()).putExtra("target", target).putExtra("op", op);
+        return PendingIntent.getBroadcast(this, reqCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private PendingIntent openAppIntent(int reqCode) {
@@ -437,7 +461,9 @@ public class MainActivity extends Activity {
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setVisibility(Notification.VISIBILITY_PUBLIC)
-                    .setContentIntent(openAppIntent(NOTIF_ID_STOPWATCH));
+                    .setContentIntent(openAppIntent(NOTIF_ID_STOPWATCH))
+                    .addAction(0, running ? "Tạm dừng" : "Tiếp tục", liveActionIntent("stopwatch", "toggle", 410))
+                    .addAction(0, "Đặt lại", liveActionIntent("stopwatch", "reset", 411));
             if (running) {
                 nb.setWhen(baseEpochMs).setShowWhen(true).setUsesChronometer(true);
             } else {
@@ -466,7 +492,10 @@ public class MainActivity extends Activity {
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setVisibility(Notification.VISIBILITY_PUBLIC)
-                    .setContentIntent(openAppIntent(NOTIF_ID_TIMER));
+                    .setContentIntent(openAppIntent(NOTIF_ID_TIMER))
+                    .addAction(0, "+1:00", liveActionIntent("timer", "add", 420))
+                    .addAction(0, running ? "Tạm dừng" : "Tiếp tục", liveActionIntent("timer", "toggle", 421))
+                    .addAction(0, "Đặt lại", liveActionIntent("timer", "reset", 422));
             if (running) {
                 nb.setWhen(endEpochMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true);
             } else {
