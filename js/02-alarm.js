@@ -29,7 +29,7 @@
   let settings = ClockBridge.getSettings();
   let currentTab = 'alarm';
   let worldClocks = readJson('clock-world-cities', [{ name: 'Washington D.C.', tz: 'America/New_York' }]);
-  let customSounds = readJson('clock-custom-sounds', []);
+  let customSounds = (ClockBridge.isAndroid && ClockBridge.listCustomAudios()) || readJson('clock-custom-sounds', []);
 
   // --- IndexedDB storage cho file âm thanh tải lên (tránh giới hạn 5MB của localStorage) ---
   function openAudioDb() {
@@ -73,6 +73,7 @@
   let previewAudio = null;
   let previewUrl = null;
   function stopPreview() {
+    if (ClockBridge.isAndroid) ClockBridge.stopAudioPreview();
     if (previewAudio) {
       try { previewAudio.pause(); previewAudio.src = ''; } catch {}
       previewAudio = null;
@@ -86,6 +87,11 @@
     stopPreview();
     if (id === 'silent') return false;
     if (id && id.startsWith('custom_')) {
+      if (ClockBridge.isAndroid) {
+        const ok = ClockBridge.previewCustomAudio(id);
+        if (ok && maxMs > 0) setTimeout(stopPreview, maxMs);
+        return ok;
+      }
       try {
         const blob = await getAudioBlob(id);
         if (!blob) return false;
@@ -739,6 +745,10 @@
     }
   }
   function renderSounds() {
+    if (ClockBridge.isAndroid) {
+      const nativeList = ClockBridge.listCustomAudios();
+      if (Array.isArray(nativeList)) customSounds = nativeList;
+    }
     const mkRow = (id, name, isCustom) => {
       const row = document.createElement('div');
       row.className = 'sound-row';
@@ -764,9 +774,14 @@
         del.innerHTML = '<span class="material-symbols-rounded">delete</span>';
         del.onclick = e => {
           e.stopPropagation();
-          customSounds = customSounds.filter(x => x.id !== id);
-          writeJson('clock-custom-sounds', customSounds);
-          deleteAudioBlob(id);
+          if (ClockBridge.isAndroid) {
+            ClockBridge.deleteCustomAudio(id);
+            customSounds = ClockBridge.listCustomAudios() || customSounds.filter(x => x.id !== id);
+          } else {
+            customSounds = customSounds.filter(x => x.id !== id);
+            writeJson('clock-custom-sounds', customSounds);
+            deleteAudioBlob(id);
+          }
           if (soundPickCurrent === id) {
             soundPickCurrent = 'default';
             if (soundPickCb) soundPickCb('default');
@@ -790,9 +805,21 @@
   }
   $('#sound-back').onclick = closeSoundPicker;
   $('#sound-add-btn').onclick = () => {
+    if (ClockBridge.isAndroid && ClockBridge.pickCustomAudio()) return;
     $('#sound-file-input').value = '';
     $('#sound-file-input').click();
   };
+  window.__onAndroidAudioPicked = item => {
+    if (!item || !item.id) return;
+    const nativeList = ClockBridge.listCustomAudios();
+    customSounds = Array.isArray(nativeList) ? nativeList : [item, ...customSounds.filter(x => x.id !== item.id)];
+    soundPickCurrent = item.id;
+    if (soundPickCb) soundPickCb(item.id);
+    renderSounds();
+    playSoundById(item.id, 3000);
+    toast('Đã thêm âm thanh: ' + (item.name || 'Âm thanh tuỳ chỉnh'));
+  };
+  window.__onAndroidAudioError = () => toast('Không lưu được file âm thanh này');
   $('#sound-file-input').onchange = async e => {
     const f = e.target.files?.[0];
     if (!f) return;
