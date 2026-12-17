@@ -29,11 +29,83 @@
   let settings = ClockBridge.getSettings();
   let currentTab = 'alarm';
   let worldClocks = readJson('clock-world-cities', [{ name: 'Washington D.C.', tz: 'America/New_York' }]);
+  let customSounds = readJson('clock-custom-sounds', []);
+
+  // --- IndexedDB storage cho file âm thanh tải lên (tránh giới hạn 5MB của localStorage) ---
+  function openAudioDb() {
+    return new Promise((resolve, reject) => {
+      try {
+        const req = indexedDB.open('clock-audio-db', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('sounds')) db.createObjectStore('sounds');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } catch (e) { reject(e); }
+    });
+  }
+  async function saveAudioBlob(id, blob) {
+    const db = await openAudioDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('sounds', 'readwrite');
+      tx.objectStore('sounds').put(blob, id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function getAudioBlob(id) {
+    const db = await openAudioDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('sounds', 'readonly');
+      const req = tx.objectStore('sounds').get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function deleteAudioBlob(id) {
+    try {
+      const db = await openAudioDb();
+      const tx = db.transaction('sounds', 'readwrite');
+      tx.objectStore('sounds').delete(id);
+    } catch {}
+  }
+  let previewAudio = null;
+  let previewUrl = null;
+  function stopPreview() {
+    if (previewAudio) {
+      try { previewAudio.pause(); previewAudio.src = ''; } catch {}
+      previewAudio = null;
+    }
+    if (previewUrl) {
+      try { URL.revokeObjectURL(previewUrl); } catch {}
+      previewUrl = null;
+    }
+  }
+  async function playSoundById(id, maxMs = 4500) {
+    stopPreview();
+    if (id === 'silent') return false;
+    if (id && id.startsWith('custom_')) {
+      try {
+        const blob = await getAudioBlob(id);
+        if (!blob) return false;
+        previewUrl = URL.createObjectURL(blob);
+        previewAudio = new Audio(previewUrl);
+        previewAudio.volume = Math.max(0.05, Math.min(1, ClockBridge.getAlarmVolume() / Math.max(1, ClockBridge.getAlarmMaxVolume())));
+        await previewAudio.play();
+        if (maxMs > 0) setTimeout(stopPreview, maxMs);
+        return true;
+      } catch { return false; }
+    }
+    return false;
+  }
 
   // --- Helpers ---
   const pad = n => String(n).padStart(2, '0');
   const fmtTime = (h, m) => `${pad(h)}:${pad(m)}`;
   const soundName = id => {
+    const c = customSounds.find(x => x.id === id);
+    if (c) return c.name;
     const d = DEVICE_SOUNDS.find(x => x.id === id);
     return d ? d.name : 'Mặc định';
   };
@@ -563,6 +635,15 @@
   }
 
   function beepTimerDone() {
+    if (settings.timerSound === 'silent') {
+      toast('Đã hết giờ hẹn!');
+      return;
+    }
+    if (settings.timerSound && settings.timerSound.startsWith('custom_')) {
+      playSoundById(settings.timerSound, 6000);
+      toast('Đã hết giờ hẹn!');
+      return;
+    }
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = ctx.createOscillator(), g = ctx.createGain();
@@ -649,6 +730,7 @@
     $('#sound-page').hidden = false;
   }
   function closeSoundPicker() {
+    stopPreview();
     $('#sound-page').hidden = true;
     if (returnToAlarmSheet) {
       returnToAlarmSheet = false;
@@ -657,22 +739,78 @@
     }
   }
   function renderSounds() {
-    const mkRow = (id, name) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'sound-row';
-      b.innerHTML = `<span class="sound-ico"><span class="material-symbols-rounded">${id === 'silent' ? 'notifications_off' : 'notifications_active'}</span></span><span class="sound-name"></span>${id === soundPickCurrent ? '<span class="material-symbols-rounded sound-check">check_circle</span>' : ''}`;
-      b.querySelector('.sound-name').textContent = name;
-      b.onclick = () => {
+    const mkRow = (id, name, isCustom) => {
+      const row = document.createElement('div');
+      row.className = 'sound-row';
+      row.style.cursor = 'pointer';
+      const ico = document.createElement('span');
+      ico.className = 'sound-ico';
+      ico.innerHTML = `<span class="material-symbols-rounded">${id === 'silent' ? 'notifications_off' : (isCustom ? 'music_note' : 'notifications_active')}</span>`;
+      const label = document.createElement('span');
+      label.className = 'sound-name';
+      label.textContent = name;
+      row.append(ico, label);
+      if (id === soundPickCurrent) {
+        const chk = document.createElement('span');
+        chk.className = 'material-symbols-rounded sound-check';
+        chk.textContent = 'check_circle';
+        row.append(chk);
+      }
+      if (isCustom) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'icon-btn small';
+        del.setAttribute('aria-label', 'Xoá âm thanh');
+        del.innerHTML = '<span class="material-symbols-rounded">delete</span>';
+        del.onclick = e => {
+          e.stopPropagation();
+          customSounds = customSounds.filter(x => x.id !== id);
+          writeJson('clock-custom-sounds', customSounds);
+          deleteAudioBlob(id);
+          if (soundPickCurrent === id) {
+            soundPickCurrent = 'default';
+            if (soundPickCb) soundPickCb('default');
+          }
+          renderSounds();
+          toast('Đã xoá âm thanh');
+        };
+        row.append(del);
+      }
+      row.onclick = () => {
         soundPickCurrent = id;
         if (soundPickCb) soundPickCb(id);
         renderSounds();
+        if (isCustom) playSoundById(id, 4000);
         closeSoundPicker();
       };
-      return b;
+      return row;
     };
-    $('#sound-device-list').replaceChildren(...DEVICE_SOUNDS.map(s => mkRow(s.id, s.name)));
+    $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.name, true)));
+    $('#sound-device-list').replaceChildren(...DEVICE_SOUNDS.map(s => mkRow(s.id, s.name, false)));
   }
   $('#sound-back').onclick = closeSoundPicker;
+  $('#sound-add-btn').onclick = () => {
+    $('#sound-file-input').value = '';
+    $('#sound-file-input').click();
+  };
+  $('#sound-file-input').onchange = async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const id = 'custom_' + Date.now();
+    const name = f.name.replace(/\.[^.]+$/, '');
+    try {
+      await saveAudioBlob(id, f);
+      customSounds.unshift({ id, name });
+      writeJson('clock-custom-sounds', customSounds);
+      soundPickCurrent = id;
+      if (soundPickCb) soundPickCb(id);
+      renderSounds();
+      playSoundById(id, 3000);
+      toast('Đã thêm âm thanh: ' + name);
+    } catch {
+      toast('Không lưu được file âm thanh này');
+    }
+  };
 
   // --- SETTINGS ---
   function syncSettingsUI() {
