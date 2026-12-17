@@ -38,7 +38,6 @@
     isAndroid: !!A,
     getSettings: () => {
       const def = {
-        dismissMode: 'swipe',
         silenceAfterMinutes: 25,
         snoozeMinutes: 5,
         fadeInSeconds: 5,
@@ -70,6 +69,27 @@
       }
       return {};
     },
+    // Live Updates (Cảnh báo trực tiếp) cho Bấm giờ & Hẹn giờ
+    updateStopwatchNotification: (running, baseEpochMs, elapsedMs) => {
+      if (A && typeof A.updateStopwatchNotification === 'function') {
+        try { A.updateStopwatchNotification(!!running, Math.round(baseEpochMs), Math.round(elapsedMs)); } catch {}
+      }
+    },
+    cancelStopwatchNotification: () => {
+      if (A && typeof A.cancelStopwatchNotification === 'function') {
+        try { A.cancelStopwatchNotification(); } catch {}
+      }
+    },
+    updateTimerNotification: (running, endEpochMs, label, remainingMs) => {
+      if (A && typeof A.updateTimerNotification === 'function') {
+        try { A.updateTimerNotification(!!running, Math.round(endEpochMs), String(label || 'Hẹn giờ'), Math.round(remainingMs)); } catch {}
+      }
+    },
+    cancelTimerNotification: () => {
+      if (A && typeof A.cancelTimerNotification === 'function') {
+        try { A.cancelTimerNotification(); } catch {}
+      }
+    },
     getAlarmVolume: () => (A && typeof A.getAlarmVolume === 'function') ? A.getAlarmVolume() : webVol,
     getAlarmMaxVolume: () => (A && typeof A.getAlarmMaxVolume === 'function') ? Math.max(1, A.getAlarmMaxVolume()) : 100,
     setAlarmVolume: v => {
@@ -81,35 +101,6 @@
     },
     hasFullScreenIntentPermission: () => (A && typeof A.hasFullScreenIntentPermission === 'function') ? A.hasFullScreenIntentPermission() : true,
     openFullScreenIntentSettings: () => A && A.openFullScreenIntentSettings && A.openFullScreenIntentSettings(),
-    hasUsagePermission: () => (A && typeof A.hasUsagePermission === 'function') ? A.hasUsagePermission() : true,
-    openUsageSettings: () => A && A.openUsageSettings && A.openUsageSettings(),
-    getSleepUsageStats: () => {
-      if (A && typeof A.getSleepUsageStats === 'function') {
-        try { return JSON.parse(A.getSleepUsageStats()); } catch { return []; }
-      }
-      // Demo nhẹ trên web
-      return [
-        { dow: 3, minutes: 55, apps: [] },
-        { dow: 4, minutes: 72, apps: [] },
-        { dow: 5, minutes: 48, apps: [] },
-        { dow: 6, minutes: 94, apps: [] },
-        { dow: 0, minutes: 60, apps: [] },
-        { dow: 1, minutes: 40, apps: [] },
-        { dow: 2, minutes: 79, apps: [{ name: 'YouTube', minutes: 42 }, { name: 'Chrome', minutes: 25 }] },
-      ];
-    },
-    hasCalendarPermission: () => (A && typeof A.hasCalendarPermission === 'function') ? A.hasCalendarPermission() : true,
-    requestCalendarPermission: () => A && A.requestCalendarPermission && A.requestCalendarPermission(),
-    getUpcomingEvents: () => {
-      if (A && typeof A.getUpcomingEvents === 'function') {
-        try { return JSON.parse(A.getUpcomingEvents()); } catch { return []; }
-      }
-      return [];
-    },
-    openCalendarApp: () => {
-      if (A && A.openCalendarApp) A.openCalendarApp();
-      else window.open('https://calendar.google.com', '_blank', 'noopener');
-    },
     openDateTimeSettings: () => A && A.openDateTimeSettings && A.openDateTimeSettings(),
     getAppVersion: () => (A && typeof A.getAppVersion === 'function') ? A.getAppVersion() : '1.0.0',
     openExternalUrl: url => {

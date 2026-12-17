@@ -2,24 +2,20 @@ package com.tuanphong.clock;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AppOpsManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.usage.UsageStats;
-import android.app.usage.UsageStatsManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
-import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Process;
-import android.provider.CalendarContract;
 import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.webkit.JavascriptInterface;
@@ -30,28 +26,28 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.core.content.ContextCompat;
 import androidx.webkit.WebViewAssetLoader;
-import org.json.JSONArray;
 import org.json.JSONObject;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.lang.reflect.Method;
 
 public class MainActivity extends Activity {
     static final String APP_URL = "https://tuanphong3108.github.io/clock/";
     static final String LOCAL_URL = "https://appassets.androidplatform.net/assets/web/index.html";
     private static final int REQ_NOTIF = 1;
-    private static final int REQ_CALENDAR = 2;
+    private static final String LIVE_CHANNEL_ID = "live_timers";
+    private static final int NOTIF_ID_STOPWATCH = 100;
+    private static final int NOTIF_ID_TIMER = 101;
 
     private WebView web;
     private AudioManager audioManager;
+    private NotificationManager notificationManager;
     private BroadcastReceiver volumeReceiver;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         audioManager = getSystemService(AudioManager.class);
+        notificationManager = getSystemService(NotificationManager.class);
+        ensureLiveChannel();
+
         web = new WebView(this);
         web.setBackgroundColor(getSystemColorInt("system_neutral1_900", 0xFF121216));
         web.getSettings().setJavaScriptEnabled(true);
@@ -107,6 +103,19 @@ public class MainActivity extends Activity {
         ContextCompat.registerReceiver(this, volumeReceiver, vf, ContextCompat.RECEIVER_EXPORTED);
     }
 
+    @Override public void onBackPressed() {
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        // Gửi lệnh back vào WebView để đóng dialog / sound picker / bottom sheet / settings trước khi thoát app
+        web.evaluateJavascript("window.__handleBack ? window.__handleBack() : false", value -> {
+            if (!"true".equals(value)) {
+                runOnUiThread(MainActivity.super::onBackPressed);
+            }
+        });
+    }
+
     @Override protected void onResume() {
         super.onResume();
         applySystemBarsColor();
@@ -123,12 +132,54 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQ_CALENDAR) {
-            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-            evalJs("window.__onCalendarPermission && window.__onCalendarPermission(" + granted + ")");
+    private void ensureLiveChannel() {
+        if (notificationManager == null) return;
+        NotificationChannel ch = new NotificationChannel(
+                LIVE_CHANNEL_ID,
+                "Cảnh báo trực tiếp (Hẹn giờ & Bấm giờ)",
+                NotificationManager.IMPORTANCE_LOW
+        );
+        ch.setDescription("Hiển thị trực tiếp bộ đếm giờ và bấm giờ đang chạy");
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        ch.setShowBadge(false);
+        notificationManager.createNotificationChannel(ch);
+    }
+
+    private PendingIntent openAppIntent(int reqCode) {
+        Intent i = new Intent(this, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(this, reqCode, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private void applyPromotedOngoing(Notification.Builder nb, String shortChipText) {
+        Bundle extras = new Bundle();
+        extras.putBoolean("android.requestPromotedOngoing", true);
+        if (shortChipText != null && !shortChipText.isEmpty()) {
+            extras.putString("android.shortCriticalText", shortChipText);
         }
+        nb.addExtras(extras);
+        // Gọi reflection các API Android 16+ (Live Updates) để compile an toàn trên mọi SDK
+        try {
+            Method m = nb.getClass().getMethod("setRequestPromotedOngoing", boolean.class);
+            m.invoke(nb, true);
+        } catch (Exception ignored) {}
+        try {
+            if (shortChipText != null && !shortChipText.isEmpty()) {
+                Method m2 = nb.getClass().getMethod("setShortCriticalText", String.class);
+                m2.invoke(nb, shortChipText);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private String formatDuration(long ms) {
+        long sec = Math.max(0, ms / 1000L);
+        long h = sec / 3600L;
+        long m = (sec % 3600L) / 60L;
+        long s = sec % 60L;
+        if (h > 0) return String.format("%d:%02d:%02d", h, m, s);
+        return String.format("%02d:%02d", m, s);
     }
 
     private int getSystemColorInt(String name, int fallback) {
@@ -201,18 +252,6 @@ public class MainActivity extends Activity {
         });
     }
 
-    private boolean checkUsagePermission() {
-        try {
-            AppOpsManager appOps = getSystemService(AppOpsManager.class);
-            int mode = Build.VERSION.SDK_INT >= 29
-                    ? appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), getPackageName())
-                    : appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), getPackageName());
-            return mode == AppOpsManager.MODE_ALLOWED;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
     class Bridge {
         @JavascriptInterface public String list() { return AlarmScheduler.all(MainActivity.this).toString(); }
         @JavascriptInterface public boolean save(String json) {
@@ -228,6 +267,63 @@ public class MainActivity extends Activity {
         // Màu hệ thống Material You (Dark Dynamic Colors, Android 12+)
         @JavascriptInterface public String getDynamicColors() {
             return buildDynamicColors().toString();
+        }
+
+        // Live Updates (Cảnh báo trực tiếp) cho Bấm giờ
+        @JavascriptInterface public void updateStopwatchNotification(boolean running, long baseEpochMs, long elapsedMs) {
+            if (notificationManager == null) return;
+            ensureLiveChannel();
+            Notification.Builder nb = new Notification.Builder(MainActivity.this, LIVE_CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_clock)
+                    .setContentTitle("Bấm giờ")
+                    .setContentText(running ? "Đang chạy" : ("Tạm dừng · " + formatDuration(elapsedMs)))
+                    .setCategory(Notification.CATEGORY_STOPWATCH)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setContentIntent(openAppIntent(NOTIF_ID_STOPWATCH));
+            if (running) {
+                nb.setWhen(baseEpochMs).setShowWhen(true).setUsesChronometer(true);
+            } else {
+                nb.setShowWhen(false).setUsesChronometer(false);
+            }
+            applyPromotedOngoing(nb, running ? "Bấm giờ" : formatDuration(elapsedMs));
+            try { notificationManager.notify(NOTIF_ID_STOPWATCH, nb.build()); } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface public void cancelStopwatchNotification() {
+            if (notificationManager != null) {
+                try { notificationManager.cancel(NOTIF_ID_STOPWATCH); } catch (Exception ignored) {}
+            }
+        }
+
+        // Live Updates (Cảnh báo trực tiếp) cho Hẹn giờ
+        @JavascriptInterface public void updateTimerNotification(boolean running, long endEpochMs, String label, long remainingMs) {
+            if (notificationManager == null) return;
+            ensureLiveChannel();
+            String title = (label == null || label.isEmpty()) ? "Hẹn giờ" : label;
+            Notification.Builder nb = new Notification.Builder(MainActivity.this, LIVE_CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_clock)
+                    .setContentTitle(title)
+                    .setContentText(running ? "Đang đếm ngược" : ("Tạm dừng · " + formatDuration(remainingMs)))
+                    .setCategory(Notification.CATEGORY_ALARM)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setContentIntent(openAppIntent(NOTIF_ID_TIMER));
+            if (running) {
+                nb.setWhen(endEpochMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true);
+            } else {
+                nb.setShowWhen(false).setUsesChronometer(false);
+            }
+            applyPromotedOngoing(nb, running ? "Hẹn giờ" : formatDuration(remainingMs));
+            try { notificationManager.notify(NOTIF_ID_TIMER, nb.build()); } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface public void cancelTimerNotification() {
+            if (notificationManager != null) {
+                try { notificationManager.cancel(NOTIF_ID_TIMER); } catch (Exception ignored) {}
+            }
         }
 
         // Đồng bộ 2 chiều âm lượng báo thức (AudioManager.STREAM_ALARM)
@@ -261,8 +357,7 @@ public class MainActivity extends Activity {
         // Quyền thông báo toàn màn hình (Android 14+)
         @JavascriptInterface public boolean hasFullScreenIntentPermission() {
             if (Build.VERSION.SDK_INT >= 34) {
-                NotificationManager nm = getSystemService(NotificationManager.class);
-                return nm == null || nm.canUseFullScreenIntent();
+                return notificationManager == null || notificationManager.canUseFullScreenIntent();
             }
             return true;
         }
@@ -276,119 +371,6 @@ public class MainActivity extends Activity {
                     openAppDetailsSettings();
                 }
             }
-        }
-
-        // Quyền Digital Wellbeing / Usage Access
-        @JavascriptInterface public boolean hasUsagePermission() { return checkUsagePermission(); }
-        @JavascriptInterface public void openUsageSettings() {
-            try {
-                startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
-            } catch (Exception ignored) {}
-        }
-        @JavascriptInterface public String getSleepUsageStats() {
-            JSONArray out = new JSONArray();
-            if (!checkUsagePermission()) return out.toString();
-            try {
-                UsageStatsManager usm = getSystemService(UsageStatsManager.class);
-                PackageManager pm = getPackageManager();
-                long now = System.currentTimeMillis();
-                for (int d = 6; d >= 0; d--) {
-                    Calendar cal = Calendar.getInstance();
-                    cal.setTimeInMillis(now);
-                    cal.add(Calendar.DAY_OF_YEAR, -d);
-                    cal.set(Calendar.HOUR_OF_DAY, 0);
-                    cal.set(Calendar.MINUTE, 0);
-                    cal.set(Calendar.SECOND, 0);
-                    cal.set(Calendar.MILLISECOND, 0);
-                    long start = cal.getTimeInMillis();
-                    long end = start + 24L * 60L * 60L * 1000L;
-                    List<UsageStats> stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, Math.min(end, now));
-                    long totalMs = 0;
-                    Map<String, Long> byPkg = new HashMap<>();
-                    if (stats != null) {
-                        for (UsageStats s : stats) {
-                            long fg = s.getTotalTimeInForeground();
-                            if (fg > 60_000L && !s.getPackageName().equals(getPackageName())) {
-                                byPkg.put(s.getPackageName(), byPkg.getOrDefault(s.getPackageName(), 0L) + fg);
-                            }
-                        }
-                    }
-                    List<Map.Entry<String, Long>> sorted = new ArrayList<>(byPkg.entrySet());
-                    Collections.sort(sorted, (a, b) -> Long.compare(b.getValue(), a.getValue()));
-                    JSONArray topApps = new JSONArray();
-                    for (int i = 0; i < sorted.size(); i++) {
-                        totalMs += sorted.get(i).getValue();
-                        if (i < 3) {
-                            String pkg = sorted.get(i).getKey();
-                            String appLabel = pkg;
-                            try { appLabel = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString(); } catch (Exception ignored) {}
-                            JSONObject ao = new JSONObject();
-                            ao.put("pkg", pkg);
-                            ao.put("name", appLabel);
-                            ao.put("minutes", Math.round(sorted.get(i).getValue() / 60_000.0));
-                            topApps.put(ao);
-                        }
-                    }
-                    int dow = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7;
-                    JSONObject day = new JSONObject();
-                    day.put("dow", dow);
-                    day.put("minutes", Math.round(totalMs / 60_000.0));
-                    day.put("apps", topApps);
-                    out.put(day);
-                }
-            } catch (Exception ignored) {}
-            return out.toString();
-        }
-
-        // Quyền Lịch (READ_CALENDAR)
-        @JavascriptInterface public boolean hasCalendarPermission() {
-            return ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.READ_CALENDAR)
-                    == PackageManager.PERMISSION_GRANTED;
-        }
-        @JavascriptInterface public void requestCalendarPermission() {
-            runOnUiThread(() -> {
-                if (hasCalendarPermission()) {
-                    evalJs("window.__onCalendarPermission && window.__onCalendarPermission(true)");
-                } else {
-                    requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQ_CALENDAR);
-                }
-            });
-        }
-        @JavascriptInterface public String getUpcomingEvents() {
-            JSONArray out = new JSONArray();
-            if (!hasCalendarPermission()) return out.toString();
-            long now = System.currentTimeMillis();
-            long end = now + 7L * 24L * 60L * 60L * 1000L;
-            Uri.Builder builder = CalendarContract.Instances.CONTENT_URI.buildUpon();
-            ContentUris.appendId(builder, now);
-            ContentUris.appendId(builder, end);
-            String[] proj = {
-                    CalendarContract.Instances.TITLE,
-                    CalendarContract.Instances.BEGIN,
-                    CalendarContract.Instances.END,
-                    CalendarContract.Instances.ALL_DAY
-            };
-            try (Cursor c = getContentResolver().query(builder.build(), proj, null, null,
-                    CalendarContract.Instances.BEGIN + " ASC")) {
-                int count = 0;
-                while (c != null && c.moveToNext() && count < 10) {
-                    JSONObject o = new JSONObject();
-                    o.put("title", c.getString(0) == null ? "Sự kiện" : c.getString(0));
-                    o.put("begin", c.getLong(1));
-                    o.put("end", c.getLong(2));
-                    o.put("allDay", c.getInt(3) == 1);
-                    out.put(o);
-                    count++;
-                }
-            } catch (Exception ignored) {}
-            return out.toString();
-        }
-        @JavascriptInterface public void openCalendarApp() {
-            try {
-                Uri.Builder builder = CalendarContract.CONTENT_URI.buildUpon().appendPath("time");
-                ContentUris.appendId(builder, System.currentTimeMillis());
-                startActivity(new Intent(Intent.ACTION_VIEW, builder.build()));
-            } catch (Exception ignored) {}
         }
 
         // Mở cài đặt ngày giờ hệ thống

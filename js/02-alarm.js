@@ -3,13 +3,10 @@
   const $$ = s => [...document.querySelectorAll(s)];
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
+  // Chỉ giữ lại các mục hệ thống tối thiểu để nối phát/nhập âm thanh native thật sau
   const DEVICE_SOUNDS = [
     { id: 'silent', name: 'Im lặng' },
-    { id: 'default', name: 'Mặc định (The Wind Fairy)' },
-    { id: 'waves', name: 'Tiếng sóng đêm' },
-    { id: 'rain', name: 'Mưa nhẹ' },
-    { id: 'rise', name: 'Rise' },
-    { id: 'timer_done', name: 'Bộ hẹn giờ đã hết hạn' },
+    { id: 'default', name: 'Mặc định' },
   ];
 
   const WORLD_CITIES = [
@@ -32,19 +29,11 @@
   let settings = ClockBridge.getSettings();
   let currentTab = 'alarm';
   let worldClocks = readJson('clock-world-cities', [{ name: 'Washington D.C.', tz: 'America/New_York' }]);
-  let customSounds = readJson('clock-custom-sounds', []);
-  let bedtime = readJson('clock-bedtime', {
-    bedH: 22, bedM: 15, bedOn: true, bedDays: 127, reminderMin: 15,
-    wakeH: 6, wakeM: 0, wakeOn: true, wakeDays: 127, sunrise: false, vibrate: true,
-    soundId: 'waves',
-  });
 
   // --- Helpers ---
   const pad = n => String(n).padStart(2, '0');
   const fmtTime = (h, m) => `${pad(h)}:${pad(m)}`;
   const soundName = id => {
-    const c = customSounds.find(x => x.id === id);
-    if (c) return c.name;
     const d = DEVICE_SOUNDS.find(x => x.id === id);
     return d ? d.name : 'Mặc định';
   };
@@ -70,6 +59,13 @@
     return sw;
   }
 
+  function oneShotLabel(hour, minute) {
+    const now = new Date();
+    const targetMin = hour * 60 + minute;
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    return targetMin > nowMin ? 'Hôm nay' : 'Ngày mai';
+  }
+
   function daysLabel(mask) {
     if (mask === 0) return 'Chưa lên lịch';
     if (mask === 127) return 'Hằng ngày';
@@ -77,6 +73,13 @@
     if (mask === 15) return 'Thứ 2 - Thứ 5';
     if (mask === 112) return 'Thứ 6 - CN';
     return DAYS.filter((_, i) => (mask >> i) & 1).join(' ');
+  }
+
+  function alarmSubLabel(a) {
+    if (a.days === 0) {
+      return a.enabled ? oneShotLabel(a.hour, a.minute) : 'Chưa lên lịch';
+    }
+    return daysLabel(a.days) + (a.skipHolidays ? ' · Bỏ qua lễ' : '');
   }
 
   // --- Custom MD3E Modal Dialog (NO md-dialog) ---
@@ -151,7 +154,6 @@
     world: 'Đồng hồ thế giới',
     timer: 'Hẹn giờ',
     stopwatch: 'Bấm giờ',
-    bedtime: 'Giờ đi ngủ',
   };
   function switchTab(tab) {
     currentTab = tab;
@@ -159,9 +161,8 @@
     $('#page-title').textContent = TAB_TITLES[tab];
     $$('.tab-view').forEach(v => { v.hidden = v.id !== 'view-' + tab; });
     $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
-    $('#fab').hidden = (tab === 'stopwatch' || tab === 'bedtime' || (tab === 'timer' && timers.length === 0));
+    $('#fab').hidden = (tab === 'stopwatch' || (tab === 'timer' && timers.length === 0));
     if (tab === 'world') renderWorld();
-    if (tab === 'bedtime') renderBedtime();
   }
   $$('.nav-item').forEach(n => n.onclick = () => switchTab(n.dataset.tab));
 
@@ -228,7 +229,7 @@
       openBtn.className = 'alarm-open';
       const sub = document.createElement('span');
       sub.className = 'alarm-sub';
-      sub.textContent = daysLabel(a.days) + (a.days && a.skipHolidays ? ' · Bỏ qua lễ' : '');
+      sub.textContent = alarmSubLabel(a);
       openBtn.append(sub);
       if (a.label) {
         const lbl = document.createElement('span');
@@ -245,8 +246,11 @@
       const sw = makeSwitch(a.enabled, `Bật hoặc tắt ${fmtTime(a.hour, a.minute)}`);
       sw.addEventListener('change', () => {
         ClockBridge.haptic(sw.selected ? 'toggle_on' : 'toggle_off');
-        Alarms.save({ ...a, enabled: sw.selected });
+        const updated = { ...a, enabled: sw.selected };
+        Alarms.save(updated);
+        a.enabled = sw.selected;
         card.classList.toggle('on', sw.selected);
+        sub.textContent = alarmSubLabel(updated);
       });
       card.append(openBtn, sw);
       return card;
@@ -260,6 +264,7 @@
   let sheetMask = 0;
   let sheetLabel = '';
   let sheetSound = 'default';
+  let returnToAlarmSheet = false;
 
   DAYS.forEach((d, i) => {
     const b = document.createElement('button');
@@ -275,7 +280,8 @@
 
   function paintSheetDays() {
     [...$('#sheet-days').children].forEach((b, i) => b.setAttribute('aria-pressed', !!((sheetMask >> i) & 1)));
-    $('#sheet-status-text').textContent = sheetMask === 0 ? 'Một lần' : daysLabel(sheetMask);
+    const [h, m] = ($('#time-input').value || '06:00').split(':').map(Number);
+    $('#sheet-status-text').textContent = sheetMask === 0 ? oneShotLabel(h, m) : daysLabel(sheetMask);
   }
 
   function openAlarmSheet(a) {
@@ -300,15 +306,23 @@
     if (ti.showPicker) try { ti.showPicker(); } catch { ti.click(); }
     else ti.click();
   };
-  $('#time-input').oninput = () => { $('#sheet-time-display').textContent = $('#time-input').value || '06:00'; };
+  $('#time-input').oninput = () => {
+    $('#sheet-time-display').textContent = $('#time-input').value || '06:00';
+    paintSheetDays();
+  };
   $('#sheet-label-row').onclick = () => openPromptDialog('Tên chuông báo', sheetLabel, 'Nhập tên...', val => {
     sheetLabel = val;
     $('#sheet-label-val').textContent = val || 'Chuông báo';
   });
-  $('#sheet-sound-row').onclick = () => openSoundPicker('Âm thanh chuông', sheetSound, id => {
-    sheetSound = id;
-    $('#sheet-sound-val').textContent = soundName(id);
-  });
+  $('#sheet-sound-row').onclick = () => {
+    // Ẩn bottom sheet khi mở màn hình chọn âm thanh, chọn xong hoặc back sẽ tự hiện lại
+    returnToAlarmSheet = true;
+    $('#alarm-sheet').hidden = true;
+    openSoundPicker('Âm thanh chuông', sheetSound, id => {
+      sheetSound = id;
+      $('#sheet-sound-val').textContent = soundName(id);
+    }, true);
+  };
   $('#sheet-cancel').onclick = closeAlarmSheet;
   $('#sheet-del').onclick = () => {
     if (!editingAlarm) return;
@@ -433,6 +447,20 @@
   let timers = [];
   let timerNextId = 1;
 
+  function syncTimerLiveNotif() {
+    const running = timers.filter(t => t.running).sort((a, b) => a.endAt - b.endAt);
+    if (running.length > 0) {
+      const next = running[0];
+      ClockBridge.updateTimerNotification(true, next.endAt, next.label, next.remMs);
+    } else if (timers.length > 0) {
+      const paused = timers[0];
+      if (paused.remMs > 0) ClockBridge.updateTimerNotification(false, 0, paused.label, paused.remMs);
+      else ClockBridge.cancelTimerNotification();
+    } else {
+      ClockBridge.cancelTimerNotification();
+    }
+  }
+
   function paintTimerInput() {
     const s = timerDigits.padStart(6, '0');
     $('#t-hh').textContent = s.slice(0, 2);
@@ -465,6 +493,7 @@
     $('#timer-running-view').hidden = false;
     if (currentTab === 'timer') $('#fab').hidden = false;
     renderTimers();
+    syncTimerLiveNotif();
   }
 
   function renderTimers() {
@@ -482,7 +511,11 @@
       head.className = 'timer-card-head';
       head.innerHTML = `<span></span><button type="button" class="icon-btn small" aria-label="Xóa"><span class="material-symbols-rounded">close</span></button>`;
       head.firstElementChild.textContent = t.label;
-      head.lastElementChild.onclick = () => { timers = timers.filter(x => x.id !== t.id); renderTimers(); };
+      head.lastElementChild.onclick = () => {
+        timers = timers.filter(x => x.id !== t.id);
+        renderTimers();
+        syncTimerLiveNotif();
+      };
 
       const leftSec = Math.max(0, Math.ceil(t.remMs / 1000));
       const hh = Math.floor(leftSec / 3600), mm = Math.floor((leftSec % 3600) / 60), ss = leftSec % 60;
@@ -502,17 +535,29 @@
         t.running = !t.running;
         if (t.running) t.endAt = Date.now() + t.remMs;
         renderTimers();
+        syncTimerLiveNotif();
       };
 
       const acts = document.createElement('div');
       acts.className = 'timer-card-actions';
       const add = document.createElement('button');
       add.type = 'button'; add.className = 'timer-add-min'; add.textContent = '+1:00';
-      add.onclick = () => { t.totalMs += 60000; t.remMs += 60000; if (t.running) t.endAt += 60000; renderTimers(); };
+      add.onclick = () => {
+        t.totalMs += 60000;
+        t.remMs += 60000;
+        if (t.running) t.endAt += 60000;
+        renderTimers();
+        syncTimerLiveNotif();
+      };
       const rst = document.createElement('button');
       rst.type = 'button'; rst.className = 'timer-reset-btn';
       rst.innerHTML = '<span class="material-symbols-rounded">replay</span>';
-      rst.onclick = () => { t.running = false; t.remMs = t.totalMs; renderTimers(); };
+      rst.onclick = () => {
+        t.running = false;
+        t.remMs = t.totalMs;
+        renderTimers();
+        syncTimerLiveNotif();
+      };
       acts.append(add, rst);
       card.append(head, ring, acts);
       return card;
@@ -540,6 +585,15 @@
     const m = Math.floor(ms / 60000);
     return `${pad(m)}:${pad(s)}.${pad(cs)}`;
   };
+  function syncSwLiveNotif() {
+    if (swRunning) {
+      ClockBridge.updateStopwatchNotification(true, Date.now() - swElapsed, swElapsed);
+    } else if (swElapsed > 0) {
+      ClockBridge.updateStopwatchNotification(false, 0, swElapsed);
+    } else {
+      ClockBridge.cancelStopwatchNotification();
+    }
+  }
   function renderSwControls() {
     const main = $('#sw-main-btn');
     main.textContent = swRunning ? 'Dừng' : (swElapsed > 0 ? 'Tiếp tục' : 'Bắt đầu');
@@ -567,12 +621,14 @@
       swRunning = true;
     }
     renderSwControls();
+    syncSwLiveNotif();
   };
   $('#sw-reset-btn').onclick = () => {
     swRunning = false; swElapsed = 0; swLaps = [];
     $('#sw-time').textContent = '00:00.00';
     renderSwControls();
     renderLaps();
+    syncSwLiveNotif();
   };
   $('#sw-lap-btn').onclick = () => {
     const total = swElapsed + (swRunning ? Date.now() - swStartAt : 0);
@@ -584,252 +640,23 @@
   $('#sw-lap-prev').onclick = () => $('#sw-laps-row').scrollBy({ left: -140, behavior: 'smooth' });
   $('#sw-lap-next').onclick = () => $('#sw-laps-row').scrollBy({ left: 140, behavior: 'smooth' });
 
-  // --- TAB 5: BEDTIME ---
-  function renderBedtime() {
-    $('#bt-bed-display').textContent = fmtTime(bedtime.bedH, bedtime.bedM);
-    $('#bt-wake-display').textContent = fmtTime(bedtime.wakeH, bedtime.wakeM);
-    let diff = (bedtime.wakeH * 60 + bedtime.wakeM) - (bedtime.bedH * 60 + bedtime.bedM);
-    if (diff <= 0) diff += 1440;
-    const h = Math.floor(diff / 60), m = diff % 60;
-    $('#bt-duration-text').textContent = `${h} h ${m} p · ${bedtime.wakeOn ? 'Đang bật' : 'Đã tắt'}`;
-    $('#bt-sound-name').textContent = soundName(bedtime.soundId);
-
-    // Digital Wellbeing / Usage Access
-    const hasUsage = ClockBridge.hasUsagePermission();
-    $('#bt-usage-perm').hidden = hasUsage;
-    $('#bt-usage-chart-wrap').hidden = !hasUsage;
-    if (hasUsage) {
-      const stats = ClockBridge.getSleepUsageStats();
-      const maxMin = Math.max(60, ...stats.map(s => s.minutes || 0));
-      const todayApps = stats.length ? (stats[stats.length - 1].apps || []) : [];
-      $('#bt-top-apps').replaceChildren(...todayApps.map(a => {
-        const sp = document.createElement('span');
-        sp.className = 'app-pill';
-        sp.textContent = `${a.name} · ${a.minutes}p`;
-        return sp;
-      }));
-      $('#bt-chart').replaceChildren(...stats.map(s => {
-        const col = document.createElement('div');
-        col.className = 'bt-bar-col';
-        const pct = Math.min(100, Math.round(((s.minutes || 0) / maxMin) * 100));
-        col.innerHTML = `<div class="bt-bar-track"><div class="bt-bar-fill" style="height:${pct}%"></div></div><span>${DAYS[s.dow] || ''}</span>`;
-        return col;
-      }));
-    }
-
-    // Calendar Events
-    const now = new Date();
-    $('#cal-month').textContent = `THG ${now.getMonth() + 1}`;
-    $('#cal-day').textContent = now.getDate();
-    const hasCal = ClockBridge.hasCalendarPermission();
-    $('#bt-cal-perm').hidden = hasCal;
-    $('#bt-cal-content').hidden = !hasCal;
-    if (hasCal) {
-      const events = ClockBridge.getUpcomingEvents();
-      if (!events.length) {
-        $('#cal-events').textContent = 'Không có sự kiện nào để hiển thị';
-      } else {
-        $('#cal-events').replaceChildren(...events.slice(0, 3).map(ev => {
-          const d = new Date(ev.begin);
-          const div = document.createElement('div');
-          div.className = 'cal-ev';
-          div.innerHTML = `<strong></strong><small>${ev.allDay ? 'Cả ngày' : fmtTime(d.getHours(), d.getMinutes())} · ${d.getDate()}/${d.getMonth() + 1}</small>`;
-          div.firstElementChild.textContent = ev.title;
-          return div;
-        }));
-      }
-    }
-  }
-  $('#bt-grant-usage').onclick = () => ClockBridge.openUsageSettings();
-  $('#bt-usage-info-btn').onclick = () => ClockBridge.openUsageSettings();
-  $('#bt-grant-cal').onclick = () => ClockBridge.requestCalendarPermission();
-  $('#bt-open-cal').onclick = () => ClockBridge.openCalendarApp();
-  $('#bt-sound-pick').onclick = () => openSoundPicker('Âm thanh ru ngủ', bedtime.soundId, id => {
-    bedtime.soundId = id;
-    writeJson('clock-bedtime', bedtime);
-    $('#bt-sound-name').textContent = soundName(id);
-    $('#sp-title').textContent = soundName(id);
-  });
-
-  // Bedtime / Wake-up bottom sheets
-  let btEditing = 'bed';
-  DAYS.forEach((d, i) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = d;
-    b.onclick = () => {
-      if (btEditing === 'bed') bedtime.bedDays ^= 1 << i;
-      else bedtime.wakeDays ^= 1 << i;
-      writeJson('clock-bedtime', bedtime);
-      paintBtSheetDays();
-    };
-    $('#bt-sheet-days').append(b);
-  });
-  function paintBtSheetDays() {
-    const mask = btEditing === 'bed' ? bedtime.bedDays : bedtime.wakeDays;
-    [...$('#bt-sheet-days').children].forEach((b, i) => b.setAttribute('aria-pressed', !!((mask >> i) & 1)));
-  }
-  function openBtSheet(mode) {
-    btEditing = mode;
-    $('#bt-sheet-tag').textContent = mode === 'bed' ? 'GIỜ ĐI NGỦ' : 'GIỜ DẬY';
-    const val = mode === 'bed' ? fmtTime(bedtime.bedH, bedtime.bedM) : fmtTime(bedtime.wakeH, bedtime.wakeM);
-    $('#bt-sheet-time-btn').textContent = val;
-    $('#bt-sheet-time-input').value = val;
-    $('#bt-sheet-enabled').selected = mode === 'bed' ? bedtime.bedOn : bedtime.wakeOn;
-    paintBtSheetDays();
-
-    const extra = $('#bt-sheet-extra');
-    extra.replaceChildren();
-    if (mode === 'bed') {
-      const r1 = document.createElement('button');
-      r1.type = 'button'; r1.className = 'stack-row';
-      r1.innerHTML = `<span class="material-symbols-rounded">notifications</span><span class="stack-label">Thông báo nhắc nhở</span><span class="stack-val">${bedtime.reminderMin} phút trước</span>`;
-      r1.onclick = () => openRadioDialog('Thông báo nhắc nhở', [
-        { value: 0, label: 'Tắt' }, { value: 15, label: '15 phút trước' }, { value: 30, label: '30 phút trước' }, { value: 45, label: '45 phút trước' },
-      ], bedtime.reminderMin, v => { bedtime.reminderMin = v; writeJson('clock-bedtime', bedtime); openBtSheet('bed'); });
-      extra.append(r1);
-    } else {
-      const r1 = document.createElement('div');
-      r1.className = 'stack-row';
-      r1.innerHTML = `<span class="material-symbols-rounded">wb_sunny</span><span class="stack-label">Báo thức buổi sáng (sáng dần)</span>`;
-      const sw1 = makeSwitch(bedtime.sunrise, 'Báo thức buổi sáng');
-      sw1.addEventListener('change', () => { bedtime.sunrise = sw1.selected; writeJson('clock-bedtime', bedtime); });
-      r1.append(sw1);
-      const r2 = document.createElement('div');
-      r2.className = 'stack-row';
-      r2.innerHTML = `<span class="material-symbols-rounded">vibration</span><span class="stack-label">Rung</span>`;
-      const sw2 = makeSwitch(bedtime.vibrate, 'Rung');
-      sw2.addEventListener('change', () => { bedtime.vibrate = sw2.selected; writeJson('clock-bedtime', bedtime); });
-      r2.append(sw2);
-      extra.append(r1, r2);
-    }
-    $('#bt-sheet').hidden = false;
-  }
-  $('#bt-open-bed').onclick = () => openBtSheet('bed');
-  $('#bt-open-wake').onclick = () => openBtSheet('wake');
-  $('#bt-sheet-time-btn').onclick = () => {
-    const ti = $('#bt-sheet-time-input');
-    if (ti.showPicker) try { ti.showPicker(); } catch { ti.click(); }
-    else ti.click();
-  };
-  $('#bt-sheet-time-input').oninput = () => {
-    const [h, m] = ($('#bt-sheet-time-input').value || '06:00').split(':').map(Number);
-    if (btEditing === 'bed') { bedtime.bedH = h; bedtime.bedM = m; }
-    else { bedtime.wakeH = h; bedtime.wakeM = m; }
-    $('#bt-sheet-time-btn').textContent = fmtTime(h, m);
-    writeJson('clock-bedtime', bedtime);
-  };
-  $('#bt-sheet-enabled').addEventListener('change', () => {
-    const on = $('#bt-sheet-enabled').selected;
-    if (btEditing === 'bed') bedtime.bedOn = on;
-    else bedtime.wakeOn = on;
-    writeJson('clock-bedtime', bedtime);
-  });
-  $('#bt-sheet-close').onclick = () => { $('#bt-sheet').hidden = true; renderBedtime(); };
-  $('#bt-sheet').onclick = e => { if (e.target === $('#bt-sheet')) { $('#bt-sheet').hidden = true; renderBedtime(); } };
-
-  // --- Full-screen Starry Night Sleep Sound Player ---
-  let spCtx = null, spNoise = null, spPlaying = false, spStopTimer = null, spStopMin = 30, starRaf = null;
-  function startStars() {
-    const canvas = $('#star-canvas');
-    const ctx = canvas.getContext('2d');
-    const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
-    resize();
-    const stars = Array.from({ length: 85 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: Math.random() * 1.6 + 0.4,
-      p: Math.random() * Math.PI * 2,
-      s: Math.random() * 0.02 + 0.008,
-    }));
-    const loop = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const st of stars) {
-        st.p += st.s;
-        ctx.fillStyle = `rgba(255,255,255,${0.25 + 0.65 * Math.abs(Math.sin(st.p))})`;
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      starRaf = requestAnimationFrame(loop);
-    };
-    loop();
-  }
-  function playAmbientNoise() {
-    try {
-      spCtx = spCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const len = spCtx.sampleRate * 2;
-      const buf = spCtx.createBuffer(1, len, spCtx.sampleRate);
-      const data = buf.getChannelData(0);
-      let lastOut = 0;
-      for (let i = 0; i < len; i++) {
-        const white = Math.random() * 2 - 1;
-        data[i] = (lastOut + 0.02 * white) / 1.02;
-        lastOut = data[i];
-        data[i] *= 0.8;
-      }
-      const src = spCtx.createBufferSource();
-      src.buffer = buf; src.loop = true;
-      const gain = spCtx.createGain();
-      gain.gain.value = 0.25;
-      src.connect(gain); gain.connect(spCtx.destination);
-      src.start();
-      spNoise = src;
-      spPlaying = true;
-    } catch { spPlaying = true; }
-    $('#sp-toggle-icon').textContent = 'pause';
-    resetSleepStopTimer();
-  }
-  function stopAmbientNoise() {
-    try { if (spNoise) spNoise.stop(); } catch {}
-    spNoise = null; spPlaying = false;
-    $('#sp-toggle-icon').textContent = 'play_arrow';
-    clearTimeout(spStopTimer);
-  }
-  function resetSleepStopTimer() {
-    clearTimeout(spStopTimer);
-    if (spPlaying && spStopMin > 0) {
-      spStopTimer = setTimeout(stopAmbientNoise, spStopMin * 60000);
-    }
-  }
-  $('#bt-sound-play').onclick = () => {
-    $('#sp-title').textContent = soundName(bedtime.soundId);
-    $('#sp-timer-label').textContent = `Dừng sau ${spStopMin} phút`;
-    $('#sleep-player').hidden = false;
-    startStars();
-    playAmbientNoise();
-  };
-  $('#sp-toggle').onclick = () => spPlaying ? stopAmbientNoise() : playAmbientNoise();
-  $('#sp-close').onclick = () => {
-    stopAmbientNoise();
-    cancelAnimationFrame(starRaf);
-    $('#sleep-player').hidden = true;
-  };
-  $('#sp-timer-btn').onclick = () => openRadioDialog('Dừng sau', [
-    { value: 10, label: '10 phút' },
-    { value: 20, label: '20 phút' },
-    { value: 30, label: '30 phút' },
-    { value: 40, label: '40 phút' },
-    { value: 50, label: '50 phút' },
-    { value: 60, label: '1 giờ' },
-  ], spStopMin, v => {
-    spStopMin = v;
-    $('#sp-timer-label').textContent = v === 60 ? 'Dừng sau 1 giờ' : `Dừng sau ${v} phút`;
-    resetSleepStopTimer();
-  });
-  $('#sp-change-sound').onclick = () => openSoundPicker('Âm thanh ru ngủ', bedtime.soundId, id => {
-    bedtime.soundId = id;
-    writeJson('clock-bedtime', bedtime);
-    $('#sp-title').textContent = soundName(id);
-    $('#bt-sound-name').textContent = soundName(id);
-  });
-
   // --- SOUND PICKER ---
   let soundPickCb = null, soundPickCurrent = 'default';
-  function openSoundPicker(title, current, cb) {
-    soundPickCb = cb; soundPickCurrent = current;
+  function openSoundPicker(title, current, cb, fromAlarmSheet = false) {
+    soundPickCb = cb;
+    soundPickCurrent = current;
+    returnToAlarmSheet = !!fromAlarmSheet;
     $('#sound-page-title').textContent = title;
     renderSounds();
     $('#sound-page').hidden = false;
+  }
+  function closeSoundPicker() {
+    $('#sound-page').hidden = true;
+    if (returnToAlarmSheet) {
+      returnToAlarmSheet = false;
+      $('#sheet-sound-val').textContent = soundName(sheetSound);
+      $('#alarm-sheet').hidden = false;
+    }
   }
   function renderSounds() {
     const mkRow = (id, name) => {
@@ -841,34 +668,16 @@
         soundPickCurrent = id;
         if (soundPickCb) soundPickCb(id);
         renderSounds();
-        $('#sound-page').hidden = true;
+        closeSoundPicker();
       };
       return b;
     };
-    $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.name)));
     $('#sound-device-list').replaceChildren(...DEVICE_SOUNDS.map(s => mkRow(s.id, s.name)));
   }
-  $('#sound-back').onclick = () => { $('#sound-page').hidden = true; };
-  $('#sound-add-btn').onclick = () => $('#sound-file-input').click();
-  $('#sound-file-input').onchange = e => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const item = { id: 'custom_' + Date.now(), name: f.name.replace(/\.[^.]+$/, '') };
-    customSounds.unshift(item);
-    writeJson('clock-custom-sounds', customSounds);
-    soundPickCurrent = item.id;
-    if (soundPickCb) soundPickCb(item.id);
-    renderSounds();
-    toast('Đã thêm âm thanh: ' + item.name);
-  };
-  $$('.source-chip').forEach(ch => ch.onclick = () => {
-    if (ch.dataset.src === 'ytm') toast('Mở YouTube Music để chọn nhạc (tích hợp sau)');
-    if (ch.dataset.src === 'spotify') toast('Mở Spotify để chọn nhạc (tích hợp sau)');
-  });
+  $('#sound-back').onclick = closeSoundPicker;
 
   // --- SETTINGS ---
   function syncSettingsUI() {
-    $('#st-dismiss-val').textContent = settings.dismissMode === 'tap' ? 'Nhấn' : 'Vuốt';
     $('#st-silence-val').textContent = settings.silenceAfterMinutes ? `${settings.silenceAfterMinutes} phút` : 'Không bao giờ';
     $('#st-snooze-val').textContent = `${settings.snoozeMinutes} phút`;
     $('#st-fade-val').textContent = settings.fadeInSeconds ? `${settings.fadeInSeconds} giây` : 'Không bao giờ';
@@ -884,8 +693,6 @@
     $('#st-timer-vibrate').selected = !!settings.timerVibrate;
 
     $('#st-perm-fs-val').textContent = ClockBridge.hasFullScreenIntentPermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để mở';
-    $('#st-perm-usage-val').textContent = ClockBridge.hasUsagePermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để mở';
-    $('#st-perm-cal-val').textContent = ClockBridge.hasCalendarPermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để cấp';
     syncVolumeSliderFromAndroid();
   }
 
@@ -903,7 +710,8 @@
     $('#st-volume-pct').textContent = `${Math.round((v / max) * 100)}%`;
     ClockBridge.setAlarmVolume(v);
   };
-  // 2-way callback from Android MainActivity BroadcastReceiver
+
+  // --- Android native callbacks ---
   window.__onAndroidAlarmVolume = (cur, max) => {
     const slider = $('#st-volume-slider');
     if (!slider) return;
@@ -911,16 +719,19 @@
     slider.value = String(cur);
     $('#st-volume-pct').textContent = `${Math.round((cur / Math.max(1, max)) * 100)}%`;
   };
-  window.__onCalendarPermission = granted => {
-    toast(granted ? 'Đã cấp quyền Lịch!' : 'Chưa cấp quyền Lịch');
-    renderBedtime();
-    syncSettingsUI();
-  };
   window.__onAppResume = () => {
     window.__applyDynamicColors(ClockBridge.getDynamicColors());
     renderAlarms();
-    renderBedtime();
     syncSettingsUI();
+  };
+  // Android hardware back -> lùi từng lớp trong WebView
+  window.__handleBack = () => {
+    if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
+    if (!$('#sound-page').hidden) { closeSoundPicker(); return true; }
+    if (!$('#alarm-sheet').hidden) { closeAlarmSheet(); return true; }
+    if (!$('#settings-page').hidden) { $('#settings-page').hidden = true; return true; }
+    if (!$('#popup-menu').hidden) { $('#popup-menu').hidden = true; return true; }
+    return false;
   };
 
   function openSettings() { syncSettingsUI(); $('#settings-page').hidden = false; }
@@ -933,27 +744,6 @@
     renderWorldClockTime();
   }
 
-  $('#st-dismiss-btn').onclick = () => {
-    let pick = settings.dismissMode;
-    const wrap = document.createElement('div');
-    wrap.innerHTML = `<div class="dismiss-preview"><span>Báo lại</span><span class="dismiss-preview-badge"><span class="material-symbols-rounded">alarm</span></span><span>Dừng</span></div>
-      <div class="dismiss-cards">
-        <button type="button" class="dismiss-card ${pick === 'tap' ? 'selected' : ''}" data-m="tap"><span class="material-symbols-rounded">touch_app</span><span>Nhấn</span></button>
-        <button type="button" class="dismiss-card ${pick === 'swipe' ? 'selected' : ''}" data-m="swipe"><span class="material-symbols-rounded">swipe</span><span>Vuốt</span></button>
-      </div>`;
-    wrap.querySelectorAll('.dismiss-card').forEach(c => c.onclick = () => {
-      pick = c.dataset.m;
-      wrap.querySelectorAll('.dismiss-card').forEach(x => x.classList.toggle('selected', x.dataset.m === pick));
-    });
-    openCustomDialog({
-      title: 'Chọn cách tắt',
-      bodyEl: wrap,
-      actions: [
-        { label: 'Huỷ', variant: 'tonal' },
-        { label: 'Ok', variant: 'primary', onClick: () => updateSetting({ dismissMode: pick }) },
-      ],
-    });
-  };
   $('#st-silence-btn').onclick = () => openRadioDialog('Im lặng sau', [
     ...[1, 5, 10, 15, 20, 25].map(v => ({ value: v, label: `${v} phút` })),
     { value: 0, label: 'Không bao giờ' },
@@ -979,14 +769,12 @@
     WORLD_CITIES.map(c => ({ value: c.tz, label: `${c.name} (${c.tz})` })),
     settings.homeTimezone, v => updateSetting({ homeTimezone: v }));
   $('#st-datetime-btn').onclick = () => ClockBridge.openDateTimeSettings();
-  $('#st-timer-sound-btn').onclick = () => openSoundPicker('Âm thanh hẹn giờ', settings.timerSound, id => updateSetting({ timerSound: id }));
+  $('#st-timer-sound-btn').onclick = () => openSoundPicker('Âm thanh hẹn giờ', settings.timerSound, id => updateSetting({ timerSound: id }), false);
   $('#st-timer-fade-btn').onclick = () => openRadioDialog('Tăng dần âm lượng (Hẹn giờ)', [
     { value: 0, label: 'Không bao giờ' }, { value: 5, label: '5 giây' }, { value: 10, label: '10 giây' },
   ], settings.timerFadeInSeconds, v => updateSetting({ timerFadeInSeconds: v }));
   $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').selected }));
   $('#st-perm-fullscreen').onclick = () => ClockBridge.openFullScreenIntentSettings();
-  $('#st-perm-usage').onclick = () => ClockBridge.openUsageSettings();
-  $('#st-perm-cal').onclick = () => ClockBridge.requestCalendarPermission();
   $('#st-check-update').onclick = () => checkForUpdates(true);
 
   // --- AUTO UPDATE CHECK (like music-player via GitHub Releases API) ---
@@ -1035,6 +823,7 @@
       $('#sw-time').textContent = fmtSw(swElapsed + (Date.now() - swStartAt));
     }
     let dirtyTimer = false;
+    let finishedTimer = false;
     timers.forEach(t => {
       if (!t.running) return;
       t.remMs = t.endAt - Date.now();
@@ -1042,10 +831,12 @@
       if (t.remMs <= 0) {
         t.remMs = 0;
         t.running = false;
+        finishedTimer = true;
         beepTimerDone();
       }
     });
     if (dirtyTimer && currentTab === 'timer') renderTimers();
+    if (finishedTimer) syncTimerLiveNotif();
   }, 100);
 
   // Init

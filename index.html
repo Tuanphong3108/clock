@@ -157,90 +157,6 @@
           </div>
         </div>
       </section>
-
-      <!-- TAB 5: GIỜ ĐI NGỦ -->
-      <section id="view-bedtime" class="tab-view" aria-label="Giờ đi ngủ" hidden>
-        <div class="bt-card">
-          <div class="bt-card-head">
-            <span class="bt-ico"><span class="material-symbols-rounded">alarm</span></span>
-            <span class="bt-card-title">Lịch biểu</span>
-          </div>
-          <div class="bt-times">
-            <button type="button" id="bt-open-bed" class="bt-time-btn">
-              <span class="bt-time-label">GIỜ ĐI NGỦ</span>
-              <strong id="bt-bed-display">22:15</strong>
-            </button>
-            <button type="button" id="bt-open-wake" class="bt-time-btn">
-              <span class="bt-time-label">GIỜ DẬY</span>
-              <strong id="bt-wake-display">06:00</strong>
-            </button>
-          </div>
-          <p id="bt-duration-text" class="bt-sub">7 h 45 p · Đang bật</p>
-        </div>
-
-        <div class="bt-card">
-          <div class="bt-card-head">
-            <span class="bt-ico"><span class="material-symbols-rounded">bar_chart</span></span>
-            <span class="bt-card-title">Hoạt động vào giờ ngủ gần đây</span>
-            <button type="button" id="bt-usage-info-btn" class="icon-btn small" aria-label="Quyền Digital Wellbeing">
-              <span class="material-symbols-rounded">more_vert</span>
-            </button>
-          </div>
-          <div id="bt-usage-perm" class="perm-box" hidden>
-            <p>Cấp quyền truy cập Digital Wellbeing (Usage Access) để xem thời gian dùng máy trong giờ ngủ.</p>
-            <button type="button" id="bt-grant-usage" class="pill-btn primary">Cấp quyền</button>
-          </div>
-          <div id="bt-usage-chart-wrap">
-            <div class="bt-top-apps" id="bt-top-apps"></div>
-            <div class="bt-chart" id="bt-chart"></div>
-            <div class="bt-legend">
-              <span><i class="dot blue"></i> Thời gian sử dụng thiết bị</span>
-              <span><i class="dot pink"></i> Thời gian ngủ</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bt-card">
-          <div class="bt-card-head">
-            <span class="bt-ico"><span class="material-symbols-rounded">music_note</span></span>
-            <span class="bt-card-title">Âm thanh ru ngủ</span>
-          </div>
-          <div class="sleep-sound-row">
-            <div class="sleep-art"><span class="material-symbols-rounded">bedtime</span></div>
-            <div class="sleep-meta">
-              <strong id="bt-sound-name">Tiếng sóng đêm</strong>
-              <span>Âm thanh</span>
-            </div>
-            <button type="button" id="bt-sound-play" class="sleep-play-btn" aria-label="Phát âm thanh ru ngủ">
-              <span class="material-symbols-rounded">play_arrow</span>
-            </button>
-          </div>
-          <div class="bt-card-actions">
-            <button type="button" id="bt-sound-pick" class="pill-btn tonal">Chọn âm thanh khác</button>
-          </div>
-        </div>
-
-        <div class="bt-card">
-          <div class="bt-card-head">
-            <span class="bt-ico"><span class="material-symbols-rounded">calendar_today</span></span>
-            <span class="bt-card-title">Sự kiện sắp diễn ra</span>
-          </div>
-          <div id="bt-cal-perm" class="perm-box" hidden>
-            <p>Cấp quyền đọc Lịch để hiển thị sự kiện sắp diễn ra vào sáng mai.</p>
-            <button type="button" id="bt-grant-cal" class="pill-btn primary">Cấp quyền Lịch</button>
-          </div>
-          <div id="bt-cal-content" class="cal-row">
-            <div class="cal-date-badge">
-              <span id="cal-month">THG 12</span>
-              <strong id="cal-day">18</strong>
-            </div>
-            <div id="cal-events" class="cal-events-box">Không có sự kiện nào để hiển thị</div>
-          </div>
-          <div class="bt-card-actions">
-            <button type="button" id="bt-open-cal" class="pill-btn tonal">Mở Lịch</button>
-          </div>
-        </div>
-      </section>
     </main>
 
     <!-- Primary Expressive Square FAB -->
@@ -248,7 +164,7 @@
       <span class="material-symbols-rounded">add</span>
     </button>
 
-    <!-- Bottom Navigation Bar (5 tabs) -->
+    <!-- Bottom Navigation Bar (4 tabs) -->
     <nav class="bottom-nav" aria-label="Điều hướng chính">
       <button type="button" class="nav-item active" data-tab="alarm">
         <span class="nav-pill"><span class="material-symbols-rounded">alarm</span></span>
@@ -266,10 +182,6 @@
         <span class="nav-pill"><span class="material-symbols-rounded">timer</span></span>
         <span class="nav-label">Bấm giờ</span>
       </button>
-      <button type="button" class="nav-item" data-tab="bedtime">
-        <span class="nav-pill"><span class="material-symbols-rounded">bedtime</span></span>
-        <span class="nav-label">Giờ đi ngủ</span>
-      </button>
     </nav>
   </div>
 
@@ -281,9 +193,6 @@
     </header>
     <div class="settings-scroll">
       <div class="st-group-title">Chuông báo</div>
-      <button type="button" class="st-row" id="st-dismiss-btn">
-        <div><strong>Tắt chuông báo bằng một lần</strong><span id="st-dismiss-val">Vuốt</span></div>
-      </button>
       <button type="button" class="st-row" id="st-silence-btn">
         <div><strong>Im lặng sau</strong><span id="st-silence-val">25 phút</span></div>
       </button>
@@ -359,67 +268,22 @@
       <button type="button" class="st-row" id="st-perm-fullscreen">
         <div><strong>Thông báo toàn màn hình khoá</strong><span id="st-perm-fs-val">Kiểm tra quyền</span></div>
       </button>
-      <button type="button" class="st-row" id="st-perm-usage">
-        <div><strong>Digital Wellbeing (Usage Access)</strong><span id="st-perm-usage-val">Kiểm tra quyền</span></div>
-      </button>
-      <button type="button" class="st-row" id="st-perm-cal">
-        <div><strong>Quyền truy cập Lịch</strong><span id="st-perm-cal-val">Kiểm tra quyền</span></div>
-      </button>
       <button type="button" class="st-row" id="st-check-update">
         <div><strong>Kiểm tra cập nhật</strong><span id="st-version-val">Đang kiểm tra...</span></div>
       </button>
     </div>
   </div>
 
-  <!-- Full-screen Overlay: Sound Picker -->
+  <!-- Full-screen Overlay: Sound Picker (tạm giữ Im lặng & Mặc định để nối audio native sau) -->
   <div id="sound-page" class="subpage" hidden>
     <header class="subpage-bar">
       <button type="button" id="sound-back" class="icon-btn" aria-label="Quay lại"><span class="material-symbols-rounded">arrow_back</span></button>
       <h2 id="sound-page-title">Âm thanh chuông</h2>
     </header>
     <div class="sound-scroll">
-      <div class="source-chips" id="sound-source-chips">
-        <button type="button" class="source-chip active" data-src="local">
-          <span class="material-symbols-rounded">notifications_active</span> Âm thanh
-        </button>
-        <button type="button" class="source-chip" data-src="ytm">
-          <span class="material-symbols-rounded">play_circle</span> YouTube Music
-        </button>
-        <button type="button" class="source-chip" data-src="spotify">
-          <span class="material-symbols-rounded">graphic_eq</span> Spotify
-        </button>
-      </div>
-      <div class="st-group-title accent">Âm thanh của bạn</div>
-      <button type="button" class="sound-row" id="sound-add-btn">
-        <span class="sound-ico primary"><span class="material-symbols-rounded">add</span></span>
-        <span class="sound-name">Thêm âm thanh mới</span>
-      </button>
-      <input type="file" id="sound-file-input" accept="audio/*" hidden>
-      <div id="sound-custom-list"></div>
-
-      <div class="st-group-title accent">Âm thanh trên thiết bị</div>
+      <div class="st-group-title accent">Âm thanh hệ thống</div>
       <div id="sound-device-list"></div>
     </div>
-  </div>
-
-  <!-- Full-screen Starry Night Sleep Sound Player -->
-  <div id="sleep-player" class="sleep-player" hidden>
-    <canvas id="star-canvas" aria-hidden="true"></canvas>
-    <button type="button" id="sp-close" class="icon-btn sp-close" aria-label="Đóng">
-      <span class="material-symbols-rounded">close</span>
-    </button>
-    <div class="sp-content">
-      <h2 id="sp-title">Tiếng sóng đêm</h2>
-      <button type="button" id="sp-toggle" class="sp-play-circle" aria-label="Phát hoặc tạm dừng">
-        <span class="material-symbols-rounded" id="sp-toggle-icon">pause</span>
-      </button>
-      <button type="button" id="sp-timer-btn" class="sp-timer-pill">
-        <span class="material-symbols-rounded">timer</span>
-        <span id="sp-timer-label">Dừng sau 30 phút</span>
-        <span class="material-symbols-rounded">arrow_drop_down</span>
-      </button>
-    </div>
-    <button type="button" id="sp-change-sound" class="sp-change-btn">Chọn âm thanh khác</button>
   </div>
 
   <!-- Popup menu ⋮ -->
@@ -439,7 +303,7 @@
       </div>
       <div id="sheet-days" class="days-row" role="group" aria-label="Chọn ngày lặp lại"></div>
       <div class="sheet-status-row">
-        <span id="sheet-status-text">Một lần</span>
+        <span id="sheet-status-text">Hôm nay</span>
         <span class="date-hint"><span class="material-symbols-rounded">event</span> Hẹn báo thức</span>
       </div>
       <div class="sheet-stack">
@@ -475,30 +339,6 @@
         <div class="actions-spacer"></div>
         <button type="button" id="sheet-cancel" class="pill-btn tonal">Huỷ</button>
         <button type="button" id="sheet-save" class="pill-btn primary">Lưu</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Custom MD3E Bottom Sheet: Bedtime / Wake-up Editor -->
-  <div id="bt-sheet" class="c-overlay sheet" hidden>
-    <div class="c-sheet" role="dialog" aria-modal="true">
-      <div class="sheet-handle"></div>
-      <div class="sheet-bt-head">
-        <div>
-          <span id="bt-sheet-tag" class="bt-time-label">GIỜ ĐI NGỦ</span>
-          <button type="button" id="bt-sheet-time-btn" class="sheet-big-time plain">22:15</button>
-          <input id="bt-sheet-time-input" type="time" class="hidden-time-input" aria-label="Chọn giờ">
-        </div>
-        <md-switch id="bt-sheet-enabled" icons>
-          <span class="material-symbols-rounded" slot="on-icon">check</span>
-          <span class="material-symbols-rounded" slot="off-icon">close</span>
-        </md-switch>
-      </div>
-      <div id="bt-sheet-days" class="days-row"></div>
-      <div id="bt-sheet-extra" class="sheet-stack"></div>
-      <div class="sheet-actions">
-        <div class="actions-spacer"></div>
-        <button type="button" id="bt-sheet-close" class="pill-btn primary">Xong</button>
       </div>
     </div>
   </div>

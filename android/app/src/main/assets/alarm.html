@@ -5,26 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,1..1000,0..100&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root {
     --mp-spring-spatial: linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1);
     --mp-spring-effects: linear(0, 0.038, 0.125, 0.232, 0.344, 0.449, 0.545, 0.628, 0.699, 0.758, 0.807, 0.847, 0.879, 0.905, 0.926, 0.942, 0.955, 0.965, 0.973, 0.979, 0.984, 0.988, 0.99, 1);
-    --md-sys-color-primary: #D0BCFF;
-    --md-sys-color-on-primary: #381E72;
-    --md-sys-color-primary-container: #4F378B;
-    --md-sys-color-on-primary-container: #EADDFF;
-    --md-sys-color-secondary-container: #332D41;
-    --md-sys-color-surface: #1C1B1F;
-    --md-sys-color-on-surface: #E6E1E5;
-    --md-sys-color-on-surface-variant: #CAC4D0;
+    --app-font: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
+    --md-sys-color-primary: #C4CFFF;
+    --md-sys-color-on-primary: #1F2F60;
+    --md-sys-color-primary-container: #3F4C6E;
+    --md-sys-color-on-primary-container: #E5E8FF;
+    --md-sys-color-secondary-container: #2B2E38;
+    --md-sys-color-surface: #121216;
+    --md-sys-color-on-surface: #ECEBF0;
+    --md-sys-color-on-surface-variant: #B8B7C2;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
   body {
     height: 100dvh;
-    background: radial-gradient(circle at 80% 20%, #2b1d42 0%, #1c1b1f 60%, #000 100%);
+    background: radial-gradient(circle at 80% 18%, #1f2438 0%, var(--md-sys-color-surface) 58%, #000 100%);
     color: var(--md-sys-color-on-surface);
-    font-family: "Google Sans Flex", system-ui, -apple-system, sans-serif;
+    font-family: var(--app-font);
     font-variation-settings: "ROND" 100;
     display: flex;
     flex-direction: column;
@@ -32,11 +35,13 @@
     justify-content: space-between;
     padding: calc(10vh + env(safe-area-inset-top, 0px)) 24px calc(7vh + env(safe-area-inset-bottom, 0px));
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
   header { text-align: center; }
   #t {
     font-size: min(28vw, 8.5rem);
     font-weight: 700;
+    font-family: var(--app-font);
     font-variation-settings: "ROND" 100;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.03em;
@@ -47,6 +52,7 @@
     margin-top: 14px;
     font-size: 1.25rem;
     font-weight: 500;
+    font-family: var(--app-font);
     font-variation-settings: "ROND" 100;
     color: var(--md-sys-color-on-surface-variant);
     text-align: center;
@@ -58,7 +64,7 @@
     border: 0;
     background: none;
     color: var(--md-sys-color-on-primary);
-    font: 700 1.2rem "Google Sans Flex", system-ui, sans-serif;
+    font: 700 1.2rem var(--app-font);
     font-variation-settings: "ROND" 100;
     touch-action: none;
     cursor: pointer;
@@ -87,7 +93,7 @@
     border-radius: 34px;
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-primary-container);
-    font: 600 1.05rem "Google Sans Flex", system-ui, sans-serif;
+    font: 600 1.05rem var(--app-font);
     font-variation-settings: "ROND" 100;
     cursor: pointer;
     transition: border-radius 0.4s var(--mp-spring-spatial), scale 0.4s var(--mp-spring-spatial), background 0.25s var(--mp-spring-effects);
@@ -108,7 +114,7 @@
     <div id="l"></div>
   </header>
   <button type="button" id="hold"><i></i><span>Giữ để tắt</span></button>
-  <button type="button" id="sn">Báo lại 10 phút</button>
+  <button type="button" id="sn">Báo lại</button>
   <script>
     const $ = s => document.querySelector(s), i = $('#hold i');
     const shape = k => 'polygon(' + Array.from({ length: 120 }, (_, n) => {
