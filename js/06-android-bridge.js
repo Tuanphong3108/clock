@@ -69,6 +69,27 @@
       }
       return {};
     },
+    // Âm thanh tuỳ chỉnh (Android native: ACTION_OPEN_DOCUMENT + device-protected storage)
+    pickCustomAudio: () => {
+      if (A && typeof A.pickCustomAudio === 'function') { try { A.pickCustomAudio(); return true; } catch {} }
+      return false;
+    },
+    listCustomAudios: () => {
+      if (A && typeof A.listCustomAudios === 'function') {
+        try { return JSON.parse(A.listCustomAudios()); } catch {}
+      }
+      return null;
+    },
+    deleteCustomAudio: id => {
+      if (A && typeof A.deleteCustomAudio === 'function') { try { A.deleteCustomAudio(String(id)); } catch {} }
+    },
+    previewCustomAudio: id => {
+      if (A && typeof A.previewCustomAudio === 'function') { try { A.previewCustomAudio(String(id)); return true; } catch {} }
+      return false;
+    },
+    stopAudioPreview: () => {
+      if (A && typeof A.stopAudioPreview === 'function') { try { A.stopAudioPreview(); } catch {} }
+    },
     // Live Updates (Cảnh báo trực tiếp) cho Bấm giờ & Hẹn giờ
     updateStopwatchNotification: (running, baseEpochMs, elapsedMs) => {
       if (A && typeof A.updateStopwatchNotification === 'function') {
