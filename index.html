@@ -274,13 +274,21 @@
     </div>
   </div>
 
-  <!-- Full-screen Overlay: Sound Picker (tạm giữ Im lặng & Mặc định để nối audio native sau) -->
+  <!-- Full-screen Overlay: Sound Picker -->
   <div id="sound-page" class="subpage" hidden>
     <header class="subpage-bar">
       <button type="button" id="sound-back" class="icon-btn" aria-label="Quay lại"><span class="material-symbols-rounded">arrow_back</span></button>
       <h2 id="sound-page-title">Âm thanh chuông</h2>
     </header>
     <div class="sound-scroll">
+      <div class="st-group-title accent">Âm thanh của bạn</div>
+      <button type="button" class="sound-row" id="sound-add-btn">
+        <span class="sound-ico primary"><span class="material-symbols-rounded">add</span></span>
+        <span class="sound-name">Thêm âm thanh mới</span>
+      </button>
+      <input type="file" id="sound-file-input" accept="audio/*" hidden>
+      <div id="sound-custom-list"></div>
+
       <div class="st-group-title accent">Âm thanh hệ thống</div>
       <div id="sound-device-list"></div>
     </div>
