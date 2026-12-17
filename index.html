@@ -65,6 +65,20 @@
     <main class="tab-views">
       <!-- TAB 1: CHUÔNG BÁO -->
       <section id="view-alarm" class="tab-view active" aria-label="Chuông báo">
+        <div id="low-vol-card" class="low-vol-card" hidden>
+          <div class="low-vol-head">
+            <h3>Âm lượng chuông báo nhỏ</h3>
+            <button type="button" id="low-vol-close" class="icon-btn small" aria-label="Đóng">
+              <span class="material-symbols-rounded">close</span>
+            </button>
+          </div>
+          <p>Âm lượng chuông báo nhỏ nên bạn có thể không nghe thấy</p>
+          <div class="low-vol-actions">
+            <button type="button" id="low-vol-hide" class="pill-btn outlined">Không hiện lại</button>
+            <button type="button" id="low-vol-boost" class="pill-btn primary">Tăng âm lượng</button>
+          </div>
+        </div>
+
         <div id="wakeup-group" class="alarm-group" hidden>
           <div class="group-header">
             <span class="material-symbols-rounded">wb_sunny</span>
