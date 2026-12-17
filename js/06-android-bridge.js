@@ -111,6 +111,16 @@
         try { A.cancelTimerNotification(); } catch {}
       }
     },
+    triggerTimerAlert: (label, endAt) => {
+      if (A && typeof A.triggerTimerAlert === 'function') {
+        try { A.triggerTimerAlert(String(label || 'Hết giờ hẹn!'), Math.round(endAt)); } catch {}
+      }
+    },
+    stopTimerAlert: () => {
+      if (A && typeof A.stopTimerAlert === 'function') {
+        try { A.stopTimerAlert(); } catch {}
+      }
+    },
     getAlarmVolume: () => (A && typeof A.getAlarmVolume === 'function') ? A.getAlarmVolume() : webVol,
     getAlarmMaxVolume: () => (A && typeof A.getAlarmMaxVolume === 'function') ? Math.max(1, A.getAlarmMaxVolume()) : 100,
     setAlarmVolume: v => {
