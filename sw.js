@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'v2026_12_17_wire_all_settings';
+const CACHE_VERSION = 'v2026_12_17_stock_sounds_back';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;

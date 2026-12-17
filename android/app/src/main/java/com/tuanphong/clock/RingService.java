@@ -126,6 +126,19 @@ public class RingService extends Service {
                 } catch (Exception e) { p.release(); }
             }
         }
+        if (StockSounds.isStock(soundId)) {
+            MediaPlayer p = new MediaPlayer();
+            try {
+                p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                StockSounds.setSource(this, p, soundId);
+                p.setLooping(true);
+                p.prepare();
+                startWithFade(p, fadeInSec);
+                player = p;
+                return;
+            } catch (Exception e) { p.release(); }
+        }
         Uri[] tries = { RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) };
         for (Uri u : tries) {

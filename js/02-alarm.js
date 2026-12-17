@@ -9,6 +9,23 @@
     { id: 'default', name: 'Mặc định' },
   ];
 
+  // APK cũ chưa có file âm thanh thì ẩn, tránh chọn xong lại kêu chuông mặc định
+  const hasStock = !ClockBridge.isAndroid || !!window.AndroidClock?.hasStockSounds;
+  const STOCK_SOUNDS = !hasStock ? { alarm: [], timer: [] } : {
+    alarm: [
+      { id: 'stock_alarm_sunrise', name: 'Bình minh' },
+      { id: 'stock_alarm_chime', name: 'Chuông gió' },
+      { id: 'stock_alarm_marimba', name: 'Marimba' },
+      { id: 'stock_alarm_digital', name: 'Điện tử' },
+    ],
+    timer: [
+      { id: 'stock_timer_ding', name: 'Ting' },
+      { id: 'stock_timer_kitchen', name: 'Nhà bếp' },
+      { id: 'stock_timer_pop', name: 'Bong bóng' },
+      { id: 'stock_timer_pulse', name: 'Nhịp' },
+    ],
+  };
+
   const WORLD_CITIES = [
     { name: 'Hà Nội', tz: 'Asia/Ho_Chi_Minh' },
     { name: 'Tokyo', tz: 'Asia/Tokyo' },
@@ -86,17 +103,21 @@
   async function playSoundById(id, maxMs = 4500) {
     stopPreview();
     if (id === 'silent') return false;
-    if (id && id.startsWith('custom_')) {
+    if (id && /^(custom|stock)_/.test(id)) {
       if (ClockBridge.isAndroid) {
         const ok = ClockBridge.previewCustomAudio(id);
         if (ok && maxMs > 0) setTimeout(stopPreview, maxMs);
         return ok;
       }
       try {
-        const blob = await getAudioBlob(id);
-        if (!blob) return false;
-        previewUrl = URL.createObjectURL(blob);
-        previewAudio = new Audio(previewUrl);
+        if (id.startsWith('stock_')) {
+          previewAudio = new Audio(`android/app/src/main/assets/sounds/${id.slice(6)}.ogg`);
+        } else {
+          const blob = await getAudioBlob(id);
+          if (!blob) return false;
+          previewUrl = URL.createObjectURL(blob);
+          previewAudio = new Audio(previewUrl);
+        }
         previewAudio.volume = Math.max(0.05, Math.min(1, ClockBridge.getAlarmVolume() / Math.max(1, ClockBridge.getAlarmMaxVolume())));
         await previewAudio.play();
         if (maxMs > 0) setTimeout(stopPreview, maxMs);
@@ -112,7 +133,7 @@
   const soundName = id => {
     const c = customSounds.find(x => x.id === id);
     if (c) return c.name;
-    const d = DEVICE_SOUNDS.find(x => x.id === id);
+    const d = [...DEVICE_SOUNDS, ...STOCK_SOUNDS.alarm, ...STOCK_SOUNDS.timer].find(x => x.id === id);
     return d ? d.name : 'Mặc định';
   };
   let toastTimer = null;
@@ -755,7 +776,7 @@
       if (!silentToast) toast('Đã hết giờ hẹn!');
       return;
     }
-    if (settings.timerSound && settings.timerSound.startsWith('custom_')) {
+    if (settings.timerSound && /^(custom|stock)_/.test(settings.timerSound)) {
       if (!silentToast) playSoundById(settings.timerSound, 6000);
       if (!silentToast) toast('Đã hết giờ hẹn!');
       return;
@@ -849,8 +870,9 @@
   $('#sw-lap-next').onclick = () => $('#sw-laps-row').scrollBy({ left: 140, behavior: 'smooth' });
 
   // --- SOUND PICKER ---
-  let soundPickCb = null, soundPickCurrent = 'default';
+  let soundPickCb = null, soundPickCurrent = 'default', soundPickKind = 'alarm';
   function openSoundPicker(title, current, cb, fromAlarmSheet = false) {
+    soundPickKind = fromAlarmSheet ? 'alarm' : 'timer';
     soundPickCb = cb;
     soundPickCurrent = current;
     returnToAlarmSheet = !!fromAlarmSheet;
@@ -918,13 +940,14 @@
         soundPickCurrent = id;
         if (soundPickCb) soundPickCb(id);
         renderSounds();
-        if (isCustom) playSoundById(id, 4000);
-        closeSoundPicker();
+        // Có nghe thử thì giữ trang mở; đóng ngay sẽ tắt luôn tiếng preview
+        if (/^(custom|stock)_/.test(id)) playSoundById(id, 4000);
+        else closeSoundPicker();
       };
       return row;
     };
     $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.name, true)));
-    $('#sound-device-list').replaceChildren(...DEVICE_SOUNDS.map(s => mkRow(s.id, s.name, false)));
+    $('#sound-device-list').replaceChildren(...[...DEVICE_SOUNDS, ...STOCK_SOUNDS[soundPickKind]].map(s => mkRow(s.id, s.name, false)));
   }
   $('#sound-back').onclick = closeSoundPicker;
   $('#sound-add-btn').onclick = () => {
@@ -1056,6 +1079,7 @@
     if (!$('#alarm-sheet').hidden) { closeAlarmSheet(); return true; }
     if (!$('#settings-page').hidden) { $('#settings-page').hidden = true; return true; }
     if (!$('#popup-menu').hidden) { $('#popup-menu').hidden = true; return true; }
+    if (currentTab !== 'alarm') { switchTab('alarm'); return true; }
     return false;
   };
 

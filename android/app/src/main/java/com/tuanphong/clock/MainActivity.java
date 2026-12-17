@@ -93,6 +93,11 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl(APP_URL);
         AlarmScheduler.rescheduleAll(this);
+        // targetSdk 36+: predictive back bật mặc định, hệ thống không còn gọi onBackPressed()
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
 
         if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -121,16 +126,12 @@ public class MainActivity extends Activity {
         ContextCompat.registerReceiver(this, timerAddReceiver, new IntentFilter(RingActivity.TIMER_ADD_MIN), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
-    @Override public void onBackPressed() {
-        if (web == null) {
-            super.onBackPressed();
-            return;
-        }
-        // Gửi lệnh back vào WebView để đóng dialog / sound picker / bottom sheet / settings trước khi thoát app
+    @Override public void onBackPressed() { handleBack(); } // Android 12L trở xuống
+
+    private void handleBack() {
+        if (web == null) { finish(); return; }
         web.evaluateJavascript("window.__handleBack ? window.__handleBack() : false", value -> {
-            if (!"true".equals(value)) {
-                runOnUiThread(MainActivity.super::onBackPressed);
-            }
+            if (!"true".equals(value)) finish();
         });
     }
 
@@ -375,17 +376,20 @@ public class MainActivity extends Activity {
             }
             AlarmScheduler.saveCustomSounds(MainActivity.this, next);
         }
+        @JavascriptInterface public boolean hasStockSounds() { return true; }
         @JavascriptInterface public void previewCustomAudio(String id) {
             runOnUiThread(() -> {
                 stopPreviewPlayer();
-                String path = AlarmScheduler.getCustomSoundPath(MainActivity.this, id);
-                if (path == null || !new File(path).exists()) return;
+                boolean stock = StockSounds.isStock(id);
+                String path = stock ? null : AlarmScheduler.getCustomSoundPath(MainActivity.this, id);
+                if (!stock && (path == null || !new File(path).exists())) return;
                 MediaPlayer p = new MediaPlayer();
                 try {
                     p.setAudioAttributes(new AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_ALARM)
                             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-                    p.setDataSource(path);
+                    if (stock) StockSounds.setSource(MainActivity.this, p, id);
+                    else p.setDataSource(path);
                     p.prepare();
                     p.start();
                     previewPlayer = p;
