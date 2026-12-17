@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,1..1000,0..100&display=swap" rel="stylesheet">
 <style>
   :root {
     --mp-spring-spatial: linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1);
@@ -21,7 +24,8 @@
     height: 100dvh;
     background: radial-gradient(circle at 80% 20%, #2b1d42 0%, #1c1b1f 60%, #000 100%);
     color: var(--md-sys-color-on-surface);
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: "Google Sans Flex", system-ui, -apple-system, sans-serif;
+    font-variation-settings: "ROND" 100;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -33,6 +37,7 @@
   #t {
     font-size: min(28vw, 8.5rem);
     font-weight: 700;
+    font-variation-settings: "ROND" 100;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.03em;
     line-height: 1;
@@ -42,6 +47,7 @@
     margin-top: 14px;
     font-size: 1.25rem;
     font-weight: 500;
+    font-variation-settings: "ROND" 100;
     color: var(--md-sys-color-on-surface-variant);
     text-align: center;
   }
@@ -52,7 +58,8 @@
     border: 0;
     background: none;
     color: var(--md-sys-color-on-primary);
-    font: 700 1.2rem system-ui, sans-serif;
+    font: 700 1.2rem "Google Sans Flex", system-ui, sans-serif;
+    font-variation-settings: "ROND" 100;
     touch-action: none;
     cursor: pointer;
     display: grid;
@@ -80,7 +87,8 @@
     border-radius: 34px;
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-primary-container);
-    font: 600 1.05rem system-ui, sans-serif;
+    font: 600 1.05rem "Google Sans Flex", system-ui, sans-serif;
+    font-variation-settings: "ROND" 100;
     cursor: pointer;
     transition: border-radius 0.4s var(--mp-spring-spatial), scale 0.4s var(--mp-spring-spatial), background 0.25s var(--mp-spring-effects);
   }
