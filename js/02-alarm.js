@@ -79,7 +79,7 @@
     if (a.days === 0) {
       return a.enabled ? oneShotLabel(a.hour, a.minute) : 'Chưa lên lịch';
     }
-    return daysLabel(a.days) + (a.skipHolidays ? ' · Bỏ qua lễ' : '');
+    return daysLabel(a.days);
   }
 
   // --- Custom MD3E Modal Dialog (NO md-dialog) ---
@@ -294,7 +294,6 @@
     $('#sheet-label-val').textContent = sheetLabel || 'Chuông báo';
     $('#sheet-sound-val').textContent = soundName(sheetSound);
     $('#sheet-vibrate').selected = a?.vibrate ?? true;
-    $('#sheet-skip').selected = a?.skipHolidays ?? true;
     $('#sheet-del').hidden = !a;
     paintSheetDays();
     $('#alarm-sheet').hidden = false;
@@ -339,7 +338,6 @@
       label: sheetLabel,
       sound: sheetSound,
       vibrate: $('#sheet-vibrate').selected,
-      skipHolidays: $('#sheet-skip').selected,
       isWakeup: !!editingAlarm?.isWakeup,
       enabled: true,
     });
