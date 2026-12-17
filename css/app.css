@@ -220,6 +220,23 @@ html, body {
   letter-spacing: -0.02em;
 }
 .alarm-card:not(.on) .alarm-time { opacity: 0.5; }
+.alarm-skip-row { margin-top: 10px; }
+.alarm-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: 500 0.84rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  cursor: pointer;
+  transition: transform 0.25s var(--mp-spring-spatial), opacity 0.2s;
+}
+.alarm-skip-btn:active { transform: scale(0.93); opacity: 0.85; }
+.alarm-skip-btn .material-symbols-rounded { font-size: 16px; }
 
 /* MD3 Expressive Switch (locked 52x32, 24px handle, check/close, overshoot) */
 md-switch {
