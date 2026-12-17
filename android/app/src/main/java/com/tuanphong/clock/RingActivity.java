@@ -40,7 +40,7 @@ public class RingActivity extends Activity {
             web = new WebView(this);
             web.setBackgroundColor(Color.BLACK);
             web.getSettings().setJavaScriptEnabled(true);
-            web.getSettings().setBlockNetworkLoads(true);
+            web.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
             web.addJavascriptInterface(new Bridge(), "Ring");
             if (isTimer) {
                 String safeLbl = timerLabel == null ? "Hết giờ hẹn!" : timerLabel;
