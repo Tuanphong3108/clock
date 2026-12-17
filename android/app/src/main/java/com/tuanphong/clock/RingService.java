@@ -23,37 +23,66 @@ public class RingService extends Service {
     @Override public int onStartCommand(Intent i, int flags, int startId) {
         String act = i == null ? null : i.getAction();
         if (STOP.equals(act) || SNOOZE.equals(act)) {
-            if (SNOOZE.equals(act) && id != 0) AlarmScheduler.snooze(this, id);
+            if (SNOOZE.equals(act) && id > 0) AlarmScheduler.snooze(this, id);
             stopSelf();
             return START_NOT_STICKY;
         }
+        boolean isTimer = i != null && "timer".equals(i.getStringExtra("mode"));
         if (i != null) id = i.getIntExtra("id", 0);
+
         NotificationManager nm = getSystemService(NotificationManager.class);
         NotificationChannel ch = new NotificationChannel("ring", "Báo thức", NotificationManager.IMPORTANCE_HIGH);
         ch.setSound(null, null);
         nm.createNotificationChannel(ch);
-        JSONObject o = AlarmScheduler.get(this, id);
-        String label = o == null ? "" : o.optString("label");
-        boolean shouldVibrate = o == null || o.optBoolean("vibrate", true);
-        String soundId = o == null ? "default" : o.optString("sound", "default");
-        PendingIntent full = PendingIntent.getActivity(this, id,
-                new Intent(this, RingActivity.class).putExtra("id", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+
+        String label;
+        boolean shouldVibrate;
+        String soundId;
+        Intent fullIntent;
+
+        if (isTimer) {
+            JSONObject st = AlarmScheduler.getSettings(this);
+            label = i.getStringExtra("label");
+            if (label == null || label.isEmpty()) label = "Hết giờ hẹn!";
+            shouldVibrate = st.optBoolean("timerVibrate", true);
+            soundId = st.optString("timerSound", "default");
+            long endAt = i.getLongExtra("endAt", System.currentTimeMillis());
+            fullIntent = new Intent(this, RingActivity.class)
+                    .putExtra("mode", "timer")
+                    .putExtra("label", label)
+                    .putExtra("endAt", endAt)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        } else {
+            JSONObject o = AlarmScheduler.get(this, id);
+            label = o == null ? "" : o.optString("label");
+            shouldVibrate = o == null || o.optBoolean("vibrate", true);
+            soundId = o == null ? "default" : o.optString("sound", "default");
+            fullIntent = new Intent(this, RingActivity.class)
+                    .putExtra("id", id)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+
+        PendingIntent full = PendingIntent.getActivity(this, isTimer ? 999 : id, fullIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new NotificationCompat.Builder(this, "ring")
+        NotificationCompat.Builder nb = new NotificationCompat.Builder(this, "ring")
                 .setSmallIcon(R.drawable.ic_clock)
-                .setContentTitle(label.isEmpty() ? "Báo thức" : label)
+                .setContentTitle(label.isEmpty() ? (isTimer ? "Hết giờ hẹn!" : "Báo thức") : label)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setOngoing(true)
-                .setContentIntent(full).setFullScreenIntent(full, true)
-                .addAction(0, "Báo lại", svc(SNOOZE)).addAction(0, "Tắt", svc(STOP))
-                .build();
-        ServiceCompat.startForeground(this, 1, n,
+                .setContentIntent(full)
+                .setFullScreenIntent(full, true);
+        if (isTimer) {
+            nb.addAction(0, "Dừng", svc(STOP));
+        } else {
+            nb.addAction(0, "Báo lại", svc(SNOOZE)).addAction(0, "Tắt", svc(STOP));
+        }
+        ServiceCompat.startForeground(this, 1, nb.build(),
                 Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED : 0);
         startRinging(shouldVibrate, soundId);
         h.removeCallbacksAndMessages(null);
-        int silenceMin = AlarmScheduler.getSilenceAfterMin(this);
+        int silenceMin = isTimer ? 15 : AlarmScheduler.getSilenceAfterMin(this);
         if (silenceMin > 0) {
             h.postDelayed(this::stopSelf, silenceMin * 60_000L);
         }
@@ -61,7 +90,7 @@ public class RingService extends Service {
     }
 
     private PendingIntent svc(String action) {
-        return PendingIntent.getService(this, 0, new Intent(this, RingService.class).setAction(action),
+        return PendingIntent.getService(this, action.hashCode(), new Intent(this, RingService.class).setAction(action),
                 PendingIntent.FLAG_IMMUTABLE);
     }
 

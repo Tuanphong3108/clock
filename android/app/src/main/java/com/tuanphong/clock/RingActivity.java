@@ -11,11 +11,13 @@ import android.widget.*;
 import androidx.core.content.ContextCompat;
 import org.json.JSONObject;
 
-/** Màn báo thức: WebView load assets/alarm.html. Nút native hiện sẵn, chỉ ẩn khi trang báo đã vẽ xong. */
+/** Màn báo thức & hết hẹn giờ: WebView load assets/alarm.html hoặc assets/timer.html. */
 public class RingActivity extends Activity {
     static final String CLOSE = "com.tuanphong.clock.RING_CLOSE";
+    static final String TIMER_ADD_MIN = "com.tuanphong.clock.TIMER_ADD_MIN";
     private WebView web;
     private LinearLayout fallback;
+    private boolean isTimer;
     private final BroadcastReceiver closer = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { finish(); }
     };
@@ -27,6 +29,10 @@ public class RingActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         ContextCompat.registerReceiver(this, closer, new IntentFilter(CLOSE), ContextCompat.RECEIVER_NOT_EXPORTED);
 
+        isTimer = "timer".equals(getIntent().getStringExtra("mode"));
+        String timerLabel = getIntent().getStringExtra("label");
+        long endAt = getIntent().getLongExtra("endAt", System.currentTimeMillis());
+
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         try {
@@ -35,35 +41,51 @@ public class RingActivity extends Activity {
             web.getSettings().setJavaScriptEnabled(true);
             web.getSettings().setBlockNetworkLoads(true);
             web.addJavascriptInterface(new Bridge(), "Ring");
-            JSONObject o = AlarmScheduler.get(this, getIntent().getIntExtra("id", 0));
-            String label = o == null ? "" : o.optString("label");
-            web.loadUrl("file:///android_asset/alarm.html#" + android.net.Uri.encode(label));
+            if (isTimer) {
+                String safeLbl = timerLabel == null ? "Hết giờ hẹn!" : timerLabel;
+                web.loadUrl("file:///android_asset/timer.html#label=" + android.net.Uri.encode(safeLbl) + "&endAt=" + endAt);
+            } else {
+                JSONObject o = AlarmScheduler.get(this, getIntent().getIntExtra("id", 0));
+                String label = o == null ? "" : o.optString("label");
+                web.loadUrl("file:///android_asset/alarm.html#" + android.net.Uri.encode(label));
+            }
             root.addView(web, new FrameLayout.LayoutParams(-1, -1));
-        } catch (Throwable t) { web = null; } // trước khi mở khóa lần đầu, WebView có thể không chạy
+        } catch (Throwable t) { web = null; }
 
         fallback = new LinearLayout(this);
         fallback.setOrientation(LinearLayout.VERTICAL);
         fallback.setGravity(Gravity.CENTER);
-        fallback.addView(btn("Tắt", RingService.STOP));
-        fallback.addView(btn("Báo lại 10 phút", RingService.SNOOZE));
+        if (isTimer) {
+            fallback.addView(btn("Dừng", () -> send(RingService.STOP)));
+            fallback.addView(btn("+1:00", this::addMinuteAndClose));
+        } else {
+            fallback.addView(btn("Tắt", () -> send(RingService.STOP)));
+            fallback.addView(btn("Báo lại", () -> send(RingService.SNOOZE)));
+        }
         root.addView(fallback, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
     }
 
-    private Button btn(String text, String action) {
+    private Button btn(String text, Runnable r) {
         Button b = new Button(this);
         b.setText(text);
-        b.setOnClickListener(v -> send(action));
+        b.setOnClickListener(v -> r.run());
         return b;
     }
     private void send(String action) {
         startService(new Intent(this, RingService.class).setAction(action));
         finish();
     }
+    private void addMinuteAndClose() {
+        startService(new Intent(this, RingService.class).setAction(RingService.STOP));
+        sendBroadcast(new Intent(TIMER_ADD_MIN).setPackage(getPackageName()));
+        finish();
+    }
     class Bridge {
         @JavascriptInterface public void ready() { runOnUiThread(() -> fallback.setVisibility(android.view.View.GONE)); }
         @JavascriptInterface public void stop() { runOnUiThread(() -> send(RingService.STOP)); }
         @JavascriptInterface public void snooze() { runOnUiThread(() -> send(RingService.SNOOZE)); }
+        @JavascriptInterface public void addMinute() { runOnUiThread(RingActivity.this::addMinuteAndClose); }
     }
     @Override protected void onDestroy() {
         unregisterReceiver(closer);
