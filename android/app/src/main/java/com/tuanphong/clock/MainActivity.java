@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private NotificationManager notificationManager;
     private BroadcastReceiver volumeReceiver;
     private BroadcastReceiver timerAddReceiver;
+    private BroadcastReceiver timerStopReceiver;
     private MediaPlayer previewPlayer;
 
     @Override protected void onCreate(Bundle b) {
@@ -124,6 +125,13 @@ public class MainActivity extends Activity {
             }
         };
         ContextCompat.registerReceiver(this, timerAddReceiver, new IntentFilter(RingActivity.TIMER_ADD_MIN), ContextCompat.RECEIVER_NOT_EXPORTED);
+
+        timerStopReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                evalJs("window.__onTimerStop && window.__onTimerStop()");
+            }
+        };
+        ContextCompat.registerReceiver(this, timerStopReceiver, new IntentFilter(RingActivity.TIMER_STOP), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override public void onBackPressed() { handleBack(); } // Android 12L trở xuống
@@ -150,6 +158,9 @@ public class MainActivity extends Activity {
         }
         if (timerAddReceiver != null) {
             try { unregisterReceiver(timerAddReceiver); } catch (Exception ignored) {}
+        }
+        if (timerStopReceiver != null) {
+            try { unregisterReceiver(timerStopReceiver); } catch (Exception ignored) {}
         }
         if (web != null) web.destroy();
         super.onDestroy();
