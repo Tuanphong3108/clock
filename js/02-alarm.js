@@ -27,17 +27,61 @@
   };
 
   const WORLD_CITIES = [
-    { name: 'Hà Nội', tz: 'Asia/Ho_Chi_Minh' },
-    { name: 'Tokyo', tz: 'Asia/Tokyo' },
-    { name: 'Seoul', tz: 'Asia/Seoul' },
-    { name: 'Singapore', tz: 'Asia/Singapore' },
-    { name: 'Bangkok', tz: 'Asia/Bangkok' },
-    { name: 'London', tz: 'Europe/London' },
-    { name: 'Paris', tz: 'Europe/Paris' },
-    { name: 'New York', tz: 'America/New_York' },
-    { name: 'Washington D.C.', tz: 'America/New_York' },
-    { name: 'Los Angeles', tz: 'America/Los_Angeles' },
-    { name: 'Sydney', tz: 'Australia/Sydney' },
+    { name: 'Hà Nội', country: 'Việt Nam', tz: 'Asia/Ho_Chi_Minh' },
+    { name: 'TP. Hồ Chí Minh', country: 'Việt Nam', tz: 'Asia/Ho_Chi_Minh' },
+    { name: 'Đà Nẵng', country: 'Việt Nam', tz: 'Asia/Ho_Chi_Minh' },
+    { name: 'Bangkok', country: 'Thái Lan', tz: 'Asia/Bangkok' },
+    { name: 'Singapore', country: 'Singapore', tz: 'Asia/Singapore' },
+    { name: 'Kuala Lumpur', country: 'Malaysia', tz: 'Asia/Kuala_Lumpur' },
+    { name: 'Jakarta', country: 'Indonesia', tz: 'Asia/Jakarta' },
+    { name: 'Manila', country: 'Philippines', tz: 'Asia/Manila' },
+    { name: 'Tokyo', country: 'Nhật Bản', tz: 'Asia/Tokyo' },
+    { name: 'Osaka', country: 'Nhật Bản', tz: 'Asia/Tokyo' },
+    { name: 'Seoul', country: 'Hàn Quốc', tz: 'Asia/Seoul' },
+    { name: 'Busan', country: 'Hàn Quốc', tz: 'Asia/Seoul' },
+    { name: 'Bắc Kinh', country: 'Trung Quốc', tz: 'Asia/Shanghai' },
+    { name: 'Thượng Hải', country: 'Trung Quốc', tz: 'Asia/Shanghai' },
+    { name: 'Hồng Kông', country: 'Trung Quốc', tz: 'Asia/Hong_Kong' },
+    { name: 'Đài Bắc', country: 'Đài Loan', tz: 'Asia/Taipei' },
+    { name: 'New Delhi', country: 'Ấn Độ', tz: 'Asia/Kolkata' },
+    { name: 'Mumbai', country: 'Ấn Độ', tz: 'Asia/Kolkata' },
+    { name: 'Dubai', country: 'UAE', tz: 'Asia/Dubai' },
+    { name: 'Riyadh', country: 'Ả Rập Xê Út', tz: 'Asia/Riyadh' },
+    { name: 'Istanbul', country: 'Thổ Nhĩ Kỳ', tz: 'Europe/Istanbul' },
+    { name: 'Moskva', country: 'Nga', tz: 'Europe/Moscow' },
+    { name: 'London', country: 'Anh', tz: 'Europe/London' },
+    { name: 'Dublin', country: 'Ireland', tz: 'Europe/Dublin' },
+    { name: 'Paris', country: 'Pháp', tz: 'Europe/Paris' },
+    { name: 'Berlin', country: 'Đức', tz: 'Europe/Berlin' },
+    { name: 'Amsterdam', country: 'Hà Lan', tz: 'Europe/Amsterdam' },
+    { name: 'Brussels', country: 'Bỉ', tz: 'Europe/Brussels' },
+    { name: 'Zurich', country: 'Thuỵ Sĩ', tz: 'Europe/Zurich' },
+    { name: 'Madrid', country: 'Tây Ban Nha', tz: 'Europe/Madrid' },
+    { name: 'Rome', country: 'Ý', tz: 'Europe/Rome' },
+    { name: 'Vienna', country: 'Áo', tz: 'Europe/Vienna' },
+    { name: 'Warsaw', country: 'Ba Lan', tz: 'Europe/Warsaw' },
+    { name: 'Stockholm', country: 'Thuỵ Điển', tz: 'Europe/Stockholm' },
+    { name: 'Athens', country: 'Hy Lạp', tz: 'Europe/Athens' },
+    { name: 'Cairo', country: 'Ai Cập', tz: 'Africa/Cairo' },
+    { name: 'Johannesburg', country: 'Nam Phi', tz: 'Africa/Johannesburg' },
+    { name: 'New York', country: 'Hoa Kỳ', tz: 'America/New_York' },
+    { name: 'Washington D.C.', country: 'Hoa Kỳ', tz: 'America/New_York' },
+    { name: 'Boston', country: 'Hoa Kỳ', tz: 'America/New_York' },
+    { name: 'Miami', country: 'Hoa Kỳ', tz: 'America/New_York' },
+    { name: 'Chicago', country: 'Hoa Kỳ', tz: 'America/Chicago' },
+    { name: 'Denver', country: 'Hoa Kỳ', tz: 'America/Denver' },
+    { name: 'Los Angeles', country: 'Hoa Kỳ', tz: 'America/Los_Angeles' },
+    { name: 'San Francisco', country: 'Hoa Kỳ', tz: 'America/Los_Angeles' },
+    { name: 'Seattle', country: 'Hoa Kỳ', tz: 'America/Los_Angeles' },
+    { name: 'Honolulu', country: 'Hoa Kỳ', tz: 'Pacific/Honolulu' },
+    { name: 'Toronto', country: 'Canada', tz: 'America/Toronto' },
+    { name: 'Vancouver', country: 'Canada', tz: 'America/Vancouver' },
+    { name: 'Mexico City', country: 'Mexico', tz: 'America/Mexico_City' },
+    { name: 'São Paulo', country: 'Brazil', tz: 'America/Sao_Paulo' },
+    { name: 'Buenos Aires', country: 'Argentina', tz: 'America/Argentina/Buenos_Aires' },
+    { name: 'Sydney', country: 'Úc', tz: 'Australia/Sydney' },
+    { name: 'Melbourne', country: 'Úc', tz: 'Australia/Melbourne' },
+    { name: 'Auckland', country: 'New Zealand', tz: 'Pacific/Auckland' },
   ];
 
   const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
@@ -461,7 +505,7 @@
   // --- FAB Handler ---
   $('#fab').onclick = () => {
     if (currentTab === 'alarm') openAlarmSheet(null);
-    else if (currentTab === 'world') openAddCityDialog();
+    else if (currentTab === 'world') openCitySearchPage();
     else if (currentTab === 'timer') {
       $('#timer-input-view').hidden = false;
       $('#timer-running-view').hidden = true;
@@ -563,25 +607,98 @@
     $('#world-list').replaceChildren(...cards);
   }
 
-  function openAddCityDialog() {
-    const wrap = document.createElement('div');
-    WORLD_CITIES.forEach(c => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'radio-row';
-      b.textContent = `${c.name} (${c.tz})`;
-      b.onclick = () => {
+  function normSearch(s) {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/gi, 'd')
+      .toLowerCase()
+      .trim();
+  }
+  function renderCitySearch(query = '') {
+    const q = normSearch(query);
+    const clearBtn = $('#city-search-clear');
+    const emptyEl = $('#city-search-empty');
+    const emptyText = $('#city-search-empty-text');
+    const resultsEl = $('#city-search-results');
+    if (clearBtn) clearBtn.hidden = !query.length;
+    if (!q) {
+      emptyText.textContent = 'Tìm kiếm thành phố';
+      emptyEl.querySelector('.material-symbols-rounded').textContent = 'search';
+      emptyEl.hidden = false;
+      resultsEl.hidden = true;
+      resultsEl.replaceChildren();
+      return;
+    }
+    const matches = WORLD_CITIES.filter(c =>
+      normSearch(c.name).includes(q) ||
+      normSearch(c.country || '').includes(q) ||
+      normSearch(c.tz.replace(/_/g, ' ')).includes(q)
+    );
+    if (!matches.length) {
+      emptyText.textContent = 'Không tìm thấy thành phố phù hợp';
+      emptyEl.querySelector('.material-symbols-rounded').textContent = 'search_off';
+      emptyEl.hidden = false;
+      resultsEl.hidden = true;
+      resultsEl.replaceChildren();
+      return;
+    }
+    const now = new Date();
+    resultsEl.replaceChildren(...matches.map(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'city-result-row';
+      const timeStr = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: c.tz }).format(now);
+      const cityDate = new Date(now.toLocaleString('en-US', { timeZone: c.tz }));
+      const diffHrs = Math.round((cityDate - new Date(now.toLocaleString('en-US'))) / 3600000);
+      const diffLabel = diffHrs === 0 ? 'Cùng giờ' : `${diffHrs > 0 ? '+' : ''}${diffHrs} giờ`;
+      const meta = document.createElement('div');
+      meta.className = 'city-result-meta';
+      const title = document.createElement('strong');
+      title.textContent = c.name;
+      const sub = document.createElement('span');
+      sub.textContent = `${c.country ? c.country + ' · ' : ''}${diffLabel}`;
+      meta.append(title, sub);
+      const tm = document.createElement('span');
+      tm.className = 'city-result-time';
+      tm.textContent = timeStr;
+      btn.append(meta, tm);
+      btn.onclick = () => {
+        ClockBridge.haptic('tick');
         if (!worldClocks.some(x => x.name === c.name)) {
-          worldClocks.push(c);
+          worldClocks.push({ name: c.name, tz: c.tz });
           writeJson('clock-world-cities', worldClocks);
+          toast(`Đã thêm ${c.name}`);
+        } else {
+          toast(`${c.name} đã có trong danh sách`);
         }
-        closeCustomDialog();
+        closeCitySearchPage();
         renderWorld();
       };
-      wrap.append(b);
-    });
-    openCustomDialog({ title: 'Thêm thành phố', bodyEl: wrap, actions: [{ label: 'Đóng', variant: 'tonal' }] });
+      return btn;
+    }));
+    emptyEl.hidden = true;
+    resultsEl.hidden = false;
   }
+  function openCitySearchPage() {
+    const page = $('#city-search-page');
+    const input = $('#city-search-input');
+    input.value = '';
+    renderCitySearch('');
+    page.hidden = false;
+    setTimeout(() => input.focus(), 80);
+  }
+  function closeCitySearchPage() {
+    $('#city-search-page').hidden = true;
+    $('#city-search-input').blur();
+  }
+  $('#city-search-back').onclick = closeCitySearchPage;
+  $('#city-search-input').oninput = e => renderCitySearch(e.target.value);
+  $('#city-search-clear').onclick = () => {
+    $('#city-search-input').value = '';
+    renderCitySearch('');
+    $('#city-search-input').focus();
+  };
 
   // --- TAB 3: TIMER ---
   let timerDigits = '';
@@ -1041,18 +1158,28 @@
     toast(`Đã tăng âm lượng báo thức lên ${Math.round((target / max) * 100)}%`);
   };
 
+  function paintVolumeSlider(cur, max) {
+    const safeMax = Math.max(1, max);
+    const pct = Math.max(0, Math.min(1, cur / safeMax));
+    const wrap = $('#st-volume-wrap');
+    if (wrap) wrap.style.setProperty('--pct', String(pct));
+    const dot = $('#st-volume-dot');
+    if (dot) dot.hidden = pct >= 0.96;
+    const pctEl = $('#st-volume-pct');
+    if (pctEl) pctEl.textContent = `${Math.round(pct * 100)}%`;
+  }
   function syncVolumeSliderFromAndroid() {
     const max = ClockBridge.getAlarmMaxVolume();
     const cur = ClockBridge.getAlarmVolume();
     const slider = $('#st-volume-slider');
     slider.max = String(max);
     slider.value = String(cur);
-    $('#st-volume-pct').textContent = `${Math.round((cur / Math.max(1, max)) * 100)}%`;
+    paintVolumeSlider(cur, max);
   }
   $('#st-volume-slider').oninput = e => {
     const v = Number(e.target.value);
     const max = Math.max(1, Number(e.target.max));
-    $('#st-volume-pct').textContent = `${Math.round((v / max) * 100)}%`;
+    paintVolumeSlider(v, max);
     ClockBridge.setAlarmVolume(v);
     syncLowVolumeCard();
   };
@@ -1063,7 +1190,7 @@
     if (!slider) return;
     slider.max = String(Math.max(1, max));
     slider.value = String(cur);
-    $('#st-volume-pct').textContent = `${Math.round((cur / Math.max(1, max)) * 100)}%`;
+    paintVolumeSlider(cur, max);
     syncLowVolumeCard();
   };
   window.__onAppResume = () => {
@@ -1075,6 +1202,7 @@
   // Android hardware back -> lùi từng lớp trong WebView
   window.__handleBack = () => {
     if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
+    if (!$('#city-search-page').hidden) { closeCitySearchPage(); return true; }
     if (!$('#sound-page').hidden) { closeSoundPicker(); return true; }
     if (!$('#alarm-sheet').hidden) { closeAlarmSheet(); return true; }
     if (!$('#settings-page').hidden) { $('#settings-page').hidden = true; return true; }
