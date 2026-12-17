@@ -17,6 +17,7 @@ public class RingService extends Service {
     private PowerManager.WakeLock wake;
     private int id;
     private final Handler h = new Handler(Looper.getMainLooper());
+    private Runnable fadeRunnable;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -40,12 +41,14 @@ public class RingService extends Service {
         String soundId;
         Intent fullIntent;
 
+        JSONObject st = AlarmScheduler.getSettings(this);
+        int fadeInSec;
         if (isTimer) {
-            JSONObject st = AlarmScheduler.getSettings(this);
             label = i.getStringExtra("label");
             if (label == null || label.isEmpty()) label = "Hết giờ hẹn!";
             shouldVibrate = st.optBoolean("timerVibrate", true);
             soundId = st.optString("timerSound", "default");
+            fadeInSec = st.optInt("timerFadeInSeconds", 0);
             long endAt = i.getLongExtra("endAt", System.currentTimeMillis());
             fullIntent = new Intent(this, RingActivity.class)
                     .putExtra("mode", "timer")
@@ -57,6 +60,7 @@ public class RingService extends Service {
             label = o == null ? "" : o.optString("label");
             shouldVibrate = o == null || o.optBoolean("vibrate", true);
             soundId = o == null ? "default" : o.optString("sound", "default");
+            fadeInSec = st.optInt("fadeInSeconds", 0);
             fullIntent = new Intent(this, RingActivity.class)
                     .putExtra("id", id)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -80,8 +84,9 @@ public class RingService extends Service {
         }
         ServiceCompat.startForeground(this, 1, nb.build(),
                 Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED : 0);
-        startRinging(shouldVibrate, soundId);
         h.removeCallbacksAndMessages(null);
+        fadeRunnable = null;
+        startRinging(shouldVibrate, soundId, fadeInSec);
         int silenceMin = isTimer ? 15 : AlarmScheduler.getSilenceAfterMin(this);
         if (silenceMin > 0) {
             h.postDelayed(this::stopSelf, silenceMin * 60_000L);
@@ -94,7 +99,7 @@ public class RingService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private void startRinging(boolean shouldVibrate, String soundId) {
+    private void startRinging(boolean shouldVibrate, String soundId, int fadeInSec) {
         if (wake == null) {
             wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "clock:ring");
             wake.acquire(30 * 60_000L);
@@ -115,7 +120,7 @@ public class RingService extends Service {
                     p.setDataSource(path);
                     p.setLooping(true);
                     p.prepare();
-                    p.start();
+                    startWithFade(p, fadeInSec);
                     player = p;
                     return;
                 } catch (Exception e) { p.release(); }
@@ -132,11 +137,33 @@ public class RingService extends Service {
                 p.setDataSource(this, u);
                 p.setLooping(true);
                 p.prepare();
-                p.start();
+                startWithFade(p, fadeInSec);
                 player = p;
                 return;
             } catch (Exception e) { p.release(); }
         }
+    }
+
+    private void startWithFade(MediaPlayer p, int fadeInSec) {
+        if (fadeInSec <= 0) {
+            p.setVolume(1f, 1f);
+            p.start();
+            return;
+        }
+        final long durationMs = fadeInSec * 1000L;
+        final long startedAt = SystemClock.elapsedRealtime();
+        p.setVolume(0.05f, 0.05f);
+        p.start();
+        fadeRunnable = new Runnable() {
+            @Override public void run() {
+                if (player != p) return;
+                long elapsed = SystemClock.elapsedRealtime() - startedAt;
+                float vol = Math.min(1f, 0.05f + 0.95f * (elapsed / (float) durationMs));
+                try { p.setVolume(vol, vol); } catch (Exception ignored) { return; }
+                if (vol < 1f) h.postDelayed(this, 100L);
+            }
+        };
+        h.postDelayed(fadeRunnable, 100L);
     }
 
     @Override public void onDestroy() {
