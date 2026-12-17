@@ -1030,6 +1030,14 @@
     renderTimers();
     syncTimerLiveNotif();
   };
+  window.__onTimerStop = () => {
+    if (!timers.some(x => x.expired)) return;
+    timers = timers.filter(x => !x.expired);
+    stopWebTimerBeepLoop();
+    stopPreview();
+    renderTimers();
+    syncTimerLiveNotif();
+  };
 
   // --- TAB 4: STOPWATCH ---
   let swRunning = false, swStartAt = 0, swElapsed = 0, swLaps = [];
