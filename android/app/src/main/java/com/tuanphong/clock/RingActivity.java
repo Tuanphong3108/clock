@@ -16,6 +16,7 @@ import org.json.JSONObject;
 public class RingActivity extends Activity {
     static final String CLOSE = "com.tuanphong.clock.RING_CLOSE";
     static final String TIMER_ADD_MIN = "com.tuanphong.clock.TIMER_ADD_MIN";
+    static final String TIMER_STOP = "com.tuanphong.clock.TIMER_STOP";
     private WebView web;
     private LinearLayout fallback;
     private boolean isTimer;
@@ -74,6 +75,9 @@ public class RingActivity extends Activity {
         return b;
     }
     private void send(String action) {
+        if (isTimer && RingService.STOP.equals(action)) {
+            sendBroadcast(new Intent(TIMER_STOP).setPackage(getPackageName()));
+        }
         startService(new Intent(this, RingService.class).setAction(action));
         finish();
     }
