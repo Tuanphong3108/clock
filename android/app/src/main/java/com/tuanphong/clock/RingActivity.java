@@ -49,7 +49,8 @@ public class RingActivity extends Activity {
             } else {
                 JSONObject o = AlarmScheduler.get(this, getIntent().getIntExtra("id", 0));
                 String label = o == null ? "" : o.optString("label");
-                web.loadUrl("file:///android_asset/alarm.html#" + android.net.Uri.encode(label));
+                int snoozeMin = AlarmScheduler.getSettings(this).optInt("snoozeMinutes", (int) AlarmScheduler.DEFAULT_SNOOZE_MIN);
+                web.loadUrl("file:///android_asset/alarm.html#label=" + android.net.Uri.encode(label) + "&snooze=" + snoozeMin);
             }
             root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         } catch (Throwable t) { web = null; }
