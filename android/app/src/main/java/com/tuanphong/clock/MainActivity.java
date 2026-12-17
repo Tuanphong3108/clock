@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     private AudioManager audioManager;
     private NotificationManager notificationManager;
     private BroadcastReceiver volumeReceiver;
+    private BroadcastReceiver timerAddReceiver;
     private MediaPlayer previewPlayer;
 
     @Override protected void onCreate(Bundle b) {
@@ -111,6 +112,13 @@ public class MainActivity extends Activity {
         };
         IntentFilter vf = new IntentFilter("android.media.VOLUME_CHANGED_ACTION");
         ContextCompat.registerReceiver(this, volumeReceiver, vf, ContextCompat.RECEIVER_EXPORTED);
+
+        timerAddReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                evalJs("window.__onTimerAddMinute && window.__onTimerAddMinute()");
+            }
+        };
+        ContextCompat.registerReceiver(this, timerAddReceiver, new IntentFilter(RingActivity.TIMER_ADD_MIN), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override public void onBackPressed() {
@@ -138,6 +146,9 @@ public class MainActivity extends Activity {
         stopPreviewPlayer();
         if (volumeReceiver != null) {
             try { unregisterReceiver(volumeReceiver); } catch (Exception ignored) {}
+        }
+        if (timerAddReceiver != null) {
+            try { unregisterReceiver(timerAddReceiver); } catch (Exception ignored) {}
         }
         if (web != null) web.destroy();
         super.onDestroy();
@@ -442,6 +453,27 @@ public class MainActivity extends Activity {
             if (notificationManager != null) {
                 try { notificationManager.cancel(NOTIF_ID_TIMER); } catch (Exception ignored) {}
             }
+        }
+
+        // Cảnh báo hết hẹn giờ toàn màn hình riêng (timer.html) + chuông nền RingService
+        @JavascriptInterface public void triggerTimerAlert(String label, long endAt) {
+            String safeLabel = (label == null || label.isEmpty()) ? "Hết giờ hẹn!" : label;
+            Intent svc = new Intent(MainActivity.this, RingService.class)
+                    .putExtra("mode", "timer")
+                    .putExtra("label", safeLabel)
+                    .putExtra("endAt", endAt);
+            try { ContextCompat.startForegroundService(MainActivity.this, svc); } catch (Exception ignored) {}
+            Intent act = new Intent(MainActivity.this, RingActivity.class)
+                    .putExtra("mode", "timer")
+                    .putExtra("label", safeLabel)
+                    .putExtra("endAt", endAt)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { startActivity(act); } catch (Exception ignored) {}
+        }
+        @JavascriptInterface public void stopTimerAlert() {
+            try {
+                startService(new Intent(MainActivity.this, RingService.class).setAction(RingService.STOP));
+            } catch (Exception ignored) {}
         }
 
         // Đồng bộ 2 chiều âm lượng báo thức (AudioManager.STREAM_ALARM)
