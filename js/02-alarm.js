@@ -244,6 +244,25 @@
     return daysLabel(a.days);
   }
 
+  function nextAlarmTriggerMs(a, now = Date.now()) {
+    if (!a || !a.enabled) return -1;
+    const days = a.days || 0;
+    const skipUntil = a.skipUntil || 0;
+    for (let off = 0; off < 400; off++) {
+      const k = new Date(now);
+      k.setDate(k.getDate() + off);
+      k.setHours(a.hour, a.minute, 0, 0);
+      const t = k.getTime();
+      if (t <= now) continue;
+      if (skipUntil > 0 && t < skipUntil) continue;
+      if (days === 0) return t;
+      const bit = (k.getDay() + 6) % 7; // T2=0 .. CN=6
+      if ((days & (1 << bit)) === 0) continue;
+      return t;
+    }
+    return -1;
+  }
+
   // --- Custom MD3E Modal Dialog (NO md-dialog) ---
   function openCustomDialog({ title, bodyEl, actions = [] }) {
     const ov = $('#c-dialog-overlay');
@@ -405,14 +424,32 @@
       openBtn.append(tm);
       openBtn.onclick = () => openAlarmSheet(a);
 
+      const nowMs = Date.now();
+      const nextMs = nextAlarmTriggerMs(a, nowMs);
+      if (a.enabled && nextMs > nowMs && (nextMs - nowMs) <= 4 * 3600_000) {
+        const skipRow = document.createElement('div');
+        skipRow.className = 'alarm-skip-row';
+        const skipBtn = document.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.className = 'alarm-skip-btn';
+        skipBtn.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">alarm_off</span><span>Bỏ qua</span>';
+        skipBtn.onclick = e => {
+          e.stopPropagation();
+          ClockBridge.haptic('tick');
+          Alarms.skip(a.id, nextMs);
+          toast(`Đã bỏ qua báo thức ${fmtTime(a.hour, a.minute)}`);
+          renderAlarms();
+        };
+        skipRow.append(skipBtn);
+        openBtn.append(skipRow);
+      }
+
       const sw = makeSwitch(a.enabled, `Bật hoặc tắt ${fmtTime(a.hour, a.minute)}`);
       sw.addEventListener('change', () => {
         ClockBridge.haptic(sw.selected ? 'toggle_on' : 'toggle_off');
         const updated = { ...a, enabled: sw.selected };
         Alarms.save(updated);
-        a.enabled = sw.selected;
-        card.classList.toggle('on', sw.selected);
-        sub.textContent = alarmSubLabel(updated);
+        renderAlarms();
       });
       card.append(openBtn, sw);
       return card;
@@ -1343,6 +1380,7 @@
     syncSettingsUI();
     syncLowVolumeCard();
   };
+  window.__onAlarmChanged = () => renderAlarms();
   // Android hardware back -> lùi từng lớp trong WebView
   window.__handleBack = () => {
     if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
