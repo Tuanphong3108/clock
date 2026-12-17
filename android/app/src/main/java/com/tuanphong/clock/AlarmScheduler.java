@@ -131,6 +131,7 @@ final class AlarmScheduler {
         am.cancel(pending(c, id, true));
         am.cancel(pendingUpcoming(c, id));
         cancelUpcomingNotification(c, id);
+        WidgetUpdater.refreshIfAny(c);
     }
     static synchronized void fired(Context c, int id, boolean snooze) {
         JSONArray a = all(c);
@@ -204,6 +205,7 @@ final class AlarmScheduler {
         }
         // Đang hoãn thì thông báo "Hoãn đến" thắng thông báo sắp reo / bị xoá ở trên
         if (o.optLong("snoozeAt", 0L) > now) showSnoozeNotification(c, o);
+        WidgetUpdater.refreshIfAny(c);
     }
     static void showSnoozeNotification(Context c, JSONObject o) {
         long at = o.optLong("snoozeAt", 0L);

@@ -1,6 +1,4 @@
-- Công tắc bật/tắt giống Media Player (màu và icon theo token mặc định)
-- Báo lại: báo thức 1 lần vẫn giữ bật, thẻ hiện "Hoãn đến HH:MM" kèm nút Bỏ qua; thông báo cũng vậy
-- Bỏ qua khi đang hoãn chỉ huỷ lần hoãn, không bỏ lần reo các ngày sau
-- Live Update Bấm giờ: thêm nút Tạm dừng/Tiếp tục và Đặt lại
-- Live Update Hẹn giờ: thêm nút +1:00, Tạm dừng/Tiếp tục và Đặt lại
-- Đóng app thì tự gỡ thông báo Bấm giờ/Hẹn giờ vì bộ đếm đã dừng theo
+- Thêm 4 widget màn hình chính: Đồng hồ kim, Kỹ thuật số, Xếp chồng, Thế giới
+- Chữ trên widget vẽ bằng Google Sans Flex thay vì phông hệ thống
+- Màn chọn riêng bằng HTML: 4 mặt đồng hồ kim (Vỏ sò, Con số, Ngày, Cỏ ba lá), kiểu Nét liền / Trong suốt, chọn tối đa 3 thành phố; chọn lại bằng cách nhấn giữ widget
+- Widget hiện báo thức kế tiếp và đổi màu theo hình nền (Material You)

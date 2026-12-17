@@ -1,0 +1,256 @@
+package com.tuanphong.clock;
+
+import android.app.AlarmManager;
+import android.content.Context;
+import android.content.res.AssetManager;
+import android.graphics.*;
+import android.os.Build;
+import android.text.format.DateFormat;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.Calendar;
+import java.util.TimeZone;
+
+/** Vẽ widget thành Bitmap để dùng được Google Sans Flex (RemoteViews không cho đổi phông). */
+final class WidgetRenderer {
+    private static Typeface light, regular, medium, heavy;
+
+    static synchronized void initFonts(Context c) {
+        if (regular != null) return;
+        AssetManager am = c.getAssets();
+        light = font(am, "light", "sans-serif-light");
+        regular = font(am, "regular", "sans-serif");
+        medium = font(am, "medium", "sans-serif-medium");
+        heavy = font(am, "heavy", "sans-serif-black");
+    }
+    private static Typeface font(AssetManager am, String n, String fallback) {
+        try { return Typeface.createFromAsset(am, "fonts/gsf-" + n + ".ttf"); }
+        catch (Exception e) { return Typeface.create(fallback, Typeface.NORMAL); }
+    }
+
+    static final class Pal { int bg, text, muted, accent, num, onNum; }
+    static Pal palette(Context c) {
+        Pal p = new Pal();
+        p.bg = 0xFF191A20; p.text = 0xFFDCE1FF; p.muted = 0xFF8F94AD; p.accent = 0xFFEBD6FF; p.num = 0xFFB9C6F7; p.onNum = 0xFF1F2F60;
+        if (Build.VERSION.SDK_INT >= 31) {
+            try {
+                p.bg = c.getColor(android.R.color.system_neutral1_900);
+                p.text = c.getColor(android.R.color.system_accent1_100);
+                p.muted = c.getColor(android.R.color.system_accent2_400);
+                p.accent = c.getColor(android.R.color.system_accent3_100);
+                p.num = c.getColor(android.R.color.system_accent1_200);
+                p.onNum = c.getColor(android.R.color.system_accent1_800);
+            } catch (Exception ignored) {}
+        }
+        return p;
+    }
+
+    static Bitmap render(Context c, String kind, JSONObject cfg, int w, int h, long nowMs) {
+        initFonts(c);
+        w = Math.max(48, w); h = Math.max(48, h);
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bmp);
+        Pal p = palette(c);
+        boolean is24 = DateFormat.is24HourFormat(c);
+        Calendar now = Calendar.getInstance();
+        now.setTimeInMillis(nowMs);
+        switch (kind) {
+            case "analog": analog(cv, p, cfg.optString("face", "scallop"), w, h, now); break;
+            case "digital": digital(cv, p, c, "clear".equals(cfg.optString("style")), false, w, h, now, is24); break;
+            case "stacked": digital(cv, p, c, "clear".equals(cfg.optString("style")), true, w, h, now, is24); break;
+            case "world": world(cv, p, cfg.optJSONArray("cities"), w, h, nowMs, is24); break;
+        }
+        return bmp;
+    }
+
+    // ---------- helpers ----------
+    private static Paint text(Typeface tf, int color) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        p.setTypeface(tf); p.setColor(color); p.setTextAlign(Paint.Align.CENTER);
+        return p;
+    }
+    private static void fit(Paint p, String s, float maxW, float maxSize) {
+        p.setTextSize(100);
+        float w = Math.max(1f, p.measureText(s));
+        p.setTextSize(Math.min(maxSize, 100f * maxW / w));
+    }
+    /** Vẽ chữ canh giữa theo cả chiều ngang lẫn dọc quanh (cx, cy). */
+    private static void center(Canvas cv, String s, float cx, float cy, Paint p) {
+        Rect r = new Rect();
+        p.getTextBounds(s, 0, s.length(), r);
+        cv.drawText(s, cx, cy - r.exactCenterY(), p);
+    }
+    private static Paint fill(int color) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(color); return p;
+    }
+    private static Paint stroke(int color, float width) {
+        Paint p = fill(color); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(width); p.setStrokeCap(Paint.Cap.ROUND); return p;
+    }
+    private static final String[] WD_SHORT = {"CN", "T2", "T3", "T4", "T5", "T6", "T7"};
+    private static final String[] WD_FULL = {"Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"};
+    private static String timeStr(Calendar k, boolean is24) {
+        int h = k.get(Calendar.HOUR_OF_DAY), m = k.get(Calendar.MINUTE);
+        if (is24) return String.format(java.util.Locale.US, "%02d:%02d", h, m);
+        int h12 = h % 12 == 0 ? 12 : h % 12;
+        return String.format(java.util.Locale.US, "%d:%02d", h12, m);
+    }
+    private static String dateLine(Calendar k) {
+        int d = k.get(Calendar.DAY_OF_WEEK) - 1;
+        String wd = d == 0 ? "CN" : "Thứ " + (d + 1);
+        return wd + ", " + k.get(Calendar.DAY_OF_MONTH) + " thg " + (k.get(Calendar.MONTH) + 1);
+    }
+    private static String nextAlarm(Context c, boolean is24) {
+        try {
+            AlarmManager.AlarmClockInfo i = c.getSystemService(AlarmManager.class).getNextAlarmClock();
+            if (i == null) return null;
+            Calendar k = Calendar.getInstance();
+            k.setTimeInMillis(i.getTriggerTime());
+            return WD_SHORT[k.get(Calendar.DAY_OF_WEEK) - 1] + " " + timeStr(k, is24);
+        } catch (Exception e) { return null; }
+    }
+    private static void alarmIcon(Canvas cv, float cx, float cy, float s, int color) {
+        Paint p = stroke(color, s * 0.1f);
+        cv.drawCircle(cx, cy + s * 0.04f, s * 0.34f, p);
+        cv.drawLine(cx, cy + s * 0.04f, cx, cy - s * 0.12f, p);
+        cv.drawLine(cx, cy + s * 0.04f, cx + s * 0.12f, cy + s * 0.12f, p);
+        cv.drawArc(new RectF(cx - s * 0.48f, cy - s * 0.46f, cx - s * 0.1f, cy - s * 0.08f), 180, 90, false, p);
+        cv.drawArc(new RectF(cx + s * 0.1f, cy - s * 0.46f, cx + s * 0.48f, cy - s * 0.08f), 270, 90, false, p);
+    }
+
+    // ---------- digital / stacked ----------
+    private static void digital(Canvas cv, Pal pal, Context c, boolean clear, boolean stacked, int w, int h, Calendar now, boolean is24) {
+        float sw, sh;
+        if (stacked) { sh = h; sw = Math.min(w, h * 0.72f); } else { sw = w; sh = Math.min(h, w * 0.74f); }
+        float left = (w - sw) / 2f, top = (h - sh) / 2f, cx = w / 2f;
+        if (!clear) {
+            float rad = stacked ? sw / 2f : sh * 0.5f;
+            cv.drawRoundRect(new RectF(left, top, left + sw, top + sh), rad, rad, fill(pal.bg));
+        }
+        int main = pal.text;
+        String alarm = nextAlarm(c, is24);
+
+        Paint date = text(regular, main);
+        Paint time = text(light, main);
+        Paint al = text(regular, main);
+        if (clear) {
+            time.setShadowLayer(sh * 0.02f, 0, sh * 0.008f, 0x99000000);
+            date.setShadowLayer(sh * 0.012f, 0, 0, 0xAA000000);
+            al.setShadowLayer(sh * 0.012f, 0, 0, 0xAA000000);
+        }
+        String ds = dateLine(now);
+        String ts = timeStr(now, is24);
+        if (!stacked) {
+            fit(date, ds, sw * 0.8f, sh * 0.09f);
+            center(cv, ds, cx, top + sh * (alarm != null ? 0.2f : 0.27f), date);
+            fit(time, ts, sw * 0.82f, sh * 0.36f);
+            center(cv, ts, cx, top + sh * (alarm != null ? 0.5f : 0.58f), time);
+        } else {
+            fit(date, ds, sw * 0.84f, sh * 0.05f);
+            center(cv, ds, cx, top + sh * 0.12f, date);
+            String[] hm = ts.split(":");
+            fit(time, "00", sw * 0.7f, sh * 0.27f);
+            center(cv, hm[0], cx, top + sh * (alarm != null ? 0.36f : 0.4f), time);
+            center(cv, hm[1], cx, top + sh * (alarm != null ? 0.62f : 0.66f), time);
+        }
+        if (alarm != null) {
+            fit(al, alarm, sw * 0.5f, sh * (stacked ? 0.05f : 0.085f));
+            float ay = top + sh * (stacked ? 0.86f : 0.8f);
+            float is = al.getTextSize() * 1.15f, tw = al.measureText(alarm);
+            float total = is + al.getTextSize() * 0.3f + tw;
+            float x0 = cx - total / 2f;
+            alarmIcon(cv, x0 + is / 2f, ay, is, main);
+            al.setTextAlign(Paint.Align.LEFT);
+            Rect r = new Rect(); al.getTextBounds(alarm, 0, alarm.length(), r);
+            cv.drawText(alarm, x0 + is + al.getTextSize() * 0.3f, ay - r.exactCenterY(), al);
+        }
+    }
+
+    // ---------- analog ----------
+    private static Path polar(float cx, float cy, float r0, float amp, int lobes, float phase) {
+        Path path = new Path();
+        for (int i = 0; i <= 360; i++) {
+            double t = Math.toRadians(i);
+            double r = r0 * (1 + amp * Math.cos(lobes * t + phase));
+            float x = (float) (cx + r * Math.cos(t)), y = (float) (cy + r * Math.sin(t));
+            if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+        }
+        path.close();
+        return path;
+    }
+    private static void hand(Canvas cv, float cx, float cy, float deg, float from, float to, Paint p) {
+        double a = Math.toRadians(deg - 90);
+        float cs = (float) Math.cos(a), sn = (float) Math.sin(a);
+        cv.drawLine(cx + cs * from, cy + sn * from, cx + cs * to, cy + sn * to, p);
+    }
+    private static void analog(Canvas cv, Pal pal, String face, int w, int h, Calendar now) {
+        float s = Math.min(w, h), R = s / 2f, cx = w / 2f, cy = h / 2f;
+        Paint bg = fill(pal.bg);
+        switch (face) {
+            case "scallop": cv.drawPath(polar(cx, cy, R * 0.94f, 0.05f, 12, 0), bg); break;
+            case "clover": cv.drawPath(polar(cx, cy, R * 0.9f, 0.115f, 4, (float) Math.PI), bg); break;
+            default: cv.drawCircle(cx, cy, R * 0.98f, bg);
+        }
+        int hh = now.get(Calendar.HOUR), mm = now.get(Calendar.MINUTE);
+        float hourDeg = (hh + mm / 60f) * 30f, minDeg = mm * 6f;
+        switch (face) {
+            case "numbers": {
+                Paint n = text(heavy, pal.num);
+                n.setTextSize(R * 0.4f);
+                center(cv, "12", cx, cy - R * 0.62f, n);
+                center(cv, "3", cx + R * 0.64f, cy, n);
+                center(cv, "6", cx, cy + R * 0.62f, n);
+                center(cv, "9", cx - R * 0.64f, cy, n);
+                hand(cv, cx, cy, hourDeg, 0, R * 0.46f, stroke(pal.muted, R * 0.1f));
+                hand(cv, cx, cy, minDeg, 0, R * 0.8f, stroke(pal.text, R * 0.04f));
+                break;
+            }
+            case "date": {
+                RectF pill = new RectF(cx + R * 0.32f, cy - R * 0.15f, cx + R * 0.86f, cy + R * 0.15f);
+                cv.drawRoundRect(pill, R * 0.1f, R * 0.1f, fill(pal.num));
+                Paint d = text(medium, pal.onNum);
+                d.setTextSize(R * 0.2f);
+                center(cv, String.valueOf(now.get(Calendar.DAY_OF_MONTH)), pill.centerX(), pill.centerY(), d);
+                hand(cv, cx, cy, hourDeg, 0, R * 0.44f, stroke(pal.muted, R * 0.11f));
+                hand(cv, cx, cy, hourDeg, 0, R * 0.44f, stroke(pal.bg, R * 0.055f));
+                hand(cv, cx, cy, minDeg, 0, R * 0.8f, stroke(pal.text, R * 0.04f));
+                break;
+            }
+            case "clover": {
+                hand(cv, cx, cy, hourDeg, 0, R * 0.4f, stroke(pal.muted, R * 0.12f));
+                hand(cv, cx, cy, minDeg, 0, R * 0.72f, stroke(pal.text, R * 0.045f));
+                break;
+            }
+            default: {
+                hand(cv, cx, cy, hourDeg, 0, R * 0.38f, stroke(pal.muted, R * 0.13f));
+                hand(cv, cx, cy, minDeg, 0, R * 0.62f, stroke(pal.text, R * 0.13f));
+            }
+        }
+        cv.drawCircle(cx, cy, R * (face.equals("scallop") ? 0.0f : 0.05f), fill(pal.accent));
+    }
+
+    // ---------- world ----------
+    private static void world(Canvas cv, Pal pal, JSONArray cities, int w, int h, long nowMs, boolean is24) {
+        int n = cities == null ? 0 : Math.min(3, cities.length());
+        if (n == 0) return;
+        float gap = h * 0.04f, tw = (w - gap * (n - 1)) / n;
+        float rad = Math.min(tw, h) * 0.2f;
+        for (int i = 0; i < n; i++) {
+            JSONObject o = cities.optJSONObject(i);
+            if (o == null) continue;
+            TimeZone tz = TimeZone.getTimeZone(o.optString("tz", "UTC"));
+            Calendar k = Calendar.getInstance(tz);
+            k.setTimeInMillis(nowMs);
+            float x = i * (tw + gap);
+            cv.drawRoundRect(new RectF(x, 0, x + tw, h), rad, rad, fill(pal.bg));
+            float cx = x + tw / 2f;
+            Paint name = text(regular, pal.text), time = text(light, pal.text), day = text(regular, pal.text);
+            String ts = timeStr(k, is24);
+            fit(name, o.optString("name"), tw * 0.84f, h * 0.12f);
+            center(cv, o.optString("name"), cx, h * 0.2f, name);
+            fit(time, "00:00", tw * 0.86f, h * 0.36f);
+            center(cv, ts, cx, h * 0.5f, time);
+            fit(day, "Thứ Năm", tw * 0.7f, h * 0.12f);
+            center(cv, WD_FULL[k.get(Calendar.DAY_OF_WEEK) - 1], cx, h * 0.8f, day);
+        }
+    }
+}
