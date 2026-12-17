@@ -5,6 +5,7 @@ import android.content.*;
 import android.graphics.Color;
 import android.os.*;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.*;
@@ -87,6 +88,21 @@ public class RingActivity extends Activity {
         @JavascriptInterface public void snooze() { runOnUiThread(() -> send(RingService.SNOOZE)); }
         @JavascriptInterface public void addMinute() { runOnUiThread(RingActivity.this::addMinuteAndClose); }
     }
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            String action = AlarmScheduler.getSettings(this).optString("volumeButtonAction", "volume");
+            if ("dismiss".equals(action)) {
+                send(RingService.STOP);
+                return true;
+            } else if ("snooze".equals(action)) {
+                if (isTimer) addMinuteAndClose();
+                else send(RingService.SNOOZE);
+                return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
     @Override protected void onDestroy() {
         unregisterReceiver(closer);
         if (web != null) web.destroy();
