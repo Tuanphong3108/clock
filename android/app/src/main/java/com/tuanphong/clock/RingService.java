@@ -34,6 +34,7 @@ public class RingService extends Service {
         nm.createNotificationChannel(ch);
         JSONObject o = AlarmScheduler.get(this, id);
         String label = o == null ? "" : o.optString("label");
+        boolean shouldVibrate = o == null || o.optBoolean("vibrate", true);
         PendingIntent full = PendingIntent.getActivity(this, id,
                 new Intent(this, RingActivity.class).putExtra("id", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -49,9 +50,12 @@ public class RingService extends Service {
                 .build();
         ServiceCompat.startForeground(this, 1, n,
                 Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED : 0);
-        startRinging();
+        startRinging(shouldVibrate);
         h.removeCallbacksAndMessages(null);
-        h.postDelayed(this::stopSelf, 10 * 60_000L);
+        int silenceMin = AlarmScheduler.getSilenceAfterMin(this);
+        if (silenceMin > 0) {
+            h.postDelayed(this::stopSelf, silenceMin * 60_000L);
+        }
         return START_REDELIVER_INTENT;
     }
 
@@ -60,12 +64,12 @@ public class RingService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private void startRinging() {
+    private void startRinging(boolean shouldVibrate) {
         if (wake == null) {
             wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "clock:ring");
-            wake.acquire(11 * 60_000L);
+            wake.acquire(30 * 60_000L);
         }
-        if (vib == null) {
+        if (shouldVibrate && vib == null) {
             vib = getSystemService(Vibrator.class);
             vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 600, 500}, 0),
                     new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
@@ -74,6 +78,7 @@ public class RingService extends Service {
         Uri[] tries = { RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) };
         for (Uri u : tries) {
+            if (u == null) continue;
             MediaPlayer p = new MediaPlayer();
             try {
                 p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)

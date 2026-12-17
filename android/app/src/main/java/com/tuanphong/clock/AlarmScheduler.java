@@ -9,9 +9,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.Calendar;
 
-/** Nguồn sự thật duy nhất của báo thức. Lưu ở device-protected storage để đọc được trước khi mở khóa. */
+/** Nguồn sự thật duy nhất của báo thức & cài đặt. Lưu ở device-protected storage để đọc được trước khi mở khóa. */
 final class AlarmScheduler {
-    static final long SNOOZE_MS = 10 * 60_000L;
+    static final long DEFAULT_SNOOZE_MIN = 5L;
 
     private static SharedPreferences prefs(Context c) {
         return c.createDeviceProtectedStorageContext().getSharedPreferences("alarms", Context.MODE_PRIVATE);
@@ -21,6 +21,22 @@ final class AlarmScheduler {
     }
     private static void store(Context c, JSONArray a) {
         prefs(c).edit().putString("list", a.toString()).commit();
+    }
+    static synchronized JSONObject getSettings(Context c) {
+        try { return new JSONObject(prefs(c).getString("settings", "{}")); } catch (Exception e) { return new JSONObject(); }
+    }
+    static synchronized void saveSettings(Context c, String json) throws Exception {
+        JSONObject s = new JSONObject(json);
+        prefs(c).edit().putString("settings", s.toString()).commit();
+    }
+    static long getSnoozeMs(Context c) {
+        int min = getSettings(c).optInt("snoozeMinutes", (int) DEFAULT_SNOOZE_MIN);
+        if (min < 1) min = 1;
+        if (min > 60) min = 60;
+        return min * 60_000L;
+    }
+    static int getSilenceAfterMin(Context c) {
+        return getSettings(c).optInt("silenceAfterMinutes", 25);
     }
     static synchronized JSONObject get(Context c, int id) {
         JSONArray a = all(c);
@@ -68,7 +84,7 @@ final class AlarmScheduler {
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
             if (o.optInt("id") != id) continue;
-            long at = System.currentTimeMillis() + SNOOZE_MS;
+            long at = System.currentTimeMillis() + getSnoozeMs(c);
             try { o.put("snoozeAt", at); } catch (Exception ignored) {}
             store(c, a);
             set(c, id, true, at);
