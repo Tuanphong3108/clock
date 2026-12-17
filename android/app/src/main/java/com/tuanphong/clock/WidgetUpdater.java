@@ -37,6 +37,18 @@ final class WidgetUpdater {
     static void update(Context c, AppWidgetManager m, int id, String kind) {
         try {
             JSONObject cfg = WidgetStore.get(c, id, kind);
+            if ("analog".equals(kind)) {
+                // AnalogClock của hệ thống tự chạy kim (kể cả kim giây), không cần vẽ lại mỗi phút
+                String f = cfg.optString("face", "scallop");
+                if (!f.matches("scallop|numbers|date|clover")) f = "scallop";
+                int layout = f.equals("numbers") ? R.layout.widget_analog_numbers : f.equals("date") ? R.layout.widget_analog_date
+                        : f.equals("clover") ? R.layout.widget_analog_clover : R.layout.widget_analog_scallop;
+                RemoteViews a = new RemoteViews(c.getPackageName(), layout);
+                a.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 9000, new Intent(c, MainActivity.class),
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                m.updateAppWidget(id, a);
+                return;
+            }
             int[] sz = sizePx(c, m, id, kind);
             RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_image);
             rv.setImageViewBitmap(R.id.widget_img, WidgetRenderer.render(c, kind, cfg, sz[0], sz[1], System.currentTimeMillis()));
@@ -50,6 +62,7 @@ final class WidgetUpdater {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         for (Class<?> cls : PROVIDERS) {
             String kind = kindOf(cls.getName());
+            if ("analog".equals(kind)) continue; // tự chạy, khỏi vẽ lại
             for (int id : m.getAppWidgetIds(new ComponentName(c, cls))) update(c, m, id, kind);
         }
     }

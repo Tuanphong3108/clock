@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="clk_bg">#FF191A20</color>
+    <color name="clk_text">#FFDCE1FF</color>
+    <color name="clk_muted">#FF8F94AD</color>
+    <color name="clk_accent">#FFEBD6FF</color>
+    <color name="clk_num">#FFB9C6F7</color>
+    <color name="clk_on_num">#FF1F2F60</color>
+</resources>

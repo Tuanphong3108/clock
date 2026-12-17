@@ -1,4 +1,3 @@
-- Thêm 4 widget màn hình chính: Đồng hồ kim, Kỹ thuật số, Xếp chồng, Thế giới
-- Chữ trên widget vẽ bằng Google Sans Flex thay vì phông hệ thống
-- Màn chọn riêng bằng HTML: 4 mặt đồng hồ kim (Vỏ sò, Con số, Ngày, Cỏ ba lá), kiểu Nét liền / Trong suốt, chọn tối đa 3 thành phố; chọn lại bằng cách nhấn giữ widget
-- Widget hiện báo thức kế tiếp và đổi màu theo hình nền (Material You)
+- Widget Đồng hồ kim giờ chạy bằng đồng hồ kim của hệ thống nên kim giây chạy từng giây (Vỏ sò: chấm quay quanh mép)
+- Mặt đồng hồ vẽ bằng vector, màu theo Material You; số trên mặt "Con số" lấy từ Google Sans Flex, số ngày trên mặt "Ngày" dùng Google Sans Flex
+- Ảnh xem trước ở màn chọn mặt đồng hồ có kim giây theo lúc mở

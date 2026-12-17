@@ -225,7 +225,14 @@ final class WidgetRenderer {
                 hand(cv, cx, cy, minDeg, 0, R * 0.62f, stroke(pal.text, R * 0.13f));
             }
         }
-        cv.drawCircle(cx, cy, R * (face.equals("scallop") ? 0.0f : 0.05f), fill(pal.accent));
+        float secDeg = now.get(Calendar.SECOND) * 6f;
+        if (face.equals("scallop")) {
+            double a = Math.toRadians(secDeg - 90);
+            cv.drawCircle(cx + (float) Math.cos(a) * R * 0.8f, cy + (float) Math.sin(a) * R * 0.8f, R * 0.064f, fill(pal.accent));
+        } else {
+            hand(cv, cx, cy, secDeg, -R * 0.14f, R * 0.85f, stroke(pal.text, R * 0.022f));
+            cv.drawCircle(cx, cy, R * 0.052f, fill(pal.accent));
+        }
     }
 
     // ---------- world ----------
