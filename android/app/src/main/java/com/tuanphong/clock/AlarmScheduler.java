@@ -122,7 +122,6 @@ final class AlarmScheduler {
             if (days == 0) return k.getTimeInMillis();
             int bit = (k.get(Calendar.DAY_OF_WEEK) + 5) % 7;
             if ((days & (1 << bit)) == 0) continue;
-            if (o.optBoolean("skipHolidays") && Holidays.isHoliday(k)) continue;
             return k.getTimeInMillis();
         }
         return -1;
