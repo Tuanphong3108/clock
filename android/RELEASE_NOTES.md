@@ -1,3 +1,1 @@
-- Bản đầu tiên: tạo/sửa/xóa báo thức, lặp theo thứ, báo lại 10 phút
-- Tự bỏ qua ngày lễ VN + Tết âm lịch (báo thức lặp lại)
-- Màn hình báo thức toàn màn hình ở màn hình khóa
+- Cập nhật giao diện Material Design 3 Expressive đồng bộ với Media Player (font Google Sans Flex ROND 100, Material Symbols Rounded, bảng màu sáng/tối + ambient gradient, chuyển động spring `linear()`, công tắc `md-switch` chuẩn kích thước có icon check/close, dialog `md-dialog` và màn báo thức `alarm.html` đồng bộ token).

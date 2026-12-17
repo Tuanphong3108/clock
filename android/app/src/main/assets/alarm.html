@@ -1,32 +1,135 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none}
-body{height:100dvh;background:#141218;color:#E6E0E9;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12vh 24px 8vh;overflow:hidden}
-#t{font-size:min(30vw,9rem);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
-#l{margin-top:12px;font-size:1.35rem;color:#CAC4D0;text-align:center}
-header{text-align:center}
-#hold{position:relative;width:min(58vw,230px);aspect-ratio:1;border:0;background:none;color:#381E72;font:600 1.3rem system-ui;touch-action:none}
-#hold i{position:absolute;inset:0;background:#D0BCFF;animation:spin 14s linear infinite;transition:clip-path .9s cubic-bezier(.3,1.3,.4,1),scale .4s cubic-bezier(.3,1.5,.5,1)}
-#hold span{position:relative}
-@keyframes spin{to{rotate:1turn}}
-#sn{width:100%;max-width:360px;height:72px;border:0;border-radius:36px;background:#4A4458;color:#E8DEF8;font:600 1.1rem system-ui;transition:border-radius .35s cubic-bezier(.3,1.5,.5,1),scale .35s cubic-bezier(.3,1.5,.5,1)}
-#sn:active{border-radius:20px;scale:.96}
-@media(prefers-reduced-motion:reduce){#hold i{animation:none}}
+  :root {
+    --mp-spring-spatial: linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1);
+    --mp-spring-effects: linear(0, 0.038, 0.125, 0.232, 0.344, 0.449, 0.545, 0.628, 0.699, 0.758, 0.807, 0.847, 0.879, 0.905, 0.926, 0.942, 0.955, 0.965, 0.973, 0.979, 0.984, 0.988, 0.99, 1);
+    --md-sys-color-primary: #D0BCFF;
+    --md-sys-color-on-primary: #381E72;
+    --md-sys-color-primary-container: #4F378B;
+    --md-sys-color-on-primary-container: #EADDFF;
+    --md-sys-color-secondary-container: #332D41;
+    --md-sys-color-surface: #1C1B1F;
+    --md-sys-color-on-surface: #E6E1E5;
+    --md-sys-color-on-surface-variant: #CAC4D0;
+  }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    height: 100dvh;
+    background: radial-gradient(circle at 80% 20%, #2b1d42 0%, #1c1b1f 60%, #000 100%);
+    color: var(--md-sys-color-on-surface);
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(10vh + env(safe-area-inset-top, 0px)) 24px calc(7vh + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+  header { text-align: center; }
+  #t {
+    font-size: min(28vw, 8.5rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--md-sys-color-on-surface);
+  }
+  #l {
+    margin-top: 14px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface-variant);
+    text-align: center;
+  }
+  #hold {
+    position: relative;
+    width: min(60vw, 240px);
+    aspect-ratio: 1;
+    border: 0;
+    background: none;
+    color: var(--md-sys-color-on-primary);
+    font: 700 1.2rem system-ui, sans-serif;
+    touch-action: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  #hold i {
+    position: absolute;
+    inset: 0;
+    background: var(--md-sys-color-primary);
+    animation: spin 14s linear infinite;
+    transition: clip-path 0.85s var(--mp-spring-spatial), scale 0.45s var(--mp-spring-spatial);
+  }
+  #hold span {
+    position: relative;
+    z-index: 1;
+    padding: 0 16px;
+    text-align: center;
+  }
+  @keyframes spin { to { rotate: 1turn; } }
+  #sn {
+    width: 100%;
+    max-width: 360px;
+    height: 68px;
+    border: 0;
+    border-radius: 34px;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font: 600 1.05rem system-ui, sans-serif;
+    cursor: pointer;
+    transition: border-radius 0.4s var(--mp-spring-spatial), scale 0.4s var(--mp-spring-spatial), background 0.25s var(--mp-spring-effects);
+  }
+  #sn:active {
+    border-radius: 20px;
+    scale: 0.95;
+    background: var(--md-sys-color-primary-container);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #hold i { animation: none; }
+  }
 </style>
-<header><div id="t"></div><div id="l"></div></header>
-<button id="hold"><i></i><span>Giữ để tắt</span></button>
-<button id="sn">Báo lại 10 phút</button>
-<script>
-const $=s=>document.querySelector(s),i=$('#hold i');
-const shape=k=>'polygon('+Array.from({length:120},(_,n)=>{const a=n/120*2*Math.PI,r=46+k*4*Math.cos(9*a)-(1-k)*0;return(50+r*Math.cos(a)).toFixed(2)+'% '+(50+r*Math.sin(a)).toFixed(2)+'%'}).join()+')';
-i.style.clipPath=shape(1);
-const tick=()=>{const d=new Date;$('#t').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-tick();setInterval(tick,1000);
-try{$('#l').textContent=decodeURIComponent(location.hash.slice(1))||'Báo thức'}catch{}
-let tm;const b=$('#hold');
-b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);i.style.clipPath=shape(0);i.style.scale=1.12;tm=setTimeout(()=>window.Ring?.stop(),900)};
-b.onpointerup=b.onpointercancel=()=>{clearTimeout(tm);i.style.clipPath=shape(1);i.style.scale=1};
-$('#sn').onclick=()=>window.Ring?.snooze();
-requestAnimationFrame(()=>requestAnimationFrame(()=>window.Ring?.ready()));
-</script>
+</head>
+<body>
+  <header>
+    <div id="t"></div>
+    <div id="l"></div>
+  </header>
+  <button type="button" id="hold"><i></i><span>Giữ để tắt</span></button>
+  <button type="button" id="sn">Báo lại 10 phút</button>
+  <script>
+    const $ = s => document.querySelector(s), i = $('#hold i');
+    const shape = k => 'polygon(' + Array.from({ length: 120 }, (_, n) => {
+      const a = n / 120 * 2 * Math.PI, r = 46 + k * 4 * Math.cos(9 * a);
+      return (50 + r * Math.cos(a)).toFixed(2) + '% ' + (50 + r * Math.sin(a)).toFixed(2) + '%';
+    }).join() + ')';
+    i.style.clipPath = shape(1);
+    const tick = () => {
+      const d = new Date;
+      $('#t').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    };
+    tick();
+    setInterval(tick, 1000);
+    try { $('#l').textContent = decodeURIComponent(location.hash.slice(1)) || 'Báo thức'; } catch {}
+    let tm;
+    const b = $('#hold');
+    b.onpointerdown = e => {
+      b.setPointerCapture(e.pointerId);
+      i.style.clipPath = shape(0);
+      i.style.scale = 1.12;
+      tm = setTimeout(() => window.Ring?.stop(), 900);
+    };
+    b.onpointerup = b.onpointercancel = () => {
+      clearTimeout(tm);
+      i.style.clipPath = shape(1);
+      i.style.scale = 1;
+    };
+    $('#sn').onclick = () => window.Ring?.snooze();
+    requestAnimationFrame(() => requestAnimationFrame(() => window.Ring?.ready()));
+  </script>
+</body>
 </html>

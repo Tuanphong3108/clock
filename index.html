@@ -1,27 +1,114 @@
 <!doctype html>
 <html lang="vi">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>Clock</title>
-<link rel="stylesheet" href="css/app.css">
-<header><h1>Báo thức</h1></header>
-<p id="web-note" hidden>Bản web chỉ để xem thử. Báo thức chỉ kêu trong app Android.</p>
-<main id="list"></main>
-<button id="fab" aria-label="Thêm báo thức">+</button>
-<dialog id="editor">
-  <form method="dialog">
-    <input id="time" type="time" required>
-    <input id="label" type="text" placeholder="Tên báo thức" maxlength="80">
-    <div id="days"></div>
-    <label class="row"><span>Bỏ qua lễ + Tết</span><input id="skip" type="checkbox" role="switch"></label>
-    <div class="actions">
-      <button type="button" id="del">Xóa</button>
-      <button type="button" id="cancel">Hủy</button>
-      <button type="button" id="ok" class="primary">Lưu</button>
+<head>
+  <meta charset="utf-8">
+  <meta id="theme-meta" name="theme-color" content="#1C1B1F">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>Báo thức</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+
+  <!-- UI Kit Material Design 3 Web Components -->
+  <script type="module">
+    import 'https://esm.run/@material/web/all.js';
+  </script>
+
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    (function () {
+      try {
+        var ua = navigator.userAgent || '';
+        var uad = navigator.userAgentData;
+        var isAndroidDev = /Android/i.test(ua)
+          || !!(uad && uad.platform === 'Android')
+          || (navigator.maxTouchPoints > 0 && /Linux/i.test(navigator.platform || '') && !/CrOS/i.test(ua));
+        if (isAndroidDev && (window.AndroidClock || new URLSearchParams(location.search).get('android') === 'true')) {
+          document.documentElement.classList.add('is-android-app');
+        }
+        var savedTheme = localStorage.getItem('clock-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.classList.add('theme-' + savedTheme);
+          var meta = document.getElementById('theme-meta');
+          if (meta) meta.setAttribute('content', savedTheme === 'light' ? '#FEF7FF' : '#1C1B1F');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <header class="top-bar">
+      <div class="title-group">
+        <h1>Báo thức</h1>
+        <p id="alarm-summary" class="subtitle"></p>
+      </div>
+      <button type="button" id="theme-btn" class="btn-m3" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện">
+        <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
+      </button>
+    </header>
+
+    <div id="web-note" class="info-banner" hidden>
+      <span class="material-symbols-rounded" aria-hidden="true">info</span>
+      <span>Bản web chỉ để xem thử. Báo thức chỉ kêu trong app Android.</span>
     </div>
-  </form>
-</dialog>
-<script src="js/06-android-bridge.js"></script>
-<script src="js/02-alarm.js"></script>
+
+    <main>
+      <div id="list" aria-live="polite"></div>
+      <div id="empty" class="empty-state" hidden>
+        <div class="empty-icon-wrap">
+          <span class="material-symbols-rounded" aria-hidden="true">alarm_off</span>
+        </div>
+        <p class="empty-title">Chưa có báo thức nào</p>
+        <p class="empty-desc">Nhấn nút + bên dưới để tạo báo thức đầu tiên.</p>
+      </div>
+    </main>
+  </div>
+
+  <button type="button" id="fab" aria-label="Thêm báo thức">
+    <span class="material-symbols-rounded" aria-hidden="true">add</span>
+  </button>
+
+  <md-dialog id="editor" class="editor-dialog">
+    <div slot="headline" id="editor-title">Thêm báo thức</div>
+    <form slot="content" id="editor-form" method="dialog" onsubmit="return false;">
+      <div class="time-wrap">
+        <input id="time" type="time" required aria-label="Chọn giờ báo thức">
+      </div>
+      <md-outlined-text-field id="label" type="text" label="Tên báo thức" placeholder="Ví dụ: Dậy đi học" maxlength="80"></md-outlined-text-field>
+      <div class="field-section">
+        <span class="field-label">Lặp lại</span>
+        <div id="days" role="group" aria-label="Chọn ngày lặp lại"></div>
+      </div>
+      <label class="switch-row" for="skip">
+        <div class="switch-text">
+          <span class="switch-title">Bỏ qua lễ + Tết</span>
+          <span class="switch-desc">Tự động tắt báo thức vào ngày nghỉ lễ</span>
+        </div>
+        <md-switch id="skip" icons>
+          <span class="material-symbols-rounded" slot="on-icon">check</span>
+          <span class="material-symbols-rounded" slot="off-icon">close</span>
+        </md-switch>
+      </label>
+    </form>
+    <div slot="actions" class="dialog-actions">
+      <md-text-button type="button" id="del" class="btn-danger" hidden>
+        <span class="material-symbols-rounded" slot="icon">delete</span>
+        Xóa
+      </md-text-button>
+      <div class="actions-spacer"></div>
+      <md-text-button type="button" id="cancel">Hủy</md-text-button>
+      <md-filled-button type="button" id="ok">Lưu</md-filled-button>
+    </div>
+  </md-dialog>
+
+  <script src="js/06-android-bridge.js"></script>
+  <script src="js/02-alarm.js"></script>
+</body>
 </html>
