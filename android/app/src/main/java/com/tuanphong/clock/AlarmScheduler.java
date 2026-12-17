@@ -1,17 +1,25 @@
 package com.tuanphong.clock;
 
 import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import androidx.core.app.NotificationCompat;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.Calendar;
 
 /** Nguồn sự thật duy nhất của báo thức & cài đặt. Lưu ở device-protected storage để đọc được trước khi mở khóa. */
 final class AlarmScheduler {
-    static final long DEFAULT_SNOOZE_MIN = 5L;
+    static final long DEFAULT_SNOOZE_MIN = 10L;
+    static final long UPCOMING_WINDOW_MS = 4L * 3600_000L;
+    static final String ACTION_UPCOMING = "com.tuanphong.clock.UPCOMING_ALARM";
+    static final String ACTION_SKIP = "com.tuanphong.clock.SKIP_ALARM";
+    static final String ACTION_CHANGED = "com.tuanphong.clock.ALARM_CHANGED";
+    static final String UPCOMING_CHANNEL_ID = "upcoming_alarms";
 
     static SharedPreferences prefs(Context c) {
         return c.createDeviceProtectedStorageContext().getSharedPreferences("alarms", Context.MODE_PRIVATE);
@@ -69,11 +77,38 @@ final class AlarmScheduler {
         if (id == 0) { id = prefs(c).getInt("next", 1); prefs(c).edit().putInt("next", id + 1).commit(); }
         in.put("id", id);
         in.remove("snoozeAt");
+        in.remove("skipUntil");
         boolean found = false;
         for (int i = 0; i < a.length(); i++) if (a.getJSONObject(i).getInt("id") == id) { a.put(i, in); found = true; }
         if (!found) a.put(in);
         store(c, a);
         schedule(c, in);
+    }
+    static synchronized void skipNext(Context c, int id) {
+        JSONArray a = all(c);
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null || o.optInt("id") != id) continue;
+            long t = nextTrigger(o, now);
+            try {
+                o.remove("snoozeAt");
+                if (o.optInt("days") == 0) {
+                    o.put("enabled", false);
+                    o.remove("skipUntil");
+                } else if (t > 0) {
+                    o.put("skipUntil", t + 1000L);
+                }
+            } catch (Exception ignored) {}
+            store(c, a);
+            AlarmManager am = c.getSystemService(AlarmManager.class);
+            am.cancel(pending(c, id, true));
+            am.cancel(pendingUpcoming(c, id));
+            cancelUpcomingNotification(c, id);
+            schedule(c, o);
+            c.sendBroadcast(new Intent(ACTION_CHANGED).setPackage(c.getPackageName()));
+            break;
+        }
     }
     static synchronized void delete(Context c, int id) {
         JSONArray a = all(c), out = new JSONArray();
@@ -82,6 +117,8 @@ final class AlarmScheduler {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         am.cancel(pending(c, id, false));
         am.cancel(pending(c, id, true));
+        am.cancel(pendingUpcoming(c, id));
+        cancelUpcomingNotification(c, id);
     }
     static synchronized void fired(Context c, int id, boolean snooze) {
         JSONArray a = all(c);
@@ -90,9 +127,13 @@ final class AlarmScheduler {
             if (o.optInt("id") != id) continue;
             try {
                 if (snooze) o.remove("snoozeAt");
-                else if (o.optInt("days") == 0) o.put("enabled", false);
+                else {
+                    o.remove("skipUntil");
+                    if (o.optInt("days") == 0) o.put("enabled", false);
+                }
             } catch (Exception ignored) {}
             store(c, a);
+            cancelUpcomingNotification(c, id);
             if (!snooze) schedule(c, o);
         }
     }
@@ -120,13 +161,62 @@ final class AlarmScheduler {
         int id = o.optInt("id");
         AlarmManager am = c.getSystemService(AlarmManager.class);
         am.cancel(pending(c, id, false));
-        if (!o.optBoolean("enabled", true)) { am.cancel(pending(c, id, true)); return; }
-        long t = nextTrigger(o, System.currentTimeMillis());
-        if (t > 0) set(c, id, false, t);
+        am.cancel(pendingUpcoming(c, id));
+        if (!o.optBoolean("enabled", true)) {
+            am.cancel(pending(c, id, true));
+            cancelUpcomingNotification(c, id);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long t = nextTrigger(o, now);
+        if (t > 0) {
+            set(c, id, false, t);
+            long upcomingAt = t - UPCOMING_WINDOW_MS;
+            if (upcomingAt <= now) {
+                showUpcomingNotification(c, o);
+            } else {
+                cancelUpcomingNotification(c, id);
+                try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, upcomingAt, pendingUpcoming(c, id)); }
+                catch (SecurityException e) { android.util.Log.e("Clock", "upcoming alarm denied", e); }
+            }
+        } else {
+            cancelUpcomingNotification(c, id);
+        }
+    }
+    static void showUpcomingNotification(Context c, JSONObject o) {
+        if (o == null || !o.optBoolean("enabled", true)) return;
+        int id = o.optInt("id");
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(UPCOMING_CHANNEL_ID, "Báo thức sắp tới", NotificationManager.IMPORTANCE_DEFAULT);
+        nm.createNotificationChannel(ch);
+        String timeStr = String.format(java.util.Locale.getDefault(), "%02d:%02d", o.optInt("hour"), o.optInt("minute"));
+        String label = o.optString("label", "");
+        String text = label.isEmpty() ? timeStr : timeStr + " · " + label;
+        PendingIntent openApp = PendingIntent.getActivity(c, 2000 + id, new Intent(c, MainActivity.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent skipPi = PendingIntent.getBroadcast(c, 3000 + id,
+                new Intent(c, AlarmReceiver.class).setAction(ACTION_SKIP).putExtra("id", id),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder nb = new NotificationCompat.Builder(c, UPCOMING_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_clock)
+                .setContentTitle("Báo thức sắp reo")
+                .setContentText(text)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setContentIntent(openApp)
+                .setAutoCancel(false)
+                .addAction(0, "Bỏ qua", skipPi);
+        try { nm.notify(2000 + id, nb.build()); } catch (SecurityException ignored) {}
+    }
+    static void cancelUpcomingNotification(Context c, int id) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(2000 + id);
     }
     /** days: bitmask, bit 0 = Thứ 2 .. bit 6 = Chủ nhật; 0 = kêu một lần. */
     static long nextTrigger(JSONObject o, long now) {
         int days = o.optInt("days");
+        long skipUntil = o.optLong("skipUntil", 0L);
         for (int off = 0; off < 400; off++) {
             Calendar k = Calendar.getInstance();
             k.setTimeInMillis(now);
@@ -136,6 +226,7 @@ final class AlarmScheduler {
             k.set(Calendar.SECOND, 0);
             k.set(Calendar.MILLISECOND, 0);
             if (k.getTimeInMillis() <= now) continue;
+            if (skipUntil > 0L && k.getTimeInMillis() < skipUntil) continue;
             if (days == 0) return k.getTimeInMillis();
             int bit = (k.get(Calendar.DAY_OF_WEEK) + 5) % 7;
             if ((days & (1 << bit)) == 0) continue;
@@ -146,6 +237,11 @@ final class AlarmScheduler {
     private static PendingIntent pending(Context c, int id, boolean snooze) {
         Intent i = new Intent(c, AlarmReceiver.class).putExtra("id", id).putExtra("snooze", snooze);
         return PendingIntent.getBroadcast(c, id * 2 + (snooze ? 1 : 0), i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+    private static PendingIntent pendingUpcoming(Context c, int id) {
+        Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_UPCOMING).putExtra("id", id);
+        return PendingIntent.getBroadcast(c, 4000 + id, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
     private static void set(Context c, int id, boolean snooze, long at) {
