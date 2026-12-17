@@ -882,7 +882,7 @@
 
   function startTimer(totalSec) {
     const label = totalSec >= 3600 ? `Hẹn giờ ${Math.round(totalSec / 3600)} giờ` : `Bộ hẹn giờ ${Math.round(totalSec / 60) || totalSec} ${totalSec >= 60 ? 'phút' : 'giây'}`;
-    timers.push({ id: timerNextId++, label, totalMs: totalSec * 1000, remMs: totalSec * 1000, running: true, endAt: Date.now() + totalSec * 1000 });
+    timers.push({ id: timerNextId++, label, origMs: totalSec * 1000, totalMs: totalSec * 1000, remMs: totalSec * 1000, running: true, endAt: Date.now() + totalSec * 1000 });
     $('#timer-input-view').hidden = true;
     $('#timer-running-view').hidden = false;
     if (currentTab === 'timer') $('#fab').hidden = false;
@@ -931,10 +931,11 @@
         circleBtn.innerHTML = `<span class="timer-expired-time">-${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}</span><span class="timer-stop-sq" aria-hidden="true"></span>`;
         circleBtn.onclick = () => {
           ClockBridge.haptic('tick');
-          // Dừng -> giữ nguyên bộ hẹn giờ trong danh sách và đặt lại về thời gian ban đầu
+          // Dừng -> giữ nguyên bộ hẹn giờ trong danh sách và đặt lại về thời gian ban đầu (origMs)
           t.expired = false;
           t.running = false;
-          t.remMs = t.totalMs;
+          t.totalMs = t.origMs;
+          t.remMs = t.origMs;
           stopExpiredTimerAlertIfNone();
           renderTimers();
           syncTimerLiveNotif();
@@ -997,7 +998,8 @@
       rst.innerHTML = '<span class="material-symbols-rounded">replay</span>';
       rst.onclick = () => {
         t.running = false;
-        t.remMs = t.totalMs;
+        t.totalMs = t.origMs;
+        t.remMs = t.origMs;
         renderTimers();
         syncTimerLiveNotif();
       };
@@ -1048,7 +1050,8 @@
       if (t.expired) {
         t.expired = false;
         t.running = false;
-        t.remMs = t.totalMs;
+        t.totalMs = t.origMs;
+        t.remMs = t.origMs;
       }
     });
     stopWebTimerBeepLoop();
