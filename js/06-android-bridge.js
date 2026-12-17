@@ -64,6 +64,12 @@
         try { A.saveSettings(JSON.stringify(s)); } catch {}
       }
     },
+    getDynamicColors: () => {
+      if (A && typeof A.getDynamicColors === 'function') {
+        try { return JSON.parse(A.getDynamicColors()); } catch {}
+      }
+      return {};
+    },
     getAlarmVolume: () => (A && typeof A.getAlarmVolume === 'function') ? A.getAlarmVolume() : webVol,
     getAlarmMaxVolume: () => (A && typeof A.getAlarmMaxVolume === 'function') ? Math.max(1, A.getAlarmMaxVolume()) : 100,
     setAlarmVolume: v => {

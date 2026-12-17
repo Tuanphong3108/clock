@@ -2,7 +2,6 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  const FULL_DAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
 
   const DEVICE_SOUNDS = [
     { id: 'silent', name: 'Im lặng' },
@@ -180,29 +179,37 @@
     $('#popup-menu').hidden = true;
     const act = btn.dataset.action;
     if (act === 'settings') openSettings();
-    if (act === 'theme') toggleTheme();
     if (act === 'update') checkForUpdates(true);
   };
 
-  // --- Theme ---
-  function isLightMode() {
-    const r = document.documentElement;
-    return r.classList.contains('theme-light') || (!r.classList.contains('theme-dark') && matchMedia('(prefers-color-scheme: light)').matches);
-  }
-  function syncTheme() {
-    const light = isLightMode();
+  // --- Always Dark + Android 12+ Material You Dynamic Colors ---
+  const DYNAMIC_COLOR_MAP = {
+    primary: '--md-sys-color-primary',
+    onPrimary: '--md-sys-color-on-primary',
+    primaryContainer: '--md-sys-color-primary-container',
+    onPrimaryContainer: '--md-sys-color-on-primary-container',
+    fab: '--md-sys-color-fab',
+    onFab: '--md-sys-color-on-fab',
+    secondaryContainer: '--md-sys-color-secondary-container',
+    onSecondaryContainer: '--md-sys-color-on-secondary-container',
+    surface: '--md-sys-color-surface',
+    surfaceCard: '--md-sys-color-surface-card',
+    surfaceHigh: '--md-sys-color-surface-high',
+    nav: '--md-sys-color-nav',
+    onSurface: '--md-sys-color-on-surface',
+    onSurfaceVariant: '--md-sys-color-on-surface-variant',
+    outline: '--md-sys-color-outline',
+    accentGlow: '--accent-glow',
+  };
+  window.__applyDynamicColors = c => {
+    if (!c || typeof c !== 'object') return;
+    const rootStyle = document.documentElement.style;
+    for (const [k, cssVar] of Object.entries(DYNAMIC_COLOR_MAP)) {
+      if (typeof c[k] === 'string' && c[k]) rootStyle.setProperty(cssVar, c[k]);
+    }
     const meta = $('#theme-meta');
-    if (meta) meta.setAttribute('content', light ? '#FEF7FF' : '#121216');
-    const lbl = $('#st-theme-val');
-    if (lbl) lbl.textContent = light ? 'Sáng' : 'Tối';
-  }
-  function toggleTheme() {
-    const next = isLightMode() ? 'dark' : 'light';
-    document.documentElement.classList.remove('theme-light', 'theme-dark');
-    document.documentElement.classList.add('theme-' + next);
-    try { localStorage.setItem('clock-theme', next); } catch {}
-    syncTheme();
-  }
+    if (meta && c.surface) meta.setAttribute('content', c.surface);
+  };
 
   // --- TAB 1: ALARMS ---
   function renderAlarms() {
@@ -367,7 +374,6 @@
   function renderWorld() {
     renderWorldClockTime();
     const now = new Date();
-    const localOffset = -now.getTimezoneOffset();
     $('#world-list').replaceChildren(...worldClocks.map((c, idx) => {
       const card = document.createElement('div');
       card.className = 'world-card';
@@ -826,7 +832,7 @@
     $('#sound-page').hidden = false;
   }
   function renderSounds() {
-    const mkRow = (id, name, isCustom) => {
+    const mkRow = (id, name) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'sound-row';
       b.innerHTML = `<span class="sound-ico"><span class="material-symbols-rounded">${id === 'silent' ? 'notifications_off' : 'notifications_active'}</span></span><span class="sound-name"></span>${id === soundPickCurrent ? '<span class="material-symbols-rounded sound-check">check_circle</span>' : ''}`;
@@ -839,8 +845,8 @@
       };
       return b;
     };
-    $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.name, true)));
-    $('#sound-device-list').replaceChildren(...DEVICE_SOUNDS.map(s => mkRow(s.id, s.name, false)));
+    $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.name)));
+    $('#sound-device-list').replaceChildren(...DEVICE_SOUNDS.map(s => mkRow(s.id, s.name)));
   }
   $('#sound-back').onclick = () => { $('#sound-page').hidden = true; };
   $('#sound-add-btn').onclick = () => $('#sound-file-input').click();
@@ -881,7 +887,6 @@
     $('#st-perm-usage-val').textContent = ClockBridge.hasUsagePermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để mở';
     $('#st-perm-cal-val').textContent = ClockBridge.hasCalendarPermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để cấp';
     syncVolumeSliderFromAndroid();
-    syncTheme();
   }
 
   function syncVolumeSliderFromAndroid() {
@@ -912,6 +917,7 @@
     syncSettingsUI();
   };
   window.__onAppResume = () => {
+    window.__applyDynamicColors(ClockBridge.getDynamicColors());
     renderAlarms();
     renderBedtime();
     syncSettingsUI();
@@ -981,7 +987,6 @@
   $('#st-perm-fullscreen').onclick = () => ClockBridge.openFullScreenIntentSettings();
   $('#st-perm-usage').onclick = () => ClockBridge.openUsageSettings();
   $('#st-perm-cal').onclick = () => ClockBridge.requestCalendarPermission();
-  $('#st-theme-btn').onclick = toggleTheme;
   $('#st-check-update').onclick = () => checkForUpdates(true);
 
   // --- AUTO UPDATE CHECK (like music-player via GitHub Releases API) ---
@@ -1044,8 +1049,8 @@
   }, 100);
 
   // Init
+  window.__applyDynamicColors(ClockBridge.getDynamicColors());
   renderAlarms();
-  syncTheme();
   renderWorld();
   paintTimerInput();
   renderSwControls();

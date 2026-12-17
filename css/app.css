@@ -6,7 +6,7 @@
   --app-font: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
   --m3-transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Dark (default, matches Google Clock + music-player) */
+  /* Always Dark + Android 12+ Material You Dynamic Color overrides via JS */
   --md-sys-color-primary: #C4CFFF;
   --md-sys-color-on-primary: #1F2F60;
   --md-sys-color-primary-container: #3F4C6E;
@@ -26,56 +26,9 @@
   --md-sys-color-error: #FF8A80;
   --md-sys-color-stop: #FF7A70;
   --md-sys-color-on-stop: #4C0C08;
-  --ambient-gradient: radial-gradient(circle at 80% 10%, #1f2438 0%, #121216 55%, #0c0c10 100%);
+  --accent-glow: #1f2438;
+  --ambient-gradient: radial-gradient(circle at 80% 10%, var(--accent-glow, #1f2438) 0%, var(--md-sys-color-surface) 55%, #0c0c10 100%);
   color-scheme: dark;
-}
-
-:root.theme-light {
-  --md-sys-color-primary: #4A5B92;
-  --md-sys-color-on-primary: #FFFFFF;
-  --md-sys-color-primary-container: #DDE2FF;
-  --md-sys-color-on-primary-container: #152149;
-  --md-sys-color-fab: #EAD6FF;
-  --md-sys-color-on-fab: #311157;
-  --md-sys-color-secondary-container: #E8E5F2;
-  --md-sys-color-on-secondary-container: #1D1B20;
-  --md-sys-color-surface: #FEF7FF;
-  --md-sys-color-surface-card: #F3EFF9;
-  --md-sys-color-surface-high: #ECE6F4;
-  --md-sys-color-nav: #F4EFFA;
-  --md-sys-color-on-surface: #1D1B20;
-  --md-sys-color-on-surface-variant: #4E4B57;
-  --md-sys-color-outline: #79747E;
-  --md-sys-color-outline-variant: rgba(0, 0, 0, 0.09);
-  --md-sys-color-error: #B3261E;
-  --md-sys-color-stop: #FF8A80;
-  --md-sys-color-on-stop: #4C0C08;
-  --ambient-gradient: radial-gradient(circle at 80% 10%, #e7e1fa 0%, #fef7ff 60%, #fff 100%);
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not(.theme-dark):not(.theme-light) {
-    --md-sys-color-primary: #4A5B92;
-    --md-sys-color-on-primary: #FFFFFF;
-    --md-sys-color-primary-container: #DDE2FF;
-    --md-sys-color-on-primary-container: #152149;
-    --md-sys-color-fab: #EAD6FF;
-    --md-sys-color-on-fab: #311157;
-    --md-sys-color-secondary-container: #E8E5F2;
-    --md-sys-color-on-secondary-container: #1D1B20;
-    --md-sys-color-surface: #FEF7FF;
-    --md-sys-color-surface-card: #F3EFF9;
-    --md-sys-color-surface-high: #ECE6F4;
-    --md-sys-color-nav: #F4EFFA;
-    --md-sys-color-on-surface: #1D1B20;
-    --md-sys-color-on-surface-variant: #4E4B57;
-    --md-sys-color-outline: #79747E;
-    --md-sys-color-outline-variant: rgba(0, 0, 0, 0.09);
-    --md-sys-color-error: #B3261E;
-    --ambient-gradient: radial-gradient(circle at 80% 10%, #e7e1fa 0%, #fef7ff 60%, #fff 100%);
-    color-scheme: light;
-  }
 }
 
 .material-symbols-rounded {
