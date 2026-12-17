@@ -577,6 +577,7 @@ md-switch [slot="on-icon"], md-switch [slot="off-icon"] {
   background: var(--md-sys-color-surface-high); color: var(--md-sys-color-on-surface);
   display: inline-flex; align-items: center; justify-content: center; flex: none;
 }
+.sound-ico.primary { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 .sound-name { flex: 1; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sound-check { color: var(--md-sys-color-primary); font-variation-settings: 'FILL' 1; }
 
