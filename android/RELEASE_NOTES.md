@@ -1,0 +1,3 @@
+- Bản đầu tiên: tạo/sửa/xóa báo thức, lặp theo thứ, báo lại 10 phút
+- Tự bỏ qua ngày lễ VN + Tết âm lịch (báo thức lặp lại)
+- Màn hình báo thức toàn màn hình ở màn hình khóa

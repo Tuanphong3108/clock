@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Clock</title>
+<link rel="stylesheet" href="css/app.css">
+<header><h1>Báo thức</h1></header>
+<p id="web-note" hidden>Bản web chỉ để xem thử. Báo thức chỉ kêu trong app Android.</p>
+<main id="list"></main>
+<button id="fab" aria-label="Thêm báo thức">+</button>
+<dialog id="editor">
+  <form method="dialog">
+    <input id="time" type="time" required>
+    <input id="label" type="text" placeholder="Tên báo thức" maxlength="80">
+    <div id="days"></div>
+    <label class="row"><span>Bỏ qua lễ + Tết</span><input id="skip" type="checkbox" role="switch"></label>
+    <div class="actions">
+      <button type="button" id="del">Xóa</button>
+      <button type="button" id="cancel">Hủy</button>
+      <button type="button" id="ok" class="primary">Lưu</button>
+    </div>
+  </form>
+</dialog>
+<script src="js/06-android-bridge.js"></script>
+<script src="js/02-alarm.js"></script>
+</html>

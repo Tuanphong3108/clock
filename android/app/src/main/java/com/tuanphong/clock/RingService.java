@@ -1,0 +1,98 @@
+package com.tuanphong.clock;
+
+import android.app.*;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.media.*;
+import android.net.Uri;
+import android.os.*;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
+import org.json.JSONObject;
+
+public class RingService extends Service {
+    static final String STOP = "stop", SNOOZE = "snooze";
+    private MediaPlayer player;
+    private Vibrator vib;
+    private PowerManager.WakeLock wake;
+    private int id;
+    private final Handler h = new Handler(Looper.getMainLooper());
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override public int onStartCommand(Intent i, int flags, int startId) {
+        String act = i == null ? null : i.getAction();
+        if (STOP.equals(act) || SNOOZE.equals(act)) {
+            if (SNOOZE.equals(act) && id != 0) AlarmScheduler.snooze(this, id);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (i != null) id = i.getIntExtra("id", 0);
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        NotificationChannel ch = new NotificationChannel("ring", "Báo thức", NotificationManager.IMPORTANCE_HIGH);
+        ch.setSound(null, null);
+        nm.createNotificationChannel(ch);
+        JSONObject o = AlarmScheduler.get(this, id);
+        String label = o == null ? "" : o.optString("label");
+        PendingIntent full = PendingIntent.getActivity(this, id,
+                new Intent(this, RingActivity.class).putExtra("id", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new NotificationCompat.Builder(this, "ring")
+                .setSmallIcon(R.drawable.ic_clock)
+                .setContentTitle(label.isEmpty() ? "Báo thức" : label)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .setContentIntent(full).setFullScreenIntent(full, true)
+                .addAction(0, "Báo lại", svc(SNOOZE)).addAction(0, "Tắt", svc(STOP))
+                .build();
+        ServiceCompat.startForeground(this, 1, n,
+                Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED : 0);
+        startRinging();
+        h.removeCallbacksAndMessages(null);
+        h.postDelayed(this::stopSelf, 10 * 60_000L);
+        return START_REDELIVER_INTENT;
+    }
+
+    private PendingIntent svc(String action) {
+        return PendingIntent.getService(this, 0, new Intent(this, RingService.class).setAction(action),
+                PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private void startRinging() {
+        if (wake == null) {
+            wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "clock:ring");
+            wake.acquire(11 * 60_000L);
+        }
+        if (vib == null) {
+            vib = getSystemService(Vibrator.class);
+            vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 600, 500}, 0),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+        }
+        if (player != null) return;
+        Uri[] tries = { RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) };
+        for (Uri u : tries) {
+            MediaPlayer p = new MediaPlayer();
+            try {
+                p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                p.setDataSource(this, u);
+                p.setLooping(true);
+                p.prepare();
+                p.start();
+                player = p;
+                return;
+            } catch (Exception e) { p.release(); }
+        }
+    }
+
+    @Override public void onDestroy() {
+        h.removeCallbacksAndMessages(null);
+        if (player != null) player.release();
+        if (vib != null) vib.cancel();
+        if (wake != null && wake.isHeld()) wake.release();
+        sendBroadcast(new Intent(RingActivity.CLOSE).setPackage(getPackageName()));
+    }
+}
