@@ -522,12 +522,40 @@
   let timerDigits = '';
   let timers = [];
   let timerNextId = 1;
+  let timerBeepLoop = null;
+
+  function stopWebTimerBeepLoop() {
+    if (timerBeepLoop) {
+      clearInterval(timerBeepLoop);
+      timerBeepLoop = null;
+    }
+  }
+  function stopExpiredTimerAlertIfNone() {
+    if (!timers.some(x => x.expired)) {
+      stopWebTimerBeepLoop();
+      stopPreview();
+      if (ClockBridge.stopTimerAlert) ClockBridge.stopTimerAlert();
+    }
+  }
+  function startWebTimerBeepLoop() {
+    if (ClockBridge.isAndroid) return;
+    if (timerBeepLoop) return;
+    timerBeepLoop = setInterval(() => {
+      if (!timers.some(x => x.expired)) {
+        stopWebTimerBeepLoop();
+        return;
+      }
+      beepTimerDone(true);
+    }, 1500);
+  }
 
   function syncTimerLiveNotif() {
     const running = timers.filter(t => t.running).sort((a, b) => a.endAt - b.endAt);
     if (running.length > 0) {
       const next = running[0];
       ClockBridge.updateTimerNotification(true, next.endAt, next.label, next.remMs);
+    } else if (timers.some(t => t.expired)) {
+      ClockBridge.cancelTimerNotification();
     } else if (timers.length > 0) {
       const paused = timers[0];
       if (paused.remMs > 0) ClockBridge.updateTimerNotification(false, 0, paused.label, paused.remMs);
@@ -582,16 +610,54 @@
     const r = 98, circ = 2 * Math.PI * r;
     $('#timer-running-view').replaceChildren(...timers.map(t => {
       const card = document.createElement('div');
-      card.className = 'timer-card';
+      card.className = 'timer-card' + (t.expired ? ' expired' : '');
       const head = document.createElement('div');
       head.className = 'timer-card-head';
       head.innerHTML = `<span></span><button type="button" class="icon-btn small" aria-label="Xóa"><span class="material-symbols-rounded">close</span></button>`;
       head.firstElementChild.textContent = t.label;
       head.lastElementChild.onclick = () => {
+        ClockBridge.haptic('tick');
         timers = timers.filter(x => x.id !== t.id);
+        stopExpiredTimerAlertIfNone();
         renderTimers();
         syncTimerLiveNotif();
       };
+
+      if (t.expired) {
+        const overSec = Math.max(0, Math.floor((Date.now() - t.endAt) / 1000));
+        const hh = Math.floor(overSec / 3600), mm = Math.floor((overSec % 3600) / 60), ss = overSec % 60;
+        const circleBtn = document.createElement('button');
+        circleBtn.type = 'button';
+        circleBtn.className = 'timer-expired-circle';
+        circleBtn.setAttribute('aria-label', 'Dừng hẹn giờ');
+        circleBtn.innerHTML = `<span class="timer-expired-time">-${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}</span><span class="timer-stop-sq" aria-hidden="true"></span>`;
+        circleBtn.onclick = () => {
+          ClockBridge.haptic('tick');
+          timers = timers.filter(x => x.id !== t.id);
+          stopExpiredTimerAlertIfNone();
+          renderTimers();
+          syncTimerLiveNotif();
+        };
+
+        const acts = document.createElement('div');
+        acts.className = 'timer-card-actions';
+        const add = document.createElement('button');
+        add.type = 'button'; add.className = 'timer-add-min'; add.textContent = '+1:00';
+        add.onclick = () => {
+          ClockBridge.haptic('tick');
+          t.expired = false;
+          t.running = true;
+          t.totalMs = 60000;
+          t.remMs = 60000;
+          t.endAt = Date.now() + 60000;
+          stopExpiredTimerAlertIfNone();
+          renderTimers();
+          syncTimerLiveNotif();
+        };
+        acts.append(add);
+        card.append(head, circleBtn, acts);
+        return card;
+      }
 
       const leftSec = Math.max(0, Math.ceil(t.remMs / 1000));
       const hh = Math.floor(leftSec / 3600), mm = Math.floor((leftSec % 3600) / 60), ss = leftSec % 60;
@@ -640,14 +706,14 @@
     }));
   }
 
-  function beepTimerDone() {
+  function beepTimerDone(silentToast = false) {
     if (settings.timerSound === 'silent') {
-      toast('Đã hết giờ hẹn!');
+      if (!silentToast) toast('Đã hết giờ hẹn!');
       return;
     }
     if (settings.timerSound && settings.timerSound.startsWith('custom_')) {
-      playSoundById(settings.timerSound, 6000);
-      toast('Đã hết giờ hẹn!');
+      if (!silentToast) playSoundById(settings.timerSound, 6000);
+      if (!silentToast) toast('Đã hết giờ hẹn!');
       return;
     }
     try {
@@ -659,8 +725,21 @@
       osc.connect(g); g.connect(ctx.destination);
       osc.start(); osc.stop(ctx.currentTime + 0.6);
     } catch {}
-    toast('Đã hết giờ hẹn!');
+    if (!silentToast) toast('Đã hết giờ hẹn!');
   }
+
+  window.__onTimerAddMinute = () => {
+    const t = timers.find(x => x.expired);
+    if (!t) return;
+    t.expired = false;
+    t.running = true;
+    t.totalMs = 60000;
+    t.remMs = 60000;
+    t.endAt = Date.now() + 60000;
+    stopExpiredTimerAlertIfNone();
+    renderTimers();
+    syncTimerLiveNotif();
+  };
 
   // --- TAB 4: STOPWATCH ---
   let swRunning = false, swStartAt = 0, swElapsed = 0, swLaps = [];
@@ -859,6 +938,42 @@
     syncVolumeSliderFromAndroid();
   }
 
+  // --- Low Alarm Volume Warning Card ---
+  let lowVolDismissed = false;
+  function syncLowVolumeCard() {
+    const card = $('#low-vol-card');
+    if (!card) return;
+    let hiddenForever = false;
+    try { hiddenForever = localStorage.getItem('clock-hide-low-vol') === '1'; } catch {}
+    if (hiddenForever || lowVolDismissed) {
+      card.hidden = true;
+      return;
+    }
+    const max = Math.max(1, ClockBridge.getAlarmMaxVolume());
+    const cur = ClockBridge.getAlarmVolume();
+    card.hidden = (cur / max) >= 0.3;
+  }
+  const lowVolClose = $('#low-vol-close');
+  if (lowVolClose) lowVolClose.onclick = () => {
+    lowVolDismissed = true;
+    $('#low-vol-card').hidden = true;
+  };
+  const lowVolHide = $('#low-vol-hide');
+  if (lowVolHide) lowVolHide.onclick = () => {
+    try { localStorage.setItem('clock-hide-low-vol', '1'); } catch {}
+    $('#low-vol-card').hidden = true;
+    toast('Đã ẩn cảnh báo âm lượng nhỏ');
+  };
+  const lowVolBoost = $('#low-vol-boost');
+  if (lowVolBoost) lowVolBoost.onclick = () => {
+    const max = Math.max(1, ClockBridge.getAlarmMaxVolume());
+    const target = Math.max(1, Math.round(max * 0.8));
+    ClockBridge.setAlarmVolume(target);
+    syncVolumeSliderFromAndroid();
+    $('#low-vol-card').hidden = true;
+    toast(`Đã tăng âm lượng báo thức lên ${Math.round((target / max) * 100)}%`);
+  };
+
   function syncVolumeSliderFromAndroid() {
     const max = ClockBridge.getAlarmMaxVolume();
     const cur = ClockBridge.getAlarmVolume();
@@ -872,6 +987,7 @@
     const max = Math.max(1, Number(e.target.max));
     $('#st-volume-pct').textContent = `${Math.round((v / max) * 100)}%`;
     ClockBridge.setAlarmVolume(v);
+    syncLowVolumeCard();
   };
 
   // --- Android native callbacks ---
@@ -881,11 +997,13 @@
     slider.max = String(Math.max(1, max));
     slider.value = String(cur);
     $('#st-volume-pct').textContent = `${Math.round((cur / Math.max(1, max)) * 100)}%`;
+    syncLowVolumeCard();
   };
   window.__onAppResume = () => {
     window.__applyDynamicColors(ClockBridge.getDynamicColors());
     renderAlarms();
     syncSettingsUI();
+    syncLowVolumeCard();
   };
   // Android hardware back -> lùi từng lớp trong WebView
   window.__handleBack = () => {
@@ -988,14 +1106,21 @@
     let dirtyTimer = false;
     let finishedTimer = false;
     timers.forEach(t => {
+      if (t.expired) {
+        t.remMs = t.endAt - Date.now();
+        dirtyTimer = true;
+        return;
+      }
       if (!t.running) return;
       t.remMs = t.endAt - Date.now();
       dirtyTimer = true;
       if (t.remMs <= 0) {
-        t.remMs = 0;
         t.running = false;
+        t.expired = true;
         finishedTimer = true;
+        if (ClockBridge.triggerTimerAlert) ClockBridge.triggerTimerAlert(t.label, t.endAt);
         beepTimerDone();
+        startWebTimerBeepLoop();
       }
     });
     if (dirtyTimer && currentTab === 'timer') renderTimers();
@@ -1005,6 +1130,7 @@
   // Init
   window.__applyDynamicColors(ClockBridge.getDynamicColors());
   renderAlarms();
+  syncLowVolumeCard();
   renderWorld();
   paintTimerInput();
   renderSwControls();
