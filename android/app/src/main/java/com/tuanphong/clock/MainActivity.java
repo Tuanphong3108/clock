@@ -12,10 +12,14 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.webkit.JavascriptInterface;
@@ -26,13 +30,18 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.core.content.ContextCompat;
 import androidx.webkit.WebViewAssetLoader;
+import org.json.JSONArray;
 import org.json.JSONObject;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.lang.reflect.Method;
 
 public class MainActivity extends Activity {
     static final String APP_URL = "https://tuanphong3108.github.io/clock/";
     static final String LOCAL_URL = "https://appassets.androidplatform.net/assets/web/index.html";
     private static final int REQ_NOTIF = 1;
+    private static final int REQ_PICK_AUDIO = 3;
     private static final String LIVE_CHANNEL_ID = "live_timers";
     private static final int NOTIF_ID_STOPWATCH = 100;
     private static final int NOTIF_ID_TIMER = 101;
@@ -41,6 +50,7 @@ public class MainActivity extends Activity {
     private AudioManager audioManager;
     private NotificationManager notificationManager;
     private BroadcastReceiver volumeReceiver;
+    private MediaPlayer previewPlayer;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -125,11 +135,62 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        stopPreviewPlayer();
         if (volumeReceiver != null) {
             try { unregisterReceiver(volumeReceiver); } catch (Exception ignored) {}
         }
         if (web != null) web.destroy();
         super.onDestroy();
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            final Uri uri = data.getData();
+            new Thread(() -> savePickedAudio(uri)).start();
+        }
+    }
+
+    private void savePickedAudio(Uri uri) {
+        try {
+            String name = "Âm thanh tuỳ chỉnh";
+            try (Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (c != null && c.moveToFirst() && c.getString(0) != null) {
+                    name = c.getString(0).replaceFirst("\\.[^.]+$", "");
+                }
+            } catch (Exception ignored) {}
+            String id = "custom_" + System.currentTimeMillis();
+            File dir = new File(createDeviceProtectedStorageContext().getFilesDir(), "sounds");
+            if (!dir.exists()) dir.mkdirs();
+            File dest = new File(dir, id);
+            try (InputStream in = getContentResolver().openInputStream(uri);
+                 FileOutputStream out = new FileOutputStream(dest)) {
+                if (in == null) return;
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            JSONObject item = new JSONObject();
+            item.put("id", id);
+            item.put("name", name);
+            item.put("path", dest.getAbsolutePath());
+            JSONArray list = AlarmScheduler.getCustomSounds(this);
+            JSONArray next = new JSONArray();
+            next.put(item);
+            for (int i = 0; i < list.length(); i++) next.put(list.optJSONObject(i));
+            AlarmScheduler.saveCustomSounds(this, next);
+            evalJs("window.__onAndroidAudioPicked && window.__onAndroidAudioPicked(" + item.toString() + ")");
+        } catch (Exception e) {
+            evalJs("window.__onAndroidAudioError && window.__onAndroidAudioError()");
+        }
+    }
+
+    private void stopPreviewPlayer() {
+        if (previewPlayer != null) {
+            try { previewPlayer.stop(); } catch (Exception ignored) {}
+            try { previewPlayer.release(); } catch (Exception ignored) {}
+            previewPlayer = null;
+        }
     }
 
     private void ensureLiveChannel() {
@@ -267,6 +328,63 @@ public class MainActivity extends Activity {
         // Màu hệ thống Material You (Dark Dynamic Colors, Android 12+)
         @JavascriptInterface public String getDynamicColors() {
             return buildDynamicColors().toString();
+        }
+
+        // Chọn, lưu (device-protected storage cho Direct Boot), phát thử & xoá âm thanh tuỳ chỉnh
+        @JavascriptInterface public void pickCustomAudio() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("audio/*");
+                    startActivityForResult(i, REQ_PICK_AUDIO);
+                } catch (Exception e) {
+                    evalJs("window.__onAndroidAudioError && window.__onAndroidAudioError()");
+                }
+            });
+        }
+        @JavascriptInterface public String listCustomAudios() {
+            return AlarmScheduler.getCustomSounds(MainActivity.this).toString();
+        }
+        @JavascriptInterface public void deleteCustomAudio(String id) {
+            if (id == null || id.isEmpty()) return;
+            JSONArray list = AlarmScheduler.getCustomSounds(MainActivity.this);
+            JSONArray next = new JSONArray();
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject o = list.optJSONObject(i);
+                if (o == null) continue;
+                if (id.equals(o.optString("id"))) {
+                    String path = o.optString("path", null);
+                    if (path != null) {
+                        try { new File(path).delete(); } catch (Exception ignored) {}
+                    }
+                } else {
+                    next.put(o);
+                }
+            }
+            AlarmScheduler.saveCustomSounds(MainActivity.this, next);
+        }
+        @JavascriptInterface public void previewCustomAudio(String id) {
+            runOnUiThread(() -> {
+                stopPreviewPlayer();
+                String path = AlarmScheduler.getCustomSoundPath(MainActivity.this, id);
+                if (path == null || !new File(path).exists()) return;
+                MediaPlayer p = new MediaPlayer();
+                try {
+                    p.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+                    p.setDataSource(path);
+                    p.prepare();
+                    p.start();
+                    previewPlayer = p;
+                } catch (Exception e) {
+                    p.release();
+                }
+            });
+        }
+        @JavascriptInterface public void stopAudioPreview() {
+            runOnUiThread(MainActivity.this::stopPreviewPlayer);
         }
 
         // Live Updates (Cảnh báo trực tiếp) cho Bấm giờ
