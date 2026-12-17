@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private BroadcastReceiver volumeReceiver;
     private BroadcastReceiver timerAddReceiver;
     private BroadcastReceiver timerStopReceiver;
+    private BroadcastReceiver alarmChangedReceiver;
     private MediaPlayer previewPlayer;
 
     @Override protected void onCreate(Bundle b) {
@@ -132,6 +133,13 @@ public class MainActivity extends Activity {
             }
         };
         ContextCompat.registerReceiver(this, timerStopReceiver, new IntentFilter(RingActivity.TIMER_STOP), ContextCompat.RECEIVER_NOT_EXPORTED);
+
+        alarmChangedReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                evalJs("window.__onAlarmChanged && window.__onAlarmChanged()");
+            }
+        };
+        ContextCompat.registerReceiver(this, alarmChangedReceiver, new IntentFilter(AlarmScheduler.ACTION_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override public void onBackPressed() { handleBack(); } // Android 12L trở xuống
@@ -161,6 +169,9 @@ public class MainActivity extends Activity {
         }
         if (timerStopReceiver != null) {
             try { unregisterReceiver(timerStopReceiver); } catch (Exception ignored) {}
+        }
+        if (alarmChangedReceiver != null) {
+            try { unregisterReceiver(alarmChangedReceiver); } catch (Exception ignored) {}
         }
         if (web != null) web.destroy();
         super.onDestroy();
@@ -342,6 +353,7 @@ public class MainActivity extends Activity {
             try { AlarmScheduler.save(MainActivity.this, json); return true; } catch (Exception e) { return false; }
         }
         @JavascriptInterface public void remove(int id) { AlarmScheduler.delete(MainActivity.this, id); }
+        @JavascriptInterface public void skipAlarm(int id) { AlarmScheduler.skipNext(MainActivity.this, id); }
 
         @JavascriptInterface public String getSettings() { return AlarmScheduler.getSettings(MainActivity.this).toString(); }
         @JavascriptInterface public boolean saveSettings(String json) {
