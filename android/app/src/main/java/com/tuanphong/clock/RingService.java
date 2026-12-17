@@ -35,6 +35,7 @@ public class RingService extends Service {
         JSONObject o = AlarmScheduler.get(this, id);
         String label = o == null ? "" : o.optString("label");
         boolean shouldVibrate = o == null || o.optBoolean("vibrate", true);
+        String soundId = o == null ? "default" : o.optString("sound", "default");
         PendingIntent full = PendingIntent.getActivity(this, id,
                 new Intent(this, RingActivity.class).putExtra("id", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -50,7 +51,7 @@ public class RingService extends Service {
                 .build();
         ServiceCompat.startForeground(this, 1, n,
                 Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED : 0);
-        startRinging(shouldVibrate);
+        startRinging(shouldVibrate, soundId);
         h.removeCallbacksAndMessages(null);
         int silenceMin = AlarmScheduler.getSilenceAfterMin(this);
         if (silenceMin > 0) {
@@ -64,7 +65,7 @@ public class RingService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private void startRinging(boolean shouldVibrate) {
+    private void startRinging(boolean shouldVibrate, String soundId) {
         if (wake == null) {
             wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "clock:ring");
             wake.acquire(30 * 60_000L);
@@ -74,7 +75,23 @@ public class RingService extends Service {
             vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 600, 500}, 0),
                     new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
         }
-        if (player != null) return;
+        if (player != null || "silent".equals(soundId)) return;
+        if (soundId != null && soundId.startsWith("custom_")) {
+            String path = AlarmScheduler.getCustomSoundPath(this, soundId);
+            if (path != null && new java.io.File(path).exists()) {
+                MediaPlayer p = new MediaPlayer();
+                try {
+                    p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+                    p.setDataSource(path);
+                    p.setLooping(true);
+                    p.prepare();
+                    p.start();
+                    player = p;
+                    return;
+                } catch (Exception e) { p.release(); }
+            }
+        }
         Uri[] tries = { RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) };
         for (Uri u : tries) {
