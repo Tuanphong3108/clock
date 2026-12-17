@@ -16,6 +16,7 @@ public class RingService extends Service {
     private Vibrator vib;
     private PowerManager.WakeLock wake;
     private int id;
+    private boolean isTimer;
     private final Handler h = new Handler(Looper.getMainLooper());
     private Runnable fadeRunnable;
 
@@ -24,11 +25,14 @@ public class RingService extends Service {
     @Override public int onStartCommand(Intent i, int flags, int startId) {
         String act = i == null ? null : i.getAction();
         if (STOP.equals(act) || SNOOZE.equals(act)) {
+            if (STOP.equals(act) && isTimer) {
+                sendBroadcast(new Intent(RingActivity.TIMER_STOP).setPackage(getPackageName()));
+            }
             if (SNOOZE.equals(act) && id > 0) AlarmScheduler.snooze(this, id);
             stopSelf();
             return START_NOT_STICKY;
         }
-        boolean isTimer = i != null && "timer".equals(i.getStringExtra("mode"));
+        isTimer = i != null && "timer".equals(i.getStringExtra("mode"));
         if (i != null) id = i.getIntExtra("id", 0);
 
         NotificationManager nm = getSystemService(NotificationManager.class);
