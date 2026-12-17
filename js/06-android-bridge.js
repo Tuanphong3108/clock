@@ -47,7 +47,7 @@
     isAndroid: !!A,
     getSettings: () => {
       const def = {
-        silenceAfterMinutes: 25,
+        silenceAfterMinutes: 10,
         snoozeMinutes: 10,
         fadeInSeconds: 5,
         volumeButtonAction: 'volume',
