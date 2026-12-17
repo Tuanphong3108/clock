@@ -1,3 +1,2 @@
-- Widget Đồng hồ kim giờ chạy bằng đồng hồ kim của hệ thống nên kim giây chạy từng giây (Vỏ sò: chấm quay quanh mép)
-- Mặt đồng hồ vẽ bằng vector, màu theo Material You; số trên mặt "Con số" lấy từ Google Sans Flex, số ngày trên mặt "Ngày" dùng Google Sans Flex
-- Ảnh xem trước ở màn chọn mặt đồng hồ có kim giây theo lúc mở
+- Bảng chọn widget giờ có ảnh xem trước (Android 12 trở lên)
+- Sửa dấu chọn thành phố bị xấu (dùng icon Material thay ký tự), sửa tiêu đề màn chọn bị đè lên thanh trạng thái

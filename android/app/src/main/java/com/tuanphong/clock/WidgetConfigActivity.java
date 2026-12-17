@@ -41,7 +41,12 @@ public class WidgetConfigActivity extends Activity {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
         });
-        web.setFitsSystemWindows(true);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(web, (v, ins) -> {
+            androidx.core.graphics.Insets i = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(i.left, i.top, i.right, i.bottom);
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        });
         setContentView(web);
         web.loadUrl("https://appassets.androidplatform.net/assets/widget-config.html");
     }

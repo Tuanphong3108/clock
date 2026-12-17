@@ -29,6 +29,7 @@ main{flex:1;overflow:auto;padding:0 16px 24px;display:grid;gap:12px;align-conten
 .city small{opacity:.7;font-size:.8rem}
 .city i{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);flex:none;display:grid;place-items:center;font-style:normal;font-weight:500}
 .city[aria-checked=true] i{border-color:var(--on);background:var(--on);color:var(--accent)}
+.city i svg{display:block}
 .preview{position:sticky;top:0;z-index:1;background:var(--page);padding-bottom:4px}
 .preview img{width:100%;max-height:190px;object-fit:contain;display:block}
 footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px}
@@ -46,6 +47,7 @@ const $=s=>document.querySelector(s), I=JSON.parse(WidgetCfg.info()), K=I.kind;
 for(const[k,v]of Object.entries({bg:'bg',text:'text',muted:'muted',accent:'accent',on:'onAccent'}))document.documentElement.style.setProperty('--'+k,I.colors[v]);
 const FACES=[['scallop','Vỏ sò'],['numbers','Con số'],['date','Ngày'],['clover','Cỏ ba lá']];
 const STYLES=[['solid','Nét liền'],['clear','Trong suốt']];
+const CHECK='<svg viewBox="0 -960 960 960" width="16" height="16" fill="currentColor"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg>';
 const img=cfg=>WidgetCfg.preview(JSON.stringify(cfg));
 const main=$('#main');
 if(K==='world'){
@@ -59,7 +61,7 @@ if(K==='world'){
     $('#list').replaceChildren(...I.cities.map(c=>{
       const on=sel.some(s=>key(s)===key(c)),b=document.createElement('button');
       b.className='city';b.setAttribute('role','checkbox');b.setAttribute('aria-checked',on);
-      b.innerHTML='<span></span><i>'+(on?'✓':'')+'</i>';
+      b.innerHTML='<span></span><i>'+(on?CHECK:'')+'</i>';
       b.firstChild.textContent=c.name;
       b.onclick=()=>{
         if(on){if(sel.length>1)sel=sel.filter(s=>key(s)!==key(c));}
