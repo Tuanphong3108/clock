@@ -903,8 +903,16 @@
       card.className = 'timer-card' + (t.expired ? ' expired' : '');
       const head = document.createElement('div');
       head.className = 'timer-card-head';
-      head.innerHTML = `<span></span><button type="button" class="icon-btn small" aria-label="Xóa"><span class="material-symbols-rounded">close</span></button>`;
+      head.innerHTML = `<button type="button" class="timer-label-btn" aria-label="Đổi tên bộ hẹn giờ"></button><button type="button" class="icon-btn small" aria-label="Xóa"><span class="material-symbols-rounded">close</span></button>`;
       head.firstElementChild.textContent = t.label;
+      head.firstElementChild.onclick = () => {
+        ClockBridge.haptic('tick');
+        openPromptDialog('Đổi tên bộ hẹn giờ', t.label, 'Nhập tên...', val => {
+          t.label = val || t.label;
+          renderTimers();
+          syncTimerLiveNotif();
+        });
+      };
       head.lastElementChild.onclick = () => {
         ClockBridge.haptic('tick');
         timers = timers.filter(x => x.id !== t.id);
@@ -923,7 +931,10 @@
         circleBtn.innerHTML = `<span class="timer-expired-time">-${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}</span><span class="timer-stop-sq" aria-hidden="true"></span>`;
         circleBtn.onclick = () => {
           ClockBridge.haptic('tick');
-          timers = timers.filter(x => x.id !== t.id);
+          // Dừng -> giữ nguyên bộ hẹn giờ trong danh sách và đặt lại về thời gian ban đầu
+          t.expired = false;
+          t.running = false;
+          t.remMs = t.totalMs;
           stopExpiredTimerAlertIfNone();
           renderTimers();
           syncTimerLiveNotif();
@@ -1032,7 +1043,14 @@
   };
   window.__onTimerStop = () => {
     if (!timers.some(x => x.expired)) return;
-    timers = timers.filter(x => !x.expired);
+    // Dừng từ màn hình riêng / thông báo -> giữ lại bộ hẹn giờ và đặt lại thời gian ban đầu
+    timers.forEach(t => {
+      if (t.expired) {
+        t.expired = false;
+        t.running = false;
+        t.remMs = t.totalMs;
+      }
+    });
     stopWebTimerBeepLoop();
     stopPreview();
     renderTimers();
