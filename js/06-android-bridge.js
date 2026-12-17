@@ -9,9 +9,9 @@
   };
 
   let webAlarms = readJson('clock-web-alarms', [
-    { id: 1, hour: 6, minute: 0, days: 127, label: 'Giờ dậy', skipHolidays: true, enabled: true, vibrate: true, isWakeup: true, sound: 'default' },
-    { id: 2, hour: 13, minute: 30, days: 15, label: '', skipHolidays: true, enabled: true, vibrate: true, sound: 'default' },
-    { id: 3, hour: 14, minute: 0, days: 0, label: 'Chuông báo', skipHolidays: false, enabled: false, vibrate: true, sound: 'default' },
+    { id: 1, hour: 6, minute: 0, days: 127, label: 'Giờ dậy', enabled: true, vibrate: true, isWakeup: true, sound: 'default' },
+    { id: 2, hour: 13, minute: 30, days: 15, label: '', enabled: true, vibrate: true, sound: 'default' },
+    { id: 3, hour: 14, minute: 0, days: 0, label: 'Chuông báo', enabled: false, vibrate: true, sound: 'default' },
   ]);
   let webNext = webAlarms.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
   let webVol = Number(localStorage.getItem('clock-web-vol') || 80);
