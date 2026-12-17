@@ -93,7 +93,36 @@ public class RingService extends Service {
         startRinging(shouldVibrate, soundId, fadeInSec);
         int silenceMin = isTimer ? 15 : AlarmScheduler.getSilenceAfterMin(this);
         if (silenceMin > 0) {
-            h.postDelayed(this::stopSelf, silenceMin * 60_000L);
+            final boolean timerMode = isTimer;
+            final int alarmId = id;
+            final int mins = silenceMin;
+            final String alarmTitle = label;
+            h.postDelayed(() -> {
+                if (!timerMode) {
+                    NotificationManager m = getSystemService(NotificationManager.class);
+                    if (m != null) {
+                        NotificationChannel missCh = new NotificationChannel(
+                                AlarmScheduler.UPCOMING_CHANNEL_ID, "Báo thức sắp tới", NotificationManager.IMPORTANCE_DEFAULT);
+                        m.createNotificationChannel(missCh);
+                        PendingIntent openApp = PendingIntent.getActivity(this, 5000 + alarmId,
+                                new Intent(this, MainActivity.class),
+                                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                        String body = "Đã bỏ qua chuông báo do kêu quá " + mins + " phút"
+                                + (alarmTitle != null && !alarmTitle.isEmpty() ? " (" + alarmTitle + ")" : "");
+                        NotificationCompat.Builder missNb = new NotificationCompat.Builder(this, AlarmScheduler.UPCOMING_CHANNEL_ID)
+                                .setSmallIcon(R.drawable.ic_clock)
+                                .setContentTitle("Đã bỏ qua chuông báo")
+                                .setContentText(body)
+                                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                                .setAutoCancel(true)
+                                .setContentIntent(openApp);
+                        try { m.notify(5000 + alarmId, missNb.build()); } catch (SecurityException ignored) {}
+                    }
+                }
+                stopSelf();
+            }, silenceMin * 60_000L);
         }
         return START_REDELIVER_INTENT;
     }
