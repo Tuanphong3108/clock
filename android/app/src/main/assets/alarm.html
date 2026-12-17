@@ -134,9 +134,11 @@
     setInterval(tick, 1000);
     try {
       const raw = location.hash.slice(1);
-      if (raw.startsWith('label=')) {
+      if (raw.includes('label=') || raw.includes('snooze=')) {
         const params = new URLSearchParams(raw);
         $('#l').textContent = (params.get('label') || '').trim();
+        const sn = parseInt(params.get('snooze') || '', 10);
+        if (sn > 0) $('#sn').textContent = `Báo lại (${sn} phút)`;
       } else {
         $('#l').textContent = decodeURIComponent(raw).trim();
       }
