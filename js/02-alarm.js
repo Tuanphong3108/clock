@@ -890,6 +890,14 @@
     syncTimerLiveNotif();
   }
 
+  function fmtTimerInApp(totalSec) {
+    const s = Math.max(0, totalSec);
+    const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+    if (hh > 0) return `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
+    if (mm > 0) return `${pad(mm)}:${pad(ss)}`;
+    return String(ss);
+  }
+
   function renderTimers() {
     if (!timers.length) {
       $('#timer-input-view').hidden = false;
@@ -962,7 +970,6 @@
       }
 
       const leftSec = Math.max(0, Math.ceil(t.remMs / 1000));
-      const hh = Math.floor(leftSec / 3600), mm = Math.floor((leftSec % 3600) / 60), ss = leftSec % 60;
       const frac = Math.max(0, Math.min(1, t.remMs / Math.max(1, t.totalMs)));
       const ring = document.createElement('div');
       ring.className = 'timer-ring';
@@ -972,7 +979,7 @@
           <circle class="timer-ring-fg" cx="110" cy="110" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - frac)}"/>
         </svg>
         <div class="timer-ring-inner">
-          <div class="timer-ring-time">${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}</div>
+          <div class="timer-ring-time">${fmtTimerInApp(leftSec)}</div>
           <button type="button" class="timer-ring-toggle"><span class="material-symbols-rounded">${t.running ? 'pause' : 'play_arrow'}</span></button>
         </div>`;
       ring.querySelector('.timer-ring-toggle').onclick = () => {
