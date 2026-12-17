@@ -1,2 +1,5 @@
-- Cập nhật giao diện Material Design 3 Expressive đồng bộ với Media Player (font Google Sans Flex ROND 100, Material Symbols Rounded, bảng màu sáng/tối + ambient gradient, chuyển động spring `linear()`, công tắc `md-switch` chuẩn kích thước có icon check/close, dialog `md-dialog` và màn báo thức `alarm.html` đồng bộ token).
-- Gia cố hỗ trợ offline với `sw.js` theo kiến trúc của Media Player (tách `SHELL_CACHE` và `RUNTIME_CACHE` để không mất font/icon khi cập nhật, precache font + `.woff2` dạng CORS, cache `@material/web` từ `esm.run`/`cdn.jsdelivr.net`, hỗ trợ `ignoreSearch`).
+- Đại tu toàn bộ giao diện theo Google Clock + Material Design 3 Expressive: đầy đủ 5 tab (**Chuông báo**, **Đồng hồ thế giới**, **Hẹn giờ**, **Bấm giờ**, **Giờ đi ngủ**).
+- Chuyển toàn bộ `<md-dialog>` sang **custom dialog & bottom sheet MD3E** có spring animation.
+- Thêm **thanh âm lượng chuông báo đồng bộ 2 chiều với Android** (`STREAM_ALARM` + lắng nghe phím cứng âm lượng).
+- Thêm **Cài đặt** đầy đủ 3 nhóm, **Chọn âm thanh** (thêm file từ máy), màn hình **Phát âm thanh ru ngủ nền trời sao** kèm hẹn giờ dừng.
+- Bổ sung quyền **Digital Wellbeing / Usage Access** (`PACKAGE_USAGE_STATS`), **Đọc lịch** (`READ_CALENDAR`), shortcut **Thông báo toàn màn hình khoá** (Android 14+), và **tự động phát hiện cập nhật** từ GitHub Releases.

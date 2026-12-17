@@ -1,7 +1,6 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'v2026_12_17_md3e_offline';
+const CACHE_VERSION = 'v2026_12_17_google_clock_full';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
-// Cache runtime (font icon, thư viện CDN...) KHÔNG gắn phiên bản để không bị xoá sạch mỗi khi SW cập nhật
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
 
@@ -22,30 +21,21 @@ const CDN_HOSTS = new Set([
   'tuanphong3108.github.io'
 ]);
 
-// Link CSS phông chữ cần có sẵn khi offline (tải best-effort lúc cài đặt)
 const FONT_CSS_PRECACHE = [
   'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&display=swap',
   'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap',
   'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200'
 ];
 
-const CACHEABLE_DESTINATIONS = new Set([
-  'script',
-  'style',
-  'font',
-  'image',
-  'worker'
-]);
+const CACHEABLE_DESTINATIONS = new Set(['script', 'style', 'font', 'image', 'worker']);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
-    // cache:'reload' để bỏ qua HTTP cache của GitHub Pages (max-age 10 phút) -> không precache nhầm bản cũ
     await cache.addAll(APP_SHELL.map(u => new Request(u, { cache: 'reload' })));
     const rt = await caches.open(RUNTIME_CACHE);
     await Promise.all(FONT_CSS_PRECACHE.map(async (url) => {
       try {
-        // Tải CSS dạng cors để đọc được link file phông (woff2) và lưu luôn, nếu không offline sẽ mất icon
         const res = await fetch(url, { mode: 'cors' });
         if (res && res.ok) {
           const txt = await res.clone().text();
@@ -95,7 +85,6 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('range')) return;
-
   const requestUrl = new URL(request.url);
   const scopeUrl = new URL(self.registration.scope);
   const isSameOrigin = requestUrl.origin === scopeUrl.origin;
@@ -109,44 +98,28 @@ self.addEventListener('fetch', event => {
   const isModuleCdn = isAllowedCdn && (requestUrl.hostname === 'esm.run' || requestUrl.hostname === 'cdn.jsdelivr.net');
   if ((!CACHEABLE_DESTINATIONS.has(request.destination) && !isModuleCdn) || (!isSameOrigin && !isAllowedCdn)) return;
 
-  if (isSameOrigin) {
-    event.respondWith(staleWhileRevalidateAsset(request));
-  } else {
-    event.respondWith(cacheFirstAsset(request));
-  }
+  if (isSameOrigin) event.respondWith(staleWhileRevalidateAsset(request));
+  else event.respondWith(cacheFirstAsset(request));
 });
 
 async function staleWhileRevalidateNavigation(request) {
   const shellCache = await caches.open(SHELL_CACHE);
-  // ignoreSearch: app Android mở kèm query vẫn khớp cache theo đường dẫn
   const cachedPage = (await caches.match(request)) || (await caches.match(request, { ignoreSearch: true }));
   const networkPromise = fetch(request, { cache: 'no-cache' }).then(async (response) => {
-    if (response && response.ok) {
-      await shellCache.put(request, response.clone());
-    }
+    if (response && response.ok) await shellCache.put(request, response.clone());
     return response;
   }).catch(() => null);
 
-  if (cachedPage) {
-    eventOrBackground(networkPromise);
-    return cachedPage;
-  }
-
+  if (cachedPage) { eventOrBackground(networkPromise); return cachedPage; }
   const indexUrl = new URL('./index.html', self.registration.scope);
   const cachedIndex = await caches.match(indexUrl.href, { ignoreSearch: true });
   const networkResponse = cachedIndex
     ? await Promise.race([networkPromise, new Promise(r => setTimeout(() => r(null), 4000))])
     : await networkPromise;
   if (networkResponse) return networkResponse;
-  if (cachedIndex) {
-    eventOrBackground(networkPromise);
-    return cachedIndex;
-  }
-
+  if (cachedIndex) { eventOrBackground(networkPromise); return cachedIndex; }
   return new Response('Bạn đang offline và trang này chưa được lưu trên thiết bị.', {
-    status: 503,
-    statusText: 'Offline',
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    status: 503, statusText: 'Offline', headers: { 'Content-Type': 'text/plain; charset=utf-8' }
   });
 }
 
@@ -159,11 +132,7 @@ async function staleWhileRevalidateAsset(request) {
     }
     return response;
   }).catch(() => null);
-
-  if (cachedResponse) {
-    eventOrBackground(fetchPromise);
-    return cachedResponse;
-  }
+  if (cachedResponse) { eventOrBackground(fetchPromise); return cachedResponse; }
   const networkResponse = await fetchPromise;
   return networkResponse || Response.error();
 }
@@ -171,27 +140,17 @@ async function staleWhileRevalidateAsset(request) {
 async function cacheFirstAsset(request) {
   const cachedResponse = await caches.match(request);
   if (cachedResponse) return cachedResponse;
-
   try {
     const response = await fetch(request);
     const isCdn = CDN_HOSTS.has(new URL(request.url).hostname);
-    // <link rel="stylesheet"> tới Google Fonts là no-cors -> response "opaque" (ok=false), vẫn phải cache
-    const cacheable = (response.ok && (response.type === 'basic' || response.type === 'cors'))
-      || (isCdn && response.type === 'opaque');
+    const cacheable = (response.ok && (response.type === 'basic' || response.type === 'cors')) || (isCdn && response.type === 'opaque');
     if (cacheable) {
       const runtimeCache = await caches.open(RUNTIME_CACHE);
       await runtimeCache.put(request, response.clone());
     }
     return response;
-  } catch (e) {
-    return Response.error();
-  }
+  } catch (e) { return Response.error(); }
 }
 
-function eventOrBackground(promise) {
-  try { promise.catch(() => {}); } catch (e) {}
-}
-
-function isSameOrigin_(req) {
-  try { return new URL(req.url).origin === new URL(self.registration.scope).origin; } catch (e) { return false; }
-}
+function eventOrBackground(promise) { try { promise.catch(() => {}); } catch (e) {} }
+function isSameOrigin_(req) { try { return new URL(req.url).origin === new URL(self.registration.scope).origin; } catch (e) { return false; } }
