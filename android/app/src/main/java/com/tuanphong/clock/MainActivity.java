@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         audioManager = getSystemService(AudioManager.class);
         web = new WebView(this);
+        web.setBackgroundColor(getSystemColorInt("system_neutral1_900", 0xFF121216));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -69,6 +70,10 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) {}
                 return true;
             }
+            @Override public void onPageFinished(WebView v, String url) {
+                pushDynamicColorsToWeb();
+                pushAlarmVolumeToWeb();
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) v.loadUrl(LOCAL_URL);
             }
@@ -76,6 +81,7 @@ public class MainActivity extends Activity {
                 if (r.isForMainFrame()) v.loadUrl(LOCAL_URL);
             }
         });
+        applySystemBarsColor();
         web.setFitsSystemWindows(true);
         setContentView(web);
         web.loadUrl(APP_URL);
@@ -103,6 +109,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        applySystemBarsColor();
+        pushDynamicColorsToWeb();
         pushAlarmVolumeToWeb();
         evalJs("window.__onAppResume && window.__onAppResume()");
     }
@@ -120,6 +128,62 @@ public class MainActivity extends Activity {
         if (requestCode == REQ_CALENDAR) {
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             evalJs("window.__onCalendarPermission && window.__onCalendarPermission(" + granted + ")");
+        }
+    }
+
+    private int getSystemColorInt(String name, int fallback) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            try {
+                int id = getResources().getIdentifier(name, "color", "android");
+                if (id != 0) return getColor(id);
+            } catch (Exception ignored) {}
+        }
+        return fallback;
+    }
+
+    private String toHex(int color) {
+        return String.format("#%06X", (0xFFFFFF & color));
+    }
+
+    private void applySystemBarsColor() {
+        int bg = getSystemColorInt("system_neutral1_900", 0xFF121216);
+        int nav = getSystemColorInt("system_neutral2_900", 0xFF191A20);
+        try {
+            getWindow().setStatusBarColor(bg);
+            getWindow().setNavigationBarColor(nav);
+            getWindow().getDecorView().setBackgroundColor(bg);
+            if (web != null) web.setBackgroundColor(bg);
+        } catch (Exception ignored) {}
+    }
+
+    private JSONObject buildDynamicColors() {
+        JSONObject o = new JSONObject();
+        if (Build.VERSION.SDK_INT < 31) return o;
+        try {
+            o.put("primary", toHex(getSystemColorInt("system_accent1_200", 0xFFC4CFFF)));
+            o.put("onPrimary", toHex(getSystemColorInt("system_accent1_800", 0xFF1F2F60)));
+            o.put("primaryContainer", toHex(getSystemColorInt("system_accent1_700", 0xFF3F4C6E)));
+            o.put("onPrimaryContainer", toHex(getSystemColorInt("system_accent1_100", 0xFFE5E8FF)));
+            o.put("fab", toHex(getSystemColorInt("system_accent3_200", 0xFFE8D0FF)));
+            o.put("onFab", toHex(getSystemColorInt("system_accent3_800", 0xFF3B1E5E)));
+            o.put("secondaryContainer", toHex(getSystemColorInt("system_accent2_700", 0xFF2B2E38)));
+            o.put("onSecondaryContainer", toHex(getSystemColorInt("system_accent2_100", 0xFFE4E2EC)));
+            o.put("surface", toHex(getSystemColorInt("system_neutral1_900", 0xFF121216)));
+            o.put("surfaceCard", toHex(getSystemColorInt("system_neutral2_900", 0xFF1A1B20)));
+            o.put("surfaceHigh", toHex(getSystemColorInt("system_neutral2_800", 0xFF23242B)));
+            o.put("nav", toHex(getSystemColorInt("system_neutral2_900", 0xFF191A20)));
+            o.put("onSurface", toHex(getSystemColorInt("system_neutral1_100", 0xFFECEBF0)));
+            o.put("onSurfaceVariant", toHex(getSystemColorInt("system_neutral2_200", 0xFFB8B7C2)));
+            o.put("outline", toHex(getSystemColorInt("system_neutral2_400", 0xFF7D7C88)));
+            o.put("accentGlow", toHex(getSystemColorInt("system_accent1_900", 0xFF1F2438)));
+        } catch (Exception ignored) {}
+        return o;
+    }
+
+    private void pushDynamicColorsToWeb() {
+        JSONObject colors = buildDynamicColors();
+        if (colors.length() > 0) {
+            evalJs("window.__applyDynamicColors && window.__applyDynamicColors(" + colors.toString() + ")");
         }
     }
 
@@ -159,6 +223,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getSettings() { return AlarmScheduler.getSettings(MainActivity.this).toString(); }
         @JavascriptInterface public boolean saveSettings(String json) {
             try { AlarmScheduler.saveSettings(MainActivity.this, json); return true; } catch (Exception e) { return false; }
+        }
+
+        // Màu hệ thống Material You (Dark Dynamic Colors, Android 12+)
+        @JavascriptInterface public String getDynamicColors() {
+            return buildDynamicColors().toString();
         }
 
         // Đồng bộ 2 chiều âm lượng báo thức (AudioManager.STREAM_ALARM)
@@ -260,7 +329,7 @@ public class MainActivity extends Activity {
                             topApps.put(ao);
                         }
                     }
-                    int dow = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7; // 0=T2..6=CN
+                    int dow = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7;
                     JSONObject day = new JSONObject();
                     day.put("dow", dow);
                     day.put("minutes", Math.round(totalMs / 60_000.0));

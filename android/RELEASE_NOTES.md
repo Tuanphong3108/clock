@@ -1,5 +1,4 @@
+- Luôn dùng **Dark Mode** kết hợp **màu hệ thống Material You (Dynamic Color)** lấy trực tiếp từ Android 12+ (`system_accent1/2/3`, `system_neutral1/2`), tự đồng bộ màu khi đổi hình nền và mở lại app, đồng bộ luôn màu thanh trạng thái & thanh điều hướng.
+- Bỏ nút đổi giao diện sáng/tối.
 - Đại tu toàn bộ giao diện theo Google Clock + Material Design 3 Expressive: đầy đủ 5 tab (**Chuông báo**, **Đồng hồ thế giới**, **Hẹn giờ**, **Bấm giờ**, **Giờ đi ngủ**).
-- Chuyển toàn bộ `<md-dialog>` sang **custom dialog & bottom sheet MD3E** có spring animation.
-- Thêm **thanh âm lượng chuông báo đồng bộ 2 chiều với Android** (`STREAM_ALARM` + lắng nghe phím cứng âm lượng).
-- Thêm **Cài đặt** đầy đủ 3 nhóm, **Chọn âm thanh** (thêm file từ máy), màn hình **Phát âm thanh ru ngủ nền trời sao** kèm hẹn giờ dừng.
-- Bổ sung quyền **Digital Wellbeing / Usage Access** (`PACKAGE_USAGE_STATS`), **Đọc lịch** (`READ_CALENDAR`), shortcut **Thông báo toàn màn hình khoá** (Android 14+), và **tự động phát hiện cập nhật** từ GitHub Releases.
+- Chuyển toàn bộ `<md-dialog>` sang **custom dialog & bottom sheet MD3E**, thêm **thanh âm lượng chuông báo đồng bộ 2 chiều với Android** (`STREAM_ALARM`), màn hình **Phát âm thanh ru ngủ nền trời sao**, quyền **Digital Wellbeing / Usage Access**, **Đọc lịch**, shortcut **Thông báo toàn màn hình khoá**, và **tự động phát hiện cập nhật** từ GitHub Releases.
