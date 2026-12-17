@@ -220,8 +220,13 @@
             <strong>Âm lượng chuông báo</strong>
             <span id="st-volume-pct">80%</span>
           </div>
-          <div class="m3e-slider-wrap">
-            <input type="range" id="st-volume-slider" class="m3e-slider" min="0" max="100" value="80" aria-label="Âm lượng chuông báo">
+          <div class="m3e-slider-wrap" id="st-volume-wrap">
+            <div class="m3e-slider-active" id="st-volume-active"></div>
+            <div class="m3e-slider-inactive" id="st-volume-inactive">
+              <span class="m3e-slider-dot" id="st-volume-dot"></span>
+            </div>
+            <div class="m3e-slider-thumb" id="st-volume-thumb"></div>
+            <input type="range" id="st-volume-slider" class="m3e-slider-native" min="0" max="100" value="80" aria-label="Âm lượng chuông báo">
           </div>
         </div>
       </div>
@@ -305,6 +310,22 @@
 
       <div class="st-group-title accent">Âm thanh hệ thống</div>
       <div id="sound-device-list"></div>
+    </div>
+  </div>
+
+  <!-- Full-screen Overlay: City Search -->
+  <div id="city-search-page" class="subpage" hidden>
+    <header class="subpage-bar search-bar">
+      <button type="button" id="city-search-back" class="icon-btn" aria-label="Quay lại"><span class="material-symbols-rounded">arrow_back</span></button>
+      <input type="search" id="city-search-input" class="city-search-input" placeholder="Tìm kiếm thành phố" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" id="city-search-clear" class="icon-btn small" aria-label="Xoá" hidden><span class="material-symbols-rounded">close</span></button>
+    </header>
+    <div class="city-search-body">
+      <div id="city-search-empty" class="city-search-empty">
+        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        <p id="city-search-empty-text">Tìm kiếm thành phố</p>
+      </div>
+      <div id="city-search-results" class="city-search-results" hidden></div>
     </div>
   </div>
 
