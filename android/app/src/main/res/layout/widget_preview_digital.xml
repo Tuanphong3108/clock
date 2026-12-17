@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="6dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/clk_shape_pill" android:gravity="center" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ 6, 18 thg 12" android:textSize="10sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_regular" android:includeFontPadding="false" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="06:25" android:textSize="44sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_light" android:includeFontPadding="false" android:layout_marginTop="4dp" android:layout_marginBottom="4dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="T2 09:30" android:textSize="11sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_regular" android:drawableStart="@drawable/clk_ic_alarm" android:drawablePadding="4dp" android:gravity="center_vertical" android:includeFontPadding="false" />
+    </LinearLayout>
+</FrameLayout>

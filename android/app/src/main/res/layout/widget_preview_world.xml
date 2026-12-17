@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="6dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="6dp" android:background="@drawable/clk_shape_tile" android:gravity="center" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hà Nội" android:textSize="11sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_regular" android:includeFontPadding="false" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="06:25" android:textSize="28sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_light" android:includeFontPadding="false" android:layout_marginTop="4dp" android:layout_marginBottom="4dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ Sáu" android:textSize="11sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_regular" android:includeFontPadding="false" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"  android:background="@drawable/clk_shape_tile" android:gravity="center" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="London" android:textSize="11sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_regular" android:includeFontPadding="false" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="23:25" android:textSize="28sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_light" android:includeFontPadding="false" android:layout_marginTop="4dp" android:layout_marginBottom="4dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thứ Năm" android:textSize="11sp" android:textColor="@color/clk_text" android:fontFamily="@font/gsf_regular" android:includeFontPadding="false" />
+    </LinearLayout>
+</LinearLayout>
