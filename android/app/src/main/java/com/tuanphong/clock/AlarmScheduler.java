@@ -13,8 +13,25 @@ import java.util.Calendar;
 final class AlarmScheduler {
     static final long DEFAULT_SNOOZE_MIN = 5L;
 
-    private static SharedPreferences prefs(Context c) {
+    static SharedPreferences prefs(Context c) {
         return c.createDeviceProtectedStorageContext().getSharedPreferences("alarms", Context.MODE_PRIVATE);
+    }
+    static synchronized JSONArray getCustomSounds(Context c) {
+        try { return new JSONArray(prefs(c).getString("custom_sounds", "[]")); } catch (Exception e) { return new JSONArray(); }
+    }
+    static synchronized void saveCustomSounds(Context c, JSONArray a) {
+        prefs(c).edit().putString("custom_sounds", a.toString()).commit();
+    }
+    static synchronized String getCustomSoundPath(Context c, String id) {
+        if (id == null || id.isEmpty()) return null;
+        JSONArray a = getCustomSounds(c);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && id.equals(o.optString("id"))) {
+                return o.optString("path", null);
+            }
+        }
+        return null;
     }
     static synchronized JSONArray all(Context c) {
         try { return new JSONArray(prefs(c).getString("list", "[]")); } catch (Exception e) { return new JSONArray(); }
