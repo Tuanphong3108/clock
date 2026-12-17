@@ -344,20 +344,34 @@
   let sheetSound = 'default';
   let returnToAlarmSheet = false;
 
-  DAYS.forEach((d, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = d;
-    b.onclick = () => {
-      ClockBridge.haptic('tick');
-      sheetMask ^= 1 << i;
-      paintSheetDays();
-    };
-    $('#sheet-days').append(b);
-  });
+  function getOrderedDayIndices() {
+    if (settings.weekStart === 0) return [6, 0, 1, 2, 3, 4, 5]; // CN đầu tuần
+    if (settings.weekStart === 6) return [5, 6, 0, 1, 2, 3, 4]; // T7 đầu tuần
+    return [0, 1, 2, 3, 4, 5, 6]; // T2 đầu tuần
+  }
+
+  function renderSheetDays() {
+    const container = $('#sheet-days');
+    container.replaceChildren(...getOrderedDayIndices().map(i => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.dayIdx = String(i);
+      b.textContent = DAYS[i];
+      b.onclick = () => {
+        ClockBridge.haptic('tick');
+        sheetMask ^= 1 << i;
+        paintSheetDays();
+      };
+      return b;
+    }));
+    paintSheetDays();
+  }
 
   function paintSheetDays() {
-    [...$('#sheet-days').children].forEach((b, i) => b.setAttribute('aria-pressed', !!((sheetMask >> i) & 1)));
+    [...$('#sheet-days').children].forEach(b => {
+      const i = Number(b.dataset.dayIdx);
+      b.setAttribute('aria-pressed', !!((sheetMask >> i) & 1));
+    });
     const [h, m] = ($('#time-input').value || '06:00').split(':').map(Number);
     $('#sheet-status-text').textContent = sheetMask === 0 ? oneShotLabel(h, m) : daysLabel(sheetMask);
   }
@@ -373,7 +387,7 @@
     $('#sheet-sound-val').textContent = soundName(sheetSound);
     $('#sheet-vibrate').selected = a?.vibrate ?? true;
     $('#sheet-del').hidden = !a;
-    paintSheetDays();
+    renderSheetDays();
     $('#alarm-sheet').hidden = false;
   }
   function closeAlarmSheet() { $('#alarm-sheet').hidden = true; }
@@ -464,7 +478,36 @@
   function renderWorld() {
     renderWorldClockTime();
     const now = new Date();
-    $('#world-list').replaceChildren(...worldClocks.map((c, idx) => {
+    const cards = [];
+    if (settings.autoHomeClock && settings.homeTimezone) {
+      try {
+        const homeTz = settings.homeTimezone;
+        const cityMeta = WORLD_CITIES.find(x => x.tz === homeTz);
+        const homeName = cityMeta ? `Nhà · ${cityMeta.name}` : `Nhà · ${homeTz}`;
+        const timeStr = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: homeTz }).format(now);
+        const homeDate = new Date(now.toLocaleString('en-US', { timeZone: homeTz }));
+        const diffHrs = Math.round((homeDate - new Date(now.toLocaleString('en-US'))) / 3600000);
+        const diffLabel = diffHrs === 0 ? 'Cùng giờ · Múi giờ nhà' : `${diffHrs > 0 ? '+' : ''}${diffHrs} giờ · Múi giờ nhà`;
+
+        const homeCard = document.createElement('div');
+        homeCard.className = 'world-card';
+        homeCard.style.cursor = 'pointer';
+        homeCard.onclick = () => openRadioDialog('Múi giờ cho nhà riêng',
+          WORLD_CITIES.map(c => ({ value: c.tz, label: `${c.name} (${c.tz})` })),
+          settings.homeTimezone, v => updateSetting({ homeTimezone: v }));
+        const left = document.createElement('div');
+        left.className = 'world-city';
+        left.innerHTML = `<strong></strong><span></span>`;
+        left.firstElementChild.textContent = homeName;
+        left.lastElementChild.textContent = diffLabel;
+        const t = document.createElement('span');
+        t.className = 'world-card-time';
+        t.textContent = timeStr;
+        homeCard.append(left, t);
+        cards.push(homeCard);
+      } catch {}
+    }
+    worldClocks.forEach((c, idx) => {
       const card = document.createElement('div');
       card.className = 'world-card';
       const timeStr = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: c.tz }).format(now);
@@ -494,8 +537,9 @@
       };
       right.append(t, del);
       card.append(left, right);
-      return card;
-    }));
+      cards.push(card);
+    });
+    $('#world-list').replaceChildren(...cards);
   }
 
   function openAddCityDialog() {
@@ -1022,7 +1066,8 @@
     settings = { ...settings, ...patch };
     ClockBridge.saveSettings(settings);
     syncSettingsUI();
-    renderWorldClockTime();
+    renderSheetDays();
+    renderWorld();
   }
 
   $('#st-silence-btn').onclick = () => openRadioDialog('Im lặng sau', [
