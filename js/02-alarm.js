@@ -84,6 +84,25 @@
     { name: 'Auckland', country: 'New Zealand', tz: 'Pacific/Auckland' },
   ];
 
+  // Toàn bộ múi giờ thế giới (IANA) có sẵn trong trình duyệt/WebView — hoạt động 100% offline
+  function getAllTimezones() {
+    try {
+      if (typeof Intl.supportedValuesOf === 'function') {
+        const list = Intl.supportedValuesOf('timeZone');
+        if (Array.isArray(list) && list.length) return list;
+      }
+    } catch {}
+    return [...new Set(WORLD_CITIES.map(c => c.tz))];
+  }
+  const ALL_TIMEZONES = getAllTimezones();
+  function tzOffsetLabel(tz, now = new Date()) {
+    try {
+      const part = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' })
+        .formatToParts(now).find(p => p.type === 'timeZoneName');
+      return part ? part.value : '';
+    } catch { return ''; }
+  }
+
   const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
   const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -557,9 +576,7 @@
         const homeCard = document.createElement('div');
         homeCard.className = 'world-card';
         homeCard.style.cursor = 'pointer';
-        homeCard.onclick = () => openRadioDialog('Múi giờ cho nhà riêng',
-          WORLD_CITIES.map(c => ({ value: c.tz, label: `${c.name} (${c.tz})` })),
-          settings.homeTimezone, v => updateSetting({ homeTimezone: v }));
+        homeCard.onclick = () => openTimezonePickerPage();
         const left = document.createElement('div');
         left.className = 'world-city';
         left.innerHTML = `<strong></strong><span></span>`;
@@ -607,6 +624,10 @@
     $('#world-list').replaceChildren(...cards);
   }
 
+  let searchPageMode = 'city'; // 'city' | 'home-tz'
+  let citySearchDebounce = null;
+  let citySearchReqId = 0;
+
   function normSearch(s) {
     return String(s || '')
       .normalize('NFD')
@@ -615,28 +636,13 @@
       .toLowerCase()
       .trim();
   }
-  function renderCitySearch(query = '') {
-    const q = normSearch(query);
-    const clearBtn = $('#city-search-clear');
+
+  function renderCityResultsList(matches, isHomeTz = false) {
     const emptyEl = $('#city-search-empty');
     const emptyText = $('#city-search-empty-text');
     const resultsEl = $('#city-search-results');
-    if (clearBtn) clearBtn.hidden = !query.length;
-    if (!q) {
-      emptyText.textContent = 'Tìm kiếm thành phố';
-      emptyEl.querySelector('.material-symbols-rounded').textContent = 'search';
-      emptyEl.hidden = false;
-      resultsEl.hidden = true;
-      resultsEl.replaceChildren();
-      return;
-    }
-    const matches = WORLD_CITIES.filter(c =>
-      normSearch(c.name).includes(q) ||
-      normSearch(c.country || '').includes(q) ||
-      normSearch(c.tz.replace(/_/g, ' ')).includes(q)
-    );
     if (!matches.length) {
-      emptyText.textContent = 'Không tìm thấy thành phố phù hợp';
+      emptyText.textContent = isHomeTz ? 'Không tìm thấy múi giờ phù hợp' : 'Không tìm thấy thành phố phù hợp';
       emptyEl.querySelector('.material-symbols-rounded').textContent = 'search_off';
       emptyEl.hidden = false;
       resultsEl.hidden = true;
@@ -648,16 +654,27 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'city-result-row';
-      const timeStr = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: c.tz }).format(now);
-      const cityDate = new Date(now.toLocaleString('en-US', { timeZone: c.tz }));
-      const diffHrs = Math.round((cityDate - new Date(now.toLocaleString('en-US'))) / 3600000);
-      const diffLabel = diffHrs === 0 ? 'Cùng giờ' : `${diffHrs > 0 ? '+' : ''}${diffHrs} giờ`;
+      let timeStr = '';
+      try {
+        timeStr = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: c.tz }).format(now);
+      } catch {}
       const meta = document.createElement('div');
       meta.className = 'city-result-meta';
       const title = document.createElement('strong');
-      title.textContent = c.name;
+      title.textContent = isHomeTz ? c.tz.replace(/_/g, ' ') : c.name;
       const sub = document.createElement('span');
-      sub.textContent = `${c.country ? c.country + ' · ' : ''}${diffLabel}`;
+      if (isHomeTz) {
+        const off = tzOffsetLabel(c.tz, now);
+        sub.textContent = [off, c.tz === settings.homeTimezone ? 'Đang chọn' : ''].filter(Boolean).join(' · ');
+      } else {
+        let diffLabel = '';
+        try {
+          const cityDate = new Date(now.toLocaleString('en-US', { timeZone: c.tz }));
+          const diffHrs = Math.round((cityDate - new Date(now.toLocaleString('en-US'))) / 3600000);
+          diffLabel = diffHrs === 0 ? 'Cùng giờ' : `${diffHrs > 0 ? '+' : ''}${diffHrs} giờ`;
+        } catch {}
+        sub.textContent = [c.country, c.admin1, diffLabel].filter(Boolean).join(' · ');
+      }
       meta.append(title, sub);
       const tm = document.createElement('span');
       tm.className = 'city-result-time';
@@ -665,30 +682,121 @@
       btn.append(meta, tm);
       btn.onclick = () => {
         ClockBridge.haptic('tick');
-        if (!worldClocks.some(x => x.name === c.name)) {
-          worldClocks.push({ name: c.name, tz: c.tz });
-          writeJson('clock-world-cities', worldClocks);
-          toast(`Đã thêm ${c.name}`);
+        if (isHomeTz) {
+          updateSetting({ homeTimezone: c.tz });
+          toast(`Đã đặt múi giờ nhà: ${c.tz}`);
+          closeCitySearchPage();
         } else {
-          toast(`${c.name} đã có trong danh sách`);
+          // Lưu tên thành phố + múi giờ vào localStorage để offline vẫn dùng được
+          if (!worldClocks.some(x => x.name === c.name && x.tz === c.tz)) {
+            worldClocks.push({ name: c.name, country: c.country || '', tz: c.tz });
+            writeJson('clock-world-cities', worldClocks);
+            toast(`Đã thêm ${c.name} (${tzOffsetLabel(c.tz, now) || c.tz})`);
+          } else {
+            toast(`${c.name} đã có trong danh sách`);
+          }
+          closeCitySearchPage();
+          renderWorld();
         }
-        closeCitySearchPage();
-        renderWorld();
       };
       return btn;
     }));
     emptyEl.hidden = true;
     resultsEl.hidden = false;
   }
+
+  function localCityMatches(q) {
+    return WORLD_CITIES.filter(c =>
+      normSearch(c.name).includes(q) ||
+      normSearch(c.country || '').includes(q) ||
+      normSearch(c.tz.replace(/_/g, ' ')).includes(q)
+    );
+  }
+
+  async function searchCitiesOnline(query, reqId) {
+    try {
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=20&language=vi&format=json`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (reqId !== citySearchReqId || searchPageMode !== 'city') return;
+      const items = (data.results || [])
+        .filter(r => r && r.name && r.timezone)
+        .map(r => ({
+          name: r.name,
+          country: r.country || r.country_code || '',
+          admin1: r.admin1 || '',
+          tz: r.timezone,
+        }));
+      if (items.length) {
+        renderCityResultsList(items, false);
+      } else {
+        renderCityResultsList(localCityMatches(normSearch(query)), false);
+      }
+    } catch {
+      if (reqId !== citySearchReqId || searchPageMode !== 'city') return;
+      // Fallback offline dùng danh sách nội bộ
+      renderCityResultsList(localCityMatches(normSearch(query)), false);
+    }
+  }
+
+  function renderCitySearch(query = '') {
+    const clearBtn = $('#city-search-clear');
+    const emptyEl = $('#city-search-empty');
+    const emptyText = $('#city-search-empty-text');
+    const resultsEl = $('#city-search-results');
+    if (clearBtn) clearBtn.hidden = !query.length;
+    const q = normSearch(query);
+
+    if (searchPageMode === 'home-tz') {
+      const list = (q ? ALL_TIMEZONES.filter(tz => normSearch(tz.replace(/_/g, ' ')).includes(q) || normSearch(tzOffsetLabel(tz)).includes(q)) : ALL_TIMEZONES)
+        .map(tz => ({ tz }));
+      renderCityResultsList(list, true);
+      return;
+    }
+
+    if (!q) {
+      citySearchReqId++;
+      clearTimeout(citySearchDebounce);
+      emptyText.textContent = 'Tìm kiếm thành phố';
+      emptyEl.querySelector('.material-symbols-rounded').textContent = 'search';
+      emptyEl.hidden = false;
+      resultsEl.hidden = true;
+      resultsEl.replaceChildren();
+      return;
+    }
+
+    // Hiển thị nhanh kết quả offline trước rồi gọi Open-Meteo Geocoding API (trả về tên + múi giờ IANA chuẩn)
+    const quick = localCityMatches(q);
+    if (quick.length) renderCityResultsList(quick, false);
+    const reqId = ++citySearchReqId;
+    clearTimeout(citySearchDebounce);
+    citySearchDebounce = setTimeout(() => searchCitiesOnline(query.trim(), reqId), 280);
+  }
+
   function openCitySearchPage() {
+    searchPageMode = 'city';
     const page = $('#city-search-page');
     const input = $('#city-search-input');
+    input.placeholder = 'Tìm kiếm thành phố';
+    input.value = '';
+    renderCitySearch('');
+    page.hidden = false;
+    setTimeout(() => input.focus(), 80);
+  }
+  function openTimezonePickerPage() {
+    searchPageMode = 'home-tz';
+    const page = $('#city-search-page');
+    const input = $('#city-search-input');
+    input.placeholder = `Tìm trong ${ALL_TIMEZONES.length} múi giờ thế giới`;
     input.value = '';
     renderCitySearch('');
     page.hidden = false;
     setTimeout(() => input.focus(), 80);
   }
   function closeCitySearchPage() {
+    citySearchReqId++;
+    clearTimeout(citySearchDebounce);
     $('#city-search-page').hidden = true;
     $('#city-search-input').blur();
   }
@@ -1243,9 +1351,7 @@
   ], settings.clockStyle, v => updateSetting({ clockStyle: v }));
   $('#st-show-seconds').addEventListener('change', () => updateSetting({ showSeconds: $('#st-show-seconds').selected }));
   $('#st-auto-home').addEventListener('change', () => updateSetting({ autoHomeClock: $('#st-auto-home').selected }));
-  $('#st-home-tz-btn').onclick = () => openRadioDialog('Múi giờ cho nhà riêng',
-    WORLD_CITIES.map(c => ({ value: c.tz, label: `${c.name} (${c.tz})` })),
-    settings.homeTimezone, v => updateSetting({ homeTimezone: v }));
+  $('#st-home-tz-btn').onclick = () => openTimezonePickerPage();
   $('#st-datetime-btn').onclick = () => ClockBridge.openDateTimeSettings();
   $('#st-timer-sound-btn').onclick = () => openSoundPicker('Âm thanh hẹn giờ', settings.timerSound, id => updateSetting({ timerSound: id }), false);
   $('#st-timer-fade-btn').onclick = () => openRadioDialog('Tăng dần âm lượng (Hẹn giờ)', [
