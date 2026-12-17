@@ -20,6 +20,7 @@
     list: () => { try { return JSON.parse(A.list()); } catch { return []; } },
     save: a => A.save(JSON.stringify(a)),
     remove: id => A.remove(id),
+    skip: id => { if (typeof A.skipAlarm === 'function') A.skipAlarm(id); },
   } : {
     list: () => structuredClone(webAlarms),
     save: a => {
@@ -32,6 +33,14 @@
       webAlarms = webAlarms.filter(x => x.id !== id);
       writeJson('clock-web-alarms', webAlarms);
     },
+    skip: (id, nextTriggerMs) => {
+      webAlarms = webAlarms.map(x => {
+        if (x.id !== id) return x;
+        if (!x.days) return { ...x, enabled: false, skipUntil: 0 };
+        return { ...x, skipUntil: (nextTriggerMs || Date.now()) + 1000 };
+      });
+      writeJson('clock-web-alarms', webAlarms);
+    },
   };
 
   window.ClockBridge = {
@@ -39,7 +48,7 @@
     getSettings: () => {
       const def = {
         silenceAfterMinutes: 25,
-        snoozeMinutes: 5,
+        snoozeMinutes: 10,
         fadeInSeconds: 5,
         volumeButtonAction: 'volume',
         weekStart: 1,
