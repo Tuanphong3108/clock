@@ -61,7 +61,7 @@ final class AlarmScheduler {
         return min * 60_000L;
     }
     static int getSilenceAfterMin(Context c) {
-        return getSettings(c).optInt("silenceAfterMinutes", 25);
+        return getSettings(c).optInt("silenceAfterMinutes", 10);
     }
     static synchronized JSONObject get(Context c, int id) {
         JSONArray a = all(c);
