@@ -520,12 +520,13 @@ public class MainActivity extends Activity {
 
         private void postTimerNotif(int notifId, int timerId, boolean running, long endEpochMs, String label, long remainingMs) {
             String title = (label == null || label.isEmpty()) ? "Hẹn giờ" : label;
+            String timeText = formatDuration(remainingMs);
             int slot = Math.abs(timerId) % 500;
             int rcBase = timerId > 0 ? (4200 + slot * 3) : 420;
             Notification.Builder nb = new Notification.Builder(MainActivity.this, LIVE_CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_clock)
-                    .setContentTitle(title)
-                    .setContentText(running ? "Đang đếm ngược" : ("Tạm dừng · " + formatDuration(remainingMs)))
+                    .setContentTitle(timeText)
+                    .setContentText(running ? title : (title + " · Tạm dừng"))
                     .setCategory(Notification.CATEGORY_ALARM)
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
@@ -539,7 +540,7 @@ public class MainActivity extends Activity {
             } else {
                 nb.setShowWhen(false).setUsesChronometer(false);
             }
-            applyPromotedOngoing(nb, running ? title : formatDuration(remainingMs));
+            applyPromotedOngoing(nb, timeText);
             try { notificationManager.notify(notifId, nb.build()); } catch (Exception ignored) {}
         }
 
