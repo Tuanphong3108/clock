@@ -270,6 +270,8 @@ html, body {
 }
 .c-switch-track {
   position: relative;
+  display: block;
+  margin: 0;
   width: 52px;
   height: 32px;
   border-radius: 16px;
@@ -281,6 +283,7 @@ html, body {
   position: absolute;
   top: 2px;
   left: 2px;
+  margin: 0;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -294,6 +297,8 @@ html, body {
 }
 .c-switch-thumb .material-symbols-rounded {
   position: absolute;
+  margin: 0;
+  color: inherit;
   font-size: 16px !important;
   line-height: 1;
   font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 20;
@@ -666,7 +671,7 @@ html, body {
 .st-row.static { cursor: default; }
 .st-row > div { flex: 1; min-width: 0; }
 .st-row strong { display: block; font-size: 1rem; font-weight: 400; }
-.st-row span { display: block; margin-top: 2px; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
+.st-row > div > span { display: block; margin-top: 2px; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
 
 /* MD3 Expressive Split-Track Alarm Volume Slider */
 .st-volume-block { display: flex; align-items: center; gap: 14px; padding: 14px 4px; }
