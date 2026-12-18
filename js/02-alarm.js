@@ -746,8 +746,9 @@
 
   function openAlarmSheet(a) {
     editingAlarm = a;
-    sheetHour = a ? a.hour : 6;
-    sheetMinute = a ? a.minute : 0;
+    const dflt = new Date(Date.now() + 3600_000);
+    sheetHour = a ? a.hour : dflt.getHours();
+    sheetMinute = a ? a.minute : dflt.getMinutes();
     sheetMask = a ? a.days : 0;
     sheetLabel = a?.label || '';
     sheetSound = a?.sound || 'default';
