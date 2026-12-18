@@ -377,6 +377,7 @@
     else stopSwLoop();
   }
   $$('.nav-item').forEach(n => n.onclick = () => switchTab(n.dataset.tab));
+  window.__openTab = tab => { if (TAB_TITLES[tab]) switchTab(tab); };
 
   $('#web-note').hidden = ClockBridge.isAndroid;
 
