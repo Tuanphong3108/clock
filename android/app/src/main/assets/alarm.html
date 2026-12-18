@@ -66,7 +66,60 @@
     from { transform: scale(1) translate3d(0, 0, 0); }
     to   { transform: scale(1.06) translate3d(-1.5%, 2%, 0); }
   }
-  header, .hold-wrap, #sn { position: relative; z-index: 1; }
+  #cover-bg {
+    position: fixed;
+    inset: -32px;
+    z-index: 0;
+    pointer-events: none;
+    background-size: cover;
+    background-position: center;
+    filter: blur(22px) brightness(0.46) saturate(1.18);
+    transform: scale(1.08);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  #cover-bg.visible { opacity: 1; }
+  header, .hold-wrap, .bottom-stack { position: relative; z-index: 1; }
+  .bottom-stack {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .np-info {
+    width: 100%;
+    text-align: center;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  }
+  .np-artist {
+    max-width: 100%;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .np-title {
+    max-width: 100%;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+    line-height: 1.28;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+  }
 
   header {
     display: flex;
@@ -255,6 +308,7 @@
 </style>
 </head>
 <body>
+  <div id="cover-bg" aria-hidden="true"></div>
   <header>
     <div id="t"></div>
     <div id="d"></div>
@@ -275,7 +329,13 @@
     </button>
   </div>
 
-  <button type="button" id="sn">Báo lại</button>
+  <div class="bottom-stack">
+    <div id="np" class="np-info" hidden>
+      <div id="np-artist" class="np-artist" hidden></div>
+      <div id="np-title" class="np-title"></div>
+    </div>
+    <button type="button" id="sn">Báo lại</button>
+  </div>
   <script>
     const $ = s => document.querySelector(s);
     const wrap = $('#hold-wrap'), b = $('#hold'), i = $('#hold i');
@@ -342,6 +402,47 @@
     };
     b.onpointerup = b.onpointercancel = resetHold;
     $('#sn').onclick = () => window.Ring?.snooze();
+    let coverReqId = 0;
+    window.__setNowPlaying = info => {
+      const np = $('#np'), npArtist = $('#np-artist'), npTitle = $('#np-title'), coverBg = $('#cover-bg');
+      const title = info && typeof info.title === 'string' ? info.title.trim() : '';
+      const artist = info && typeof info.artist === 'string' ? info.artist.trim() : '';
+      const isMp = !!(info && info.isMp);
+      const coverPath = info && typeof info.coverPath === 'string' ? info.coverPath : '';
+      if (!title) {
+        np.hidden = true;
+      } else {
+        npTitle.textContent = title;
+        if (isMp && artist) {
+          npArtist.textContent = artist;
+          npArtist.hidden = false;
+        } else {
+          npArtist.textContent = '';
+          npArtist.hidden = true;
+        }
+        np.hidden = false;
+      }
+      const reqId = ++coverReqId;
+      if (isMp && coverPath) {
+        const url = 'https://clock-ring.local/__cover/?p=' + encodeURIComponent(coverPath);
+        const img = new Image();
+        img.onload = () => {
+          if (reqId !== coverReqId) return;
+          coverBg.style.backgroundImage = `url("${url}")`;
+          coverBg.classList.add('visible');
+        };
+        img.onerror = () => {
+          if (reqId !== coverReqId) return;
+          coverBg.classList.remove('visible');
+          coverBg.style.backgroundImage = '';
+        };
+        img.src = url;
+      } else {
+        coverBg.classList.remove('visible');
+        coverBg.style.backgroundImage = '';
+      }
+    };
+
     requestAnimationFrame(() => requestAnimationFrame(() => window.Ring?.ready()));
   </script>
 </body>
