@@ -66,7 +66,23 @@ public class MainActivity extends Activity {
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                return loader.shouldInterceptRequest(r.getUrl());
+                Uri u = r.getUrl();
+                if (u != null && "appassets.androidplatform.net".equals(u.getHost()) && "/__mpcover/".equals(u.getPath())) {
+                    String path = u.getQueryParameter("p");
+                    if (path != null && !path.isEmpty()) {
+                        android.os.ParcelFileDescriptor pfd = MediaLink.openCover(MainActivity.this, path);
+                        if (pfd != null) {
+                            java.util.Map<String, String> headers = new java.util.HashMap<>();
+                            headers.put("Cache-Control", "public, max-age=604800");
+                            headers.put("Access-Control-Allow-Origin", "*");
+                            return new WebResourceResponse("image/jpeg", null, 200, "OK", headers,
+                                    new android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd));
+                        }
+                    }
+                    return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null,
+                            new java.io.ByteArrayInputStream(new byte[0]));
+                }
+                return loader.shouldInterceptRequest(u);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
