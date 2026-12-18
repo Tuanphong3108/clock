@@ -13,10 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 
-  <!-- UI Kit Material Design 3 Web Components (dùng cho md-switch) -->
-  <script type="module">
-    import 'https://esm.run/@material/web/all.js';
-  </script>
+  <!-- Custom MD3 Expressive Switch (không phụ thuộc @material/web) -->
 
   <link rel="stylesheet" href="css/app.css">
   <script>
@@ -247,17 +244,11 @@
       </button>
       <div class="st-row static">
         <div><strong>Hiển thị thời gian với số giây</strong></div>
-        <md-switch id="st-show-seconds" icons>
-          <span class="material-symbols-rounded" slot="on-icon">check</span>
-          <span class="material-symbols-rounded" slot="off-icon">close</span>
-        </md-switch>
+        <label class="c-switch"><input type="checkbox" id="st-show-seconds" aria-label="Hiển thị thời gian với số giây"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
       </div>
       <div class="st-row static">
         <div><strong>Đồng hồ chính tự động</strong><span>Tự động thêm đồng hồ múi giờ chính</span></div>
-        <md-switch id="st-auto-home" icons>
-          <span class="material-symbols-rounded" slot="on-icon">check</span>
-          <span class="material-symbols-rounded" slot="off-icon">close</span>
-        </md-switch>
+        <label class="c-switch"><input type="checkbox" id="st-auto-home" aria-label="Đồng hồ chính tự động"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
       </div>
       <button type="button" class="st-row" id="st-home-tz-btn">
         <div><strong>Múi giờ cho nhà riêng</strong><span id="st-home-tz-val">Asia/Ho_Chi_Minh</span></div>
@@ -276,10 +267,7 @@
       </button>
       <div class="st-row static">
         <div><strong>Bộ hẹn giờ rung</strong></div>
-        <md-switch id="st-timer-vibrate" icons>
-          <span class="material-symbols-rounded" slot="on-icon">check</span>
-          <span class="material-symbols-rounded" slot="off-icon">close</span>
-        </md-switch>
+        <label class="c-switch"><input type="checkbox" id="st-timer-vibrate" aria-label="Bộ hẹn giờ rung"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
       </div>
 
       <div class="st-divider"></div>
@@ -363,10 +351,7 @@
         <div class="stack-row">
           <span class="material-symbols-rounded">vibration</span>
           <span class="stack-label">Rung</span>
-          <md-switch id="sheet-vibrate" icons>
-            <span class="material-symbols-rounded" slot="on-icon">check</span>
-            <span class="material-symbols-rounded" slot="off-icon">close</span>
-          </md-switch>
+          <label class="c-switch"><input type="checkbox" id="sheet-vibrate" aria-label="Rung"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
         </div>
       </div>
       <div class="sheet-actions">
