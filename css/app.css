@@ -5,6 +5,7 @@
   --m3e-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1.00);
   --m3e-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
   --m3e-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1.00);
+  --m3e-radius-ease: cubic-bezier(0.2, 0.9, 0.25, 1); /* không overshoot: bán kính bo góc không bao giờ âm */
   --m3e-default-effects: cubic-bezier(0.34, 0.80, 0.34, 1.00);
   --m3e-slow-effects: cubic-bezier(0.34, 0.88, 0.34, 1.00);
 
@@ -211,7 +212,7 @@ html, body {
   border-radius: 10px;
   background: var(--md-sys-color-surface-card);
   color: var(--md-sys-color-on-surface);
-  transition: border-radius 0.42s var(--m3e-fast-spatial), transform 0.35s var(--m3e-fast-spatial), background 0.25s var(--m3e-default-effects), box-shadow 0.25s var(--m3e-default-effects);
+  transition: border-radius 0.42s var(--m3e-radius-ease), transform 0.35s var(--m3e-fast-spatial), background 0.25s var(--m3e-default-effects), box-shadow 0.25s var(--m3e-default-effects);
 }
 .alarm-list > .alarm-card:first-child { border-top-left-radius: 28px; border-top-right-radius: 28px; }
 .alarm-list > .alarm-card:last-child { border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
@@ -419,7 +420,7 @@ html, body {
   padding: 20px;
   border-radius: var(--m3e-r-sm);
   background: var(--md-sys-color-surface-card);
-  transition: border-radius 0.35s var(--m3e-fast-spatial), transform 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects);
+  transition: border-radius 0.35s var(--m3e-radius-ease), transform 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects);
 }
 .world-card:first-child { border-top-left-radius: var(--m3e-r-xl); border-top-right-radius: var(--m3e-r-xl); }
 .world-card:last-child { border-bottom-left-radius: var(--m3e-r-xl); border-bottom-right-radius: var(--m3e-r-xl); }
@@ -447,7 +448,7 @@ html, body {
   font: 550 0.95rem var(--app-font);
   font-variation-settings: "ROND" 100;
   cursor: pointer;
-  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-fast-spatial), background 0.15s var(--m3e-fast-effects);
+  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-radius-ease), background 0.15s var(--m3e-fast-effects);
 }
 .chip-btn:first-child { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
 .chip-btn:last-child { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
@@ -464,7 +465,7 @@ html, body {
   font: 600 1.2rem var(--app-font);
   font-variation-settings: "ROND" 100;
   cursor: pointer;
-  transition: transform 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects), border-radius 0.35s var(--m3e-fast-spatial), box-shadow 0.25s var(--m3e-default-effects);
+  transition: transform 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects), border-radius 0.35s var(--m3e-radius-ease), box-shadow 0.25s var(--m3e-default-effects);
 }
 .timer-start-pill.ready {
   background: var(--md-sys-color-fab);
@@ -486,7 +487,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.16s var(--m3e-fast-effects), transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-fast-spatial), color 0.16s var(--m3e-fast-effects);
+  transition: background 0.16s var(--m3e-fast-effects), transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-radius-ease), color 0.16s var(--m3e-fast-effects);
 }
 .keypad button:active {
   background: var(--md-sys-color-primary-container);
@@ -505,7 +506,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  transition: background 0.3s var(--m3e-default-effects), border-radius 0.35s var(--m3e-fast-spatial);
+  transition: background 0.3s var(--m3e-default-effects), border-radius 0.35s var(--m3e-radius-ease);
 }
 .timer-card.expired {
   background: var(--md-sys-color-primary-container);
@@ -577,14 +578,14 @@ html, body {
   flex: 1; height: 64px; border: 0; border-radius: 999px;
   background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
   font: 550 1.2rem var(--app-font); font-variation-settings: "ROND" 100; cursor: pointer;
-  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-fast-spatial);
+  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-radius-ease);
 }
 .timer-add-min:active { transform: scale(0.95); border-radius: var(--m3e-r-lg-inc); }
 .timer-reset-btn {
   width: 64px; height: 64px; border: 0; border-radius: 50%;
   background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-fast-spatial);
+  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-radius-ease);
 }
 .timer-reset-btn:active { transform: scale(0.92); border-radius: var(--m3e-r-lg-inc); }
 
@@ -603,7 +604,7 @@ html, body {
   width: 36px; height: 36px; border: 0; border-radius: 50%;
   background: var(--md-sys-color-surface-high); color: var(--md-sys-color-on-surface);
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  transition: transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-fast-spatial);
+  transition: transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-radius-ease);
 }
 .mini-circle-btn:active { transform: scale(0.9); border-radius: 12px; }
 .sw-laps-row { display: flex; gap: 8px; overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x proximity; padding-bottom: 4px; scrollbar-width: none; }
@@ -640,7 +641,7 @@ html, body {
   font: 600 1.25rem var(--app-font);
   font-variation-settings: "ROND" 100;
   cursor: pointer;
-  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects), box-shadow 0.25s var(--m3e-default-effects);
+  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-radius-ease), background 0.2s var(--m3e-default-effects), box-shadow 0.25s var(--m3e-default-effects);
 }
 .sw-pill:active { transform: scale(0.955); border-radius: 22px; }
 .sw-pill.primary {
@@ -674,7 +675,7 @@ html, body {
   justify-content: center;
   cursor: pointer;
   z-index: 20;
-  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-fast-spatial);
+  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-radius-ease);
 }
 .fab:active { transform: scale(0.92); border-radius: 34px; }
 .fab .material-symbols-rounded { font-size: 32px; transition: transform 0.3s var(--m3e-fast-spatial); }
@@ -800,7 +801,7 @@ html, body {
   text-align: left;
   font: inherit;
   cursor: pointer;
-  transition: border-radius 0.35s var(--m3e-fast-spatial), transform 0.35s var(--m3e-fast-spatial), background 0.15s var(--m3e-fast-effects);
+  transition: border-radius 0.35s var(--m3e-radius-ease), transform 0.35s var(--m3e-fast-spatial), background 0.15s var(--m3e-fast-effects);
 }
 .m3e-group > :first-child { border-top-left-radius: 24px; border-top-right-radius: 24px; }
 .m3e-group > :last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
@@ -948,7 +949,7 @@ html, body {
   text-align: left;
   font: inherit;
   cursor: pointer;
-  transition: background 0.15s, transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-fast-spatial);
+  transition: background 0.15s, transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-radius-ease);
 }
 .city-search-results > .city-result-row:first-child { border-top-left-radius: 24px; border-top-right-radius: 24px; }
 .city-search-results > .city-result-row:last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
@@ -1077,7 +1078,7 @@ html, body {
   font: inherit;
   cursor: pointer;
   text-align: left;
-  transition: border-radius 0.35s var(--m3e-fast-spatial), transform 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects), color 0.2s var(--m3e-default-effects);
+  transition: border-radius 0.35s var(--m3e-radius-ease), transform 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects), color 0.2s var(--m3e-default-effects);
 }
 .sound-row:active { transform: scale(0.985); border-radius: var(--m3e-r-lg-inc); }
 .sound-row.selected {
@@ -1156,7 +1157,7 @@ html, body {
   display: flex; align-items: center; gap: 12px; padding: 13px 14px;
   border: 0; border-radius: 10px; background: color-mix(in srgb, var(--md-sys-color-surface-card) 55%, transparent); color: var(--md-sys-color-on-surface);
   font: 550 0.92rem var(--app-font); font-variation-settings: "ROND" 100; cursor: pointer; text-align: left;
-  transition: border-radius 0.25s var(--m3e-fast-spatial), transform 0.25s var(--m3e-fast-spatial), background 0.15s;
+  transition: border-radius 0.25s var(--m3e-radius-ease), transform 0.25s var(--m3e-fast-spatial), background 0.15s;
 }
 .popup-menu button:first-child { border-top-left-radius: 18px; border-top-right-radius: 18px; }
 .popup-menu button:last-child { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
@@ -1239,7 +1240,7 @@ html, body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s var(--m3e-default-effects), color 0.2s var(--m3e-default-effects), border-color 0.2s, transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-fast-spatial);
+  transition: background 0.2s var(--m3e-default-effects), color 0.2s var(--m3e-default-effects), border-color 0.2s, transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-radius-ease);
 }
 .tp-box.active {
   background: var(--md-sys-color-primary-container);
@@ -1337,7 +1338,7 @@ input.tp-box:focus {
   font: 600 0.82rem var(--app-font);
   font-variation-settings: "ROND" 100;
   cursor: pointer;
-  transition: transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects);
+  transition: transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-radius-ease), background 0.2s var(--m3e-default-effects);
 }
 .days-row button[aria-pressed="true"] { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 12px; }
 .days-row button:active { transform: scale(0.9); }
@@ -1468,17 +1469,18 @@ input.tp-box:focus {
 .sound-search input:focus-visible { outline: 0; }
 .city-search-input:focus, .city-search-input:focus-visible { outline: 0; }
 /* Nút: cao tối thiểu 48dp (cỡ nhỏ 40dp), nhấn thì bo góc co lại kiểu shape morph */
-.pill-btn { min-height: 48px; transition: transform 0.3s var(--mp-spring-spatial), border-radius 0.35s var(--mp-spring-spatial), background-color 0.2s; }
+.pill-btn { min-height: 48px; transition: transform 0.3s var(--mp-spring-spatial), border-radius 0.35s var(--m3e-radius-ease), background-color 0.2s; }
 .pill-btn.small { min-height: 40px; }
+.pill-btn { border-radius: 28px; } /* >= nửa chiều cao nên vẫn là pill, nhưng nội suy bo góc không bị trễ như 999px */
 .pill-btn:active { border-radius: var(--m3e-r-lg-inc); }
-.icon-btn { transition: transform 0.3s var(--mp-spring-spatial), border-radius 0.35s var(--mp-spring-spatial), background-color 0.2s; }
+.icon-btn { transition: transform 0.3s var(--mp-spring-spatial), border-radius 0.35s var(--m3e-radius-ease), background-color 0.2s; }
 .icon-btn:active { border-radius: var(--m3e-r-md); }
 /* Thanh điều hướng nổi: chỉ báo cao 32dp, mở rộng 64dp khi chọn, nhãn đậm hơn */
 .nav-pill { border-radius: 999px; }
 .nav-item:active .nav-pill { transform: scale(0.9); }
 .nav-item.active .nav-label { font-weight: 650; font-variation-settings: "ROND" 100; }
 /* Hàng trong danh sách âm thanh: giữ đúng segmented outer-24px / inner-6px của .m3e-group */
-.m3e-group > .sound-row { border-radius: 6px; padding: 12px 16px; transition: border-radius 0.35s var(--m3e-fast-spatial), transform 0.3s var(--m3e-fast-spatial), background-color 0.2s; }
+.m3e-group > .sound-row { border-radius: 6px; padding: 12px 16px; transition: border-radius 0.35s var(--m3e-radius-ease), transform 0.3s var(--m3e-fast-spatial), background-color 0.2s; }
 .m3e-group > .sound-row:first-child { border-top-left-radius: 24px; border-top-right-radius: 24px; }
 .m3e-group > .sound-row:last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
 .m3e-group > .sound-row:active { border-radius: 16px; }

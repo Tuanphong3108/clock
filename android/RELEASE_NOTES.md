@@ -1,3 +1,3 @@
 # Phiên bản mới
 
-- Widget đồng hồ kim mặt "Ngày": số ngày giờ được app tự vẽ bằng Google Sans Flex, nằm đúng giữa ô ngày, không còn lệch phông hay lệch vị trí. Số ngày tự đổi lúc qua ngày mới.
+- Sửa nút bị chớp thành hình vuông sắc cạnh khi nhấn: bo góc giờ co lại mượt từ pill sang bo góc, không còn nảy qua mức 0.
