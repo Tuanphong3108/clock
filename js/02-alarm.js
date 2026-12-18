@@ -1747,6 +1747,8 @@
     if (opts.variant === 'pl') ico.classList.add('mp-pl');
     else if (opts.variant === 'pl-smart') ico.classList.add('mp-pl', 'smart');
     else if (opts.variant === 'pl-ai') ico.classList.add('mp-pl', 'ai');
+    else if (opts.variant === 'pl-liked') ico.classList.add('mp-pl', 'liked');
+    else if (opts.variant === 'ar') ico.classList.add('mp-ar');
     const fallbackIcon = () => {
       ico.classList.remove('mp-art');
       ico.innerHTML = `<span class="material-symbols-rounded">${icon}</span>`;
@@ -1820,10 +1822,21 @@
     $('#mp-empty').hidden = true;
     mpKillFrame();
     $('#mp-content').hidden = false;
+    const MP_MAX_GROUPS = 80;
     const q = mpNorm(mpQuery.trim());
     const match = (...f) => !q || f.some(x => mpNorm(x).includes(q));
+    const likedPaths = Array.isArray(lib.liked) ? lib.liked : [];
+    const showLiked = likedPaths.length > 0 && match('Bài hát đã thích', 'Yêu thích', 'Liked Songs');
+    $('#mp-liked-title').hidden = !showLiked;
+    $('#mp-liked-list').replaceChildren(...(showLiked ? [
+      mpRow('favorite', 'Bài hát đã thích', `${likedPaths.length} bài`, 'mp_liked',
+        () => mpPick('mp_liked', 'Bài hát đã thích', { k: 'liked', n: 'Bài hát đã thích', p: likedPaths }),
+        { variant: 'pl-liked' })
+    ] : []));
     const pls = (lib.playlists || []).filter(p => match(p.n));
-    const trs = (lib.tracks || []).filter(t => match(t.t, t.a));
+    const als = (lib.albums || []).filter(a => match(a.n, a.a));
+    const ars = (lib.artists || []).filter(ar => match(ar.n));
+    const trs = (lib.tracks || []).filter(t => match(t.t, t.a, t.al));
     $('#mp-pl-title').hidden = !pls.length;
     $('#mp-pl-list').replaceChildren(...pls.map(p => {
       const id = 'mp_p_' + mpHash(String(p.id));
@@ -1832,6 +1845,21 @@
       return mpRow(plIcon, p.n || 'Danh sách phát', `${p.k === 'smart' ? 'Thông minh · ' : (p.k === 'ai' ? 'AI · ' : '')}${p.p.length} bài`, id,
         () => mpPick(id, p.n || 'Danh sách phát', { k: 'p', n: p.n || '', pl: String(p.id), p: p.p }),
         { variant });
+    }));
+    $('#mp-al-title').hidden = !als.length;
+    $('#mp-al-list').replaceChildren(...als.slice(0, MP_MAX_GROUPS).map(a => {
+      const id = 'mp_al_' + mpHash(String(a.id));
+      const sub = `${a.a ? a.a + ' · ' : ''}${a.p.length} bài`;
+      return mpRow('album', a.n || 'Album', sub, id,
+        () => mpPick(id, a.n || 'Album', { k: 'album', n: a.n || '', pl: String(a.id), p: a.p }),
+        { coverPath: a.p && a.p[0], variant: 'pl' });
+    }));
+    $('#mp-ar-title').hidden = !ars.length;
+    $('#mp-ar-list').replaceChildren(...ars.slice(0, MP_MAX_GROUPS).map(ar => {
+      const id = 'mp_ar_' + mpHash(String(ar.id));
+      return mpRow('person', ar.n || 'Nghệ sĩ', `${ar.p.length} bài`, id,
+        () => mpPick(id, ar.n || 'Nghệ sĩ', { k: 'artist', n: ar.n || '', pl: String(ar.id), p: ar.p }),
+        { variant: 'ar' });
     }));
     $('#mp-tr-title').hidden = !trs.length;
     const shown = trs.slice(0, MP_MAX_ROWS);
@@ -1844,7 +1872,7 @@
     const more = $('#mp-more');
     more.hidden = trs.length <= MP_MAX_ROWS;
     more.textContent = `Còn ${trs.length - MP_MAX_ROWS} bài nữa, gõ tên để tìm`;
-    if (!pls.length && !trs.length) {
+    if (!showLiked && !pls.length && !als.length && !ars.length && !trs.length) {
       more.hidden = false;
       more.textContent = q ? 'Không tìm thấy kết quả' : 'Media Player chưa có bài nào';
     }
