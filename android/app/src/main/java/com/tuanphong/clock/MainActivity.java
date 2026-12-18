@@ -593,8 +593,12 @@ public class MainActivity extends Activity {
             try { startActivity(act); } catch (Exception ignored) {}
         }
         @JavascriptInterface public void stopTimerAlert() {
+            if (!RingService.isRingingTimer) return;
             try {
-                startService(new Intent(MainActivity.this, RingService.class).setAction(RingService.STOP));
+                startService(new Intent(MainActivity.this, RingService.class)
+                        .setAction(RingService.STOP)
+                        .putExtra("mode", "timer")
+                        .putExtra("onlyTimer", true));
             } catch (Exception ignored) {}
         }
 
