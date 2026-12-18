@@ -40,6 +40,13 @@ final class MediaLink {
         } catch (Throwable t) { return null; }
     }
 
+    static ParcelFileDescriptor openCover(Context c, String path) {
+        try {
+            Uri u = new Uri.Builder().scheme("content").authority(AUTH).path("cover").appendQueryParameter("p", path).build();
+            return c.getContentResolver().openFileDescriptor(u, "r");
+        } catch (Throwable t) { return null; }
+    }
+
     static boolean isPlaylist(Context c, String id) {
         JSONObject s = AlarmScheduler.getMpSource(c, id);
         return s != null && "p".equals(s.optString("k"));
