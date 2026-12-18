@@ -71,6 +71,25 @@ final class WidgetRenderer {
         return bmp;
     }
 
+    /** Nền mặt đồng hồ "Ngày": đĩa tròn + ô chữ nhật bo tròn + số ngày, vẽ bằng Google Sans Flex để không lệch phông/vị trí. Kim chạy bằng AnalogClock đặt đè lên. */
+    static Bitmap dateDial(Context c, int size, long nowMs) {
+        initFonts(c);
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bmp);
+        Pal pal = palette(c);
+        float u = size / 100f;
+        cv.drawCircle(50 * u, 50 * u, 49 * u, fill(pal.bg));
+        RectF pill = new RectF(66 * u, 42.5f * u, 93 * u, 57.5f * u);
+        cv.drawRoundRect(pill, 5 * u, 5 * u, fill(pal.num));
+        Calendar k = Calendar.getInstance();
+        k.setTimeInMillis(nowMs);
+        String day = String.valueOf(k.get(Calendar.DAY_OF_MONTH));
+        Paint t = text(medium, pal.onNum);
+        fit(t, day, pill.width() * 0.62f, 11.5f * u);
+        center(cv, day, pill.centerX(), pill.centerY(), t);
+        return bmp;
+    }
+
     // ---------- helpers ----------
     private static Paint text(Typeface tf, int color) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);

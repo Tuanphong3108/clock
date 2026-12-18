@@ -1,3 +1,3 @@
 # Phiên bản mới
 
-- Thanh tiêu đề và thanh điều hướng được tách khỏi vùng cuộn, nên kéo xuống cuối danh sách không còn bị giãn theo.
+- Widget đồng hồ kim mặt "Ngày": số ngày giờ được app tự vẽ bằng Google Sans Flex, nằm đúng giữa ô ngày, không còn lệch phông hay lệch vị trí. Số ngày tự đổi lúc qua ngày mới.

@@ -1,17 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root"
     android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- Đĩa + ô ngày + số ngày vẽ bằng bitmap (Google Sans Flex); kim ở lớp AnalogClock bên trên -->
+    <ImageView android:id="@+id/date_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" android:src="@drawable/clk_dial_date" />
     <AnalogClock android:id="@+id/analog" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:dial="@drawable/clk_dial_date" android:hand_hour="@drawable/clk_hour_date"
+        android:dial="@drawable/clk_dial_empty" android:hand_hour="@drawable/clk_hour_date"
         android:hand_minute="@drawable/clk_minute_date" android:hand_second="@drawable/clk_second_date" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="horizontal" android:weightSum="100">
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="66" />
-        <TextClock android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="27"
-            android:gravity="center" android:format12Hour="d" android:format24Hour="d"
-            android:textColor="@color/clk_on_num" android:fontFamily="@font/gsf_medium"
-            android:fontVariationSettings="'ROND' 100"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="22sp" />
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="7" />
-    </LinearLayout>
 </FrameLayout>

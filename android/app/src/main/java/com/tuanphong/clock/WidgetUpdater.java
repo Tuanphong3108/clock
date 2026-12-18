@@ -44,6 +44,7 @@ final class WidgetUpdater {
                 int layout = f.equals("numbers") ? R.layout.widget_analog_numbers : f.equals("date") ? R.layout.widget_analog_date
                         : f.equals("clover") ? R.layout.widget_analog_clover : R.layout.widget_analog_scallop;
                 RemoteViews a = new RemoteViews(c.getPackageName(), layout);
+                if (f.equals("date")) a.setImageViewBitmap(R.id.date_bg, WidgetRenderer.dateDial(c, 480, System.currentTimeMillis()));
                 a.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 9000, new Intent(c, MainActivity.class),
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
                 m.updateAppWidget(id, a);
@@ -62,8 +63,11 @@ final class WidgetUpdater {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         for (Class<?> cls : PROVIDERS) {
             String kind = kindOf(cls.getName());
-            if ("analog".equals(kind)) continue; // tự chạy, khỏi vẽ lại
-            for (int id : m.getAppWidgetIds(new ComponentName(c, cls))) update(c, m, id, kind);
+            for (int id : m.getAppWidgetIds(new ComponentName(c, cls))) {
+                // Analog tự chạy kim nên khỏi vẽ lại, trừ mặt "Ngày" cần đổi số ngày
+                if ("analog".equals(kind) && !"date".equals(WidgetStore.get(c, id, kind).optString("face", "scallop"))) continue;
+                update(c, m, id, kind);
+            }
         }
     }
 
