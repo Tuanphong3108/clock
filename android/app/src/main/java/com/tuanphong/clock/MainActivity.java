@@ -492,10 +492,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void updateStopwatchNotification(boolean running, long baseEpochMs, long elapsedMs) {
             if (notificationManager == null) return;
             ensureLiveChannel();
+            String timeText = formatDuration(elapsedMs);
             Notification.Builder nb = new Notification.Builder(MainActivity.this, LIVE_CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_clock)
-                    .setContentTitle("Bấm giờ")
-                    .setContentText(running ? "Đang chạy" : ("Tạm dừng · " + formatDuration(elapsedMs)))
+                    .setContentTitle(running ? "Bấm giờ" : timeText)
+                    .setContentText(running ? "Đang chạy" : "Bấm giờ · Tạm dừng")
                     .setCategory(Notification.CATEGORY_STOPWATCH)
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
@@ -508,7 +509,7 @@ public class MainActivity extends Activity {
             } else {
                 nb.setShowWhen(false).setUsesChronometer(false);
             }
-            applyPromotedOngoing(nb, running ? "Bấm giờ" : formatDuration(elapsedMs));
+            applyPromotedOngoing(nb, running ? "Bấm giờ" : timeText);
             try { notificationManager.notify(NOTIF_ID_STOPWATCH, nb.build()); } catch (Exception ignored) {}
         }
 
