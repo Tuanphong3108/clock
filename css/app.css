@@ -1300,6 +1300,42 @@ input.tp-box:focus {
   white-space: nowrap;
 }
 
+/* ===== M3 Expressive pass: state layers, shape morph khi nhấn, focus ring, vùng chạm 48dp ===== */
+:root {
+  --m3e-state-press: 12%;
+  --m3e-state-hover: 8%;
+  --m3e-focus-ring: 3px solid var(--md-sys-color-primary);
+}
+/* State layer không cần pseudo-element: phủ gradient màu chữ lên nền hiện có */
+.icon-btn:active, .pill-btn:active, .chip-btn:active, .sound-row:active, .nav-item:active .nav-pill, .sound-tab:active, .mp-refresh:active {
+  background-image: linear-gradient(color-mix(in srgb, currentColor var(--m3e-state-press), transparent), color-mix(in srgb, currentColor var(--m3e-state-press), transparent));
+}
+@media (hover: hover) {
+  .icon-btn:hover, .pill-btn:hover, .chip-btn:hover, .sound-row:hover, .nav-item:hover .nav-pill, .sound-tab:hover, .mp-refresh:hover {
+    background-image: linear-gradient(color-mix(in srgb, currentColor var(--m3e-state-hover), transparent), color-mix(in srgb, currentColor var(--m3e-state-hover), transparent));
+  }
+}
+/* Focus ring cho bàn phím / công tắc truy cập */
+:where(button, [role="button"], a, input, select, textarea, .nav-item, .sound-row):focus-visible {
+  outline: var(--m3e-focus-ring);
+  outline-offset: 2px;
+}
+.sound-search:focus-within { outline: var(--m3e-focus-ring); outline-offset: 2px; }
+.sound-search input:focus-visible { outline: 0; }
+/* Nút: cao tối thiểu 48dp (cỡ nhỏ 40dp), nhấn thì bo góc co lại kiểu shape morph */
+.pill-btn { min-height: 48px; transition: transform 0.3s var(--mp-spring-spatial), border-radius 0.35s var(--mp-spring-spatial), background-color 0.2s; }
+.pill-btn.small { min-height: 40px; }
+.pill-btn:active { border-radius: var(--m3e-r-lg-inc); }
+.icon-btn { transition: transform 0.3s var(--mp-spring-spatial), border-radius 0.35s var(--mp-spring-spatial), background-color 0.2s; }
+.icon-btn:active { border-radius: var(--m3e-r-md); }
+/* Thanh điều hướng: chỉ báo cao 32dp, rộng 64dp, nhãn đậm hơn khi chọn */
+.nav-pill { width: 64px; height: 32px; border-radius: 16px; }
+.nav-item:active .nav-pill { transform: scale(0.92); }
+.nav-item.active .nav-label { font-weight: 650; font-variation-settings: "ROND" 100; }
+/* Hàng trong danh sách âm thanh: có hình dạng riêng để state layer bo tròn */
+.sound-row { border-radius: var(--m3e-r-xl); padding: 10px 12px; transition: border-radius 0.35s var(--mp-spring-spatial), background-color 0.2s; }
+.sound-row:active { border-radius: var(--m3e-r-md); }
+
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
