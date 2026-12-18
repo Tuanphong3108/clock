@@ -109,8 +109,13 @@ public class MainActivity extends Activity {
             }
         });
         applySystemBarsColor();
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(getSystemColorInt("system_neutral1_900", 0xFF121216));
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
         if (Build.VERSION.SDK_INT >= 30) {
-            web.setOnApplyWindowInsetsListener((v, insets) -> {
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets sys = insets.getInsets(
                         android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
                 android.graphics.Insets ime = insets.getInsets(android.view.WindowInsets.Type.ime());
@@ -119,9 +124,9 @@ public class MainActivity extends Activity {
                 return android.view.WindowInsets.CONSUMED;
             });
         } else {
-            web.setFitsSystemWindows(true);
+            root.setFitsSystemWindows(true);
         }
-        setContentView(web);
+        setContentView(root);
         web.loadUrl(APP_URL);
         captureOpenTabIntent(getIntent());
         AlarmScheduler.rescheduleAll(this);
