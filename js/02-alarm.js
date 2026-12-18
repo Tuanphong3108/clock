@@ -572,11 +572,7 @@
   $('#fab').onclick = () => {
     if (currentTab === 'alarm') openAlarmSheet(null);
     else if (currentTab === 'world') openCitySearchPage();
-    else if (currentTab === 'timer') {
-      $('#timer-input-view').hidden = false;
-      $('#timer-running-view').hidden = true;
-      $('#fab').hidden = true;
-    }
+    else if (currentTab === 'timer') openTimerSheet();
   };
 
   // --- TAB 2: WORLD CLOCK ---
@@ -955,10 +951,37 @@
     if (total > 0) { timerDigits = ''; paintTimerInput(); startTimer(total); }
   };
 
+  function openTimerSheet() {
+    const sheet = $('#timer-sheet');
+    const slot = $('#timer-sheet-slot');
+    const inputView = $('#timer-input-view');
+    if (!sheet || !slot || !inputView) return;
+    timerDigits = '';
+    paintTimerInput();
+    inputView.hidden = false;
+    slot.appendChild(inputView);
+    sheet.hidden = false;
+  }
+  function closeTimerSheet() {
+    const sheet = $('#timer-sheet');
+    const inputView = $('#timer-input-view');
+    const viewTimer = $('#view-timer');
+    const runningView = $('#timer-running-view');
+    if (sheet) sheet.hidden = true;
+    if (inputView && viewTimer && inputView.parentElement !== viewTimer) {
+      viewTimer.insertBefore(inputView, runningView);
+    }
+    if (inputView) inputView.hidden = timers.length > 0;
+  }
+  $('#timer-sheet-close').onclick = closeTimerSheet;
+  $('#timer-sheet').addEventListener('click', e => {
+    if (e.target.id === 'timer-sheet') closeTimerSheet();
+  });
+
   function startTimer(totalSec) {
     const label = totalSec >= 3600 ? `Hẹn giờ ${Math.round(totalSec / 3600)} giờ` : `Bộ hẹn giờ ${Math.round(totalSec / 60) || totalSec} ${totalSec >= 60 ? 'phút' : 'giây'}`;
     timers.push({ id: timerNextId++, label, origMs: totalSec * 1000, totalMs: totalSec * 1000, remMs: totalSec * 1000, running: true, endAt: Date.now() + totalSec * 1000 });
-    $('#timer-input-view').hidden = true;
+    closeTimerSheet();
     $('#timer-running-view').hidden = false;
     if (currentTab === 'timer') $('#fab').hidden = false;
     renderTimers();
@@ -975,6 +998,7 @@
 
   function renderTimers() {
     if (!timers.length) {
+      closeTimerSheet();
       $('#timer-input-view').hidden = false;
       $('#timer-running-view').hidden = true;
       if (currentTab === 'timer') $('#fab').hidden = true;
@@ -1425,6 +1449,7 @@
     if (!$('#city-search-page').hidden) { closeCitySearchPage(); return true; }
     if (!$('#sound-page').hidden) { closeSoundPicker(); return true; }
     if (!$('#alarm-sheet').hidden) { closeAlarmSheet(); return true; }
+    if (!$('#timer-sheet').hidden) { closeTimerSheet(); return true; }
     if (!$('#settings-page').hidden) { $('#settings-page').hidden = true; return true; }
     if (!$('#popup-menu').hidden) { $('#popup-menu').hidden = true; return true; }
     if (currentTab !== 'alarm') { switchTab('alarm'); return true; }
