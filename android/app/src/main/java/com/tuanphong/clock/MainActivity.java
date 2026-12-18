@@ -109,7 +109,18 @@ public class MainActivity extends Activity {
             }
         });
         applySystemBarsColor();
-        web.setFitsSystemWindows(true);
+        if (Build.VERSION.SDK_INT >= 30) {
+            web.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets sys = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime = insets.getInsets(android.view.WindowInsets.Type.ime());
+                int bottom = Math.max(sys.bottom, ime.bottom);
+                v.setPadding(sys.left, sys.top, sys.right, bottom);
+                return android.view.WindowInsets.CONSUMED;
+            });
+        } else {
+            web.setFitsSystemWindows(true);
+        }
         setContentView(web);
         web.loadUrl(APP_URL);
         captureOpenTabIntent(getIntent());
