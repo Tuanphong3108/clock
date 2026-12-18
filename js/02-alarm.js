@@ -17,6 +17,7 @@
       { id: 'stock_alarm_chime', name: 'Chuông gió' },
       { id: 'stock_alarm_marimba', name: 'Marimba' },
       { id: 'stock_alarm_digital', name: 'Điện tử' },
+      { id: 'stock_erika_german_march', name: 'Erika' },
     ],
     timer: [
       { id: 'stock_timer_ding', name: 'Ting' },
