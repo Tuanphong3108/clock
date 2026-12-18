@@ -248,39 +248,73 @@ html, body {
 .alarm-skip-btn:active { transform: scale(0.93); opacity: 0.85; }
 .alarm-skip-btn .material-symbols-rounded { font-size: 16px; }
 
-/* --- Custom MD3 Expressive Switch (copy từ music-player: overshoot, handle 24px cố định, icon check/close) --- */
-:root { --md-sys-color-surface-container-highest: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface)); }
-md-switch {
-  flex-shrink: 0 !important;
-  width: 52px !important;
-  height: 32px !important;
-  min-width: 52px !important;
-  max-width: 52px !important;
-  margin: 0 !important;
-  --md-switch-state-layer-size: 40px;
-  --md-switch-selected-handle-width: 24px; --md-switch-selected-handle-height: 24px;
-  --md-switch-unselected-handle-width: 24px; --md-switch-unselected-handle-height: 24px;
-  --md-switch-pressed-handle-width: 24px; --md-switch-pressed-handle-height: 24px;
-  --md-switch-selected-hover-handle-width: 24px; --md-switch-selected-hover-handle-height: 24px;
-  --md-switch-unselected-hover-handle-width: 24px; --md-switch-unselected-hover-handle-height: 24px;
-  --md-switch-selected-focus-handle-width: 24px; --md-switch-selected-focus-handle-height: 24px;
-  --md-switch-unselected-focus-handle-width: 24px; --md-switch-unselected-focus-handle-height: 24px;
-  --md-switch-selected-pressed-handle-width: 24px; --md-switch-selected-pressed-handle-height: 24px;
-  --md-switch-unselected-pressed-handle-width: 24px; --md-switch-unselected-pressed-handle-height: 24px;
-  --md-switch-selected-icon-size: 16px; --md-switch-unselected-icon-size: 16px;
-  --md-switch-duration: 500ms;
-  --md-switch-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+/* --- Custom MD3 Expressive Switch (thuần CSS, không shadow DOM, icon check/close rõ nét) --- */
+.c-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-md-switch [slot="on-icon"], md-switch [slot="off-icon"] {
-  font-size: 16px !important;
-  width: 16px !important;
-  height: 16px !important;
-  font-weight: 500 !important;
+.c-switch > input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.c-switch-track {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface));
+  border: 2px solid var(--md-sys-color-outline);
+  transition: background 0.35s var(--mp-spring-effects), border-color 0.35s var(--mp-spring-effects);
+}
+.c-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--md-sys-color-outline);
+  color: var(--md-sys-color-surface);
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: none !important;
+  transform: translateX(0);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease, color 0.3s ease;
 }
+.c-switch-thumb .material-symbols-rounded {
+  position: absolute;
+  font-size: 16px !important;
+  line-height: 1;
+  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+  transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.c-switch-thumb .c-sw-on { opacity: 0; transform: scale(0.5) rotate(-25deg); }
+.c-switch-thumb .c-sw-off { opacity: 1; transform: scale(1) rotate(0deg); }
+.c-switch > input:checked + .c-switch-track {
+  background: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+}
+.c-switch > input:checked + .c-switch-track .c-switch-thumb {
+  transform: translateX(20px);
+  background: var(--md-sys-color-on-primary);
+  color: var(--md-sys-color-primary);
+}
+.c-switch > input:checked + .c-switch-track .c-sw-on { opacity: 1; transform: scale(1) rotate(0deg); }
+.c-switch > input:checked + .c-switch-track .c-sw-off { opacity: 0; transform: scale(0.5) rotate(25deg); }
+.c-switch:active .c-switch-thumb { transform: scale(0.92); }
+.c-switch > input:checked + .c-switch-track .c-switch-thumb:active,
+.c-switch:active > input:checked + .c-switch-track .c-switch-thumb { transform: translateX(20px) scale(0.92); }
 
 /* --- WORLD CLOCK --- */
 .world-hero { padding: 20px 4px 28px; text-align: center; }
