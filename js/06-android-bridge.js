@@ -106,6 +106,33 @@
     stopAudioPreview: () => {
       if (A && typeof A.stopAudioPreview === 'function') { try { A.stopAudioPreview(); } catch {} }
     },
+    // Đồng bộ 2 chiều trạng thái Hẹn giờ & Bấm giờ với native SharedPreferences
+    getTimersState: () => {
+      if (A && typeof A.getTimersState === 'function') {
+        try { return JSON.parse(A.getTimersState()); } catch { return null; }
+      }
+      return null;
+    },
+    saveTimersState: list => {
+      const arr = Array.isArray(list) ? list : [];
+      if (A && typeof A.saveTimersState === 'function') {
+        try { A.saveTimersState(JSON.stringify(arr)); return true; } catch {}
+      }
+      return false;
+    },
+    getStopwatchState: () => {
+      if (A && typeof A.getStopwatchState === 'function') {
+        try { return JSON.parse(A.getStopwatchState()); } catch { return null; }
+      }
+      return null;
+    },
+    saveStopwatchState: state => {
+      const o = state && typeof state === 'object' ? state : { running: false, startAt: 0, elapsed: 0, laps: [] };
+      if (A && typeof A.saveStopwatchState === 'function') {
+        try { A.saveStopwatchState(JSON.stringify(o)); return true; } catch {}
+      }
+      return false;
+    },
     // Live Updates (Cảnh báo trực tiếp) cho Bấm giờ & Hẹn giờ
     updateStopwatchNotification: (running, baseEpochMs, elapsedMs) => {
       if (A && typeof A.updateStopwatchNotification === 'function') {
