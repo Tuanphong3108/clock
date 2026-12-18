@@ -3,10 +3,20 @@ package com.tuanphong.clock;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.PowerManager;
 import androidx.core.content.ContextCompat;
 import org.json.JSONObject;
 
 public class AlarmReceiver extends BroadcastReceiver {
+    private static void holdWakeBriefly(Context c) {
+        try {
+            PowerManager pm = c.getSystemService(PowerManager.class);
+            if (pm != null) {
+                pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "clock:receiver").acquire(10_000L);
+            }
+        } catch (Exception ignored) {}
+    }
+
     @Override public void onReceive(Context c, Intent i) {
         String action = i == null ? null : i.getAction();
         int id = i == null ? 0 : i.getIntExtra("id", 0);
@@ -42,11 +52,13 @@ public class AlarmReceiver extends BroadcastReceiver {
                     .putExtra("mode", "timer")
                     .putExtra("label", label)
                     .putExtra("endAt", endAt);
+            holdWakeBriefly(c);
             ContextCompat.startForegroundService(c, svc);
             MainActivity.notifyWebLiveSync();
             return;
         }
         if (AlarmScheduler.get(c, id) == null) return;
+        holdWakeBriefly(c);
         ContextCompat.startForegroundService(c, new Intent(c, RingService.class).putExtra("id", id));
         AlarmScheduler.fired(c, id, i.getBooleanExtra("snooze", false));
     }
