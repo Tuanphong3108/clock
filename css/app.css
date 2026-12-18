@@ -906,6 +906,24 @@ md-switch [slot="on-icon"], md-switch [slot="off-icon"] {
 .sheet-actions { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
 .actions-spacer { flex: 1; }
 
+.timer-sheet { gap: 10px; }
+.timer-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.timer-sheet-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variation-settings: "ROND" 100;
+}
+#timer-sheet-slot .timer-input-view { gap: 12px; padding-top: 0; }
+#timer-sheet-slot .timer-col span { font-size: clamp(2.4rem, 10vw, 3.2rem); }
+#timer-sheet-slot .timer-start-pill { height: 58px; }
+#timer-sheet-slot .keypad button { height: 54px; }
+
 /* Custom Dialog Radio & Text Input */
 .radio-row {
   width: 100%;
