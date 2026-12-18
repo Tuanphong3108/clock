@@ -26,6 +26,9 @@ public class RingActivity extends Activity {
     private final BroadcastReceiver closer = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { finish(); }
     };
+    private final BroadcastReceiver nowPlayingReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { pushNowPlaying(); }
+    };
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -33,6 +36,7 @@ public class RingActivity extends Activity {
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         ContextCompat.registerReceiver(this, closer, new IntentFilter(CLOSE), ContextCompat.RECEIVER_NOT_EXPORTED);
+        ContextCompat.registerReceiver(this, nowPlayingReceiver, new IntentFilter(RingService.NOW_PLAYING), ContextCompat.RECEIVER_NOT_EXPORTED);
 
         isTimer = "timer".equals(getIntent().getStringExtra("mode"));
         String timerLabel = getIntent().getStringExtra("label");
@@ -47,8 +51,28 @@ public class RingActivity extends Activity {
             web.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
             web.addJavascriptInterface(new Bridge(), "Ring");
             web.setWebViewClient(new WebViewClient() {
+                @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                    android.net.Uri u = r.getUrl();
+                    if (u != null && "clock-ring.local".equals(u.getHost()) && "/__cover/".equals(u.getPath())) {
+                        String path = u.getQueryParameter("p");
+                        if (path != null && !path.isEmpty()) {
+                            ParcelFileDescriptor pfd = MediaLink.openCover(RingActivity.this, path);
+                            if (pfd != null) {
+                                java.util.Map<String, String> headers = new java.util.HashMap<>();
+                                headers.put("Cache-Control", "no-store");
+                                headers.put("Access-Control-Allow-Origin", "*");
+                                return new WebResourceResponse("image/jpeg", null, 200, "OK", headers,
+                                        new ParcelFileDescriptor.AutoCloseInputStream(pfd));
+                            }
+                        }
+                        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null,
+                                new java.io.ByteArrayInputStream(new byte[0]));
+                    }
+                    return super.shouldInterceptRequest(v, r);
+                }
                 @Override public void onPageFinished(WebView v, String url) {
                     pushDynamicColors();
+                    pushNowPlaying();
                 }
             });
             if (isTimer) {
@@ -133,6 +157,16 @@ public class RingActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    private void pushNowPlaying() {
+        if (web == null) return;
+        JSONObject np = RingService.lastNowPlaying;
+        if (np == null) return;
+        final String js = "window.__setNowPlaying && window.__setNowPlaying(" + np.toString() + ")";
+        runOnUiThread(() -> {
+            try { web.evaluateJavascript(js, null); } catch (Exception ignored) {}
+        });
+    }
+
     private Button btn(String text, Runnable r) {
         Button b = new Button(this);
         b.setText(text);
@@ -174,6 +208,7 @@ public class RingActivity extends Activity {
 
     @Override protected void onDestroy() {
         unregisterReceiver(closer);
+        unregisterReceiver(nowPlayingReceiver);
         if (web != null) web.destroy();
         super.onDestroy();
     }
