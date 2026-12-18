@@ -21,6 +21,14 @@ public class AlarmReceiver extends BroadcastReceiver {
             AlarmScheduler.skipNext(c, id);
             return;
         }
+        if (MainActivity.ACTION_LIVE.equals(action)) {
+            MainActivity.dispatchLiveAction(
+                    i.getStringExtra("target"),
+                    i.getStringExtra("op"),
+                    i.getIntExtra("timerId", 0)
+            );
+            return;
+        }
         if (AlarmScheduler.get(c, id) == null) return;
         ContextCompat.startForegroundService(c, new Intent(c, RingService.class).putExtra("id", id));
         AlarmScheduler.fired(c, id, i.getBooleanExtra("snooze", false));
