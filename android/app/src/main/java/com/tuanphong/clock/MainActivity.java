@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
     static final String LOCAL_URL = "https://appassets.androidplatform.net/assets/web/index.html";
     private static final int REQ_NOTIF = 1;
     private static final int REQ_PICK_AUDIO = 3;
-    private static final String LIVE_CHANNEL_ID = "live_timers";
+    private static final String LIVE_CHANNEL_ID = "live_timers_v2";
     private static final int NOTIF_ID_STOPWATCH = 100;
     private static final int NOTIF_ID_TIMER = 101;
     private static final int NOTIF_ID_TIMER_BASE = 2000;
@@ -258,10 +258,11 @@ public class MainActivity extends Activity {
 
     private void ensureLiveChannel() {
         if (notificationManager == null) return;
+        try { notificationManager.deleteNotificationChannel("live_timers"); } catch (Exception ignored) {}
         NotificationChannel ch = new NotificationChannel(
                 LIVE_CHANNEL_ID,
                 "Cảnh báo trực tiếp (Hẹn giờ & Bấm giờ)",
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_DEFAULT
         );
         ch.setDescription("Hiển thị trực tiếp bộ đếm giờ và bấm giờ đang chạy");
         ch.setSound(null, null);
@@ -509,7 +510,7 @@ public class MainActivity extends Activity {
             } else {
                 nb.setShowWhen(false).setUsesChronometer(false);
             }
-            applyPromotedOngoing(nb, running ? "Bấm giờ" : timeText);
+            applyPromotedOngoing(nb, running ? null : timeText);
             try { notificationManager.notify(NOTIF_ID_STOPWATCH, nb.build()); } catch (Exception ignored) {}
         }
 
@@ -541,7 +542,7 @@ public class MainActivity extends Activity {
             } else {
                 nb.setShowWhen(false).setUsesChronometer(false);
             }
-            applyPromotedOngoing(nb, running ? title : timeText);
+            applyPromotedOngoing(nb, running ? null : timeText);
             try { notificationManager.notify(notifId, nb.build()); } catch (Exception ignored) {}
         }
 
