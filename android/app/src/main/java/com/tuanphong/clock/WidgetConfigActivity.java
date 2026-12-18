@@ -6,9 +6,14 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
 import android.webkit.*;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -19,9 +24,17 @@ public class WidgetConfigActivity extends Activity {
     private int widgetId;
     private String kind;
     private WebView web;
+    private boolean pageReady;
+    private int safeTopDp, safeBottomDp, safeLeftDp, safeRightDp;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
         widgetId = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         setResult(RESULT_CANCELED, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
         AppWidgetProviderInfo info = widgetId == AppWidgetManager.INVALID_APPWIDGET_ID ? null
@@ -40,15 +53,34 @@ public class WidgetConfigActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
+            @Override public void onPageFinished(WebView v, String url) {
+                pageReady = true;
+                pushSafeAreaToWeb();
+            }
         });
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(web, (v, ins) -> {
-            androidx.core.graphics.Insets i = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
-                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
-            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        ViewCompat.setOnApplyWindowInsetsListener(web, (v, ins) -> {
+            Insets i = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            float d = getResources().getDisplayMetrics().density;
+            if (d <= 0f) d = 1f;
+            safeTopDp = Math.round(i.top / d);
+            safeBottomDp = Math.round(i.bottom / d);
+            safeLeftDp = Math.round(i.left / d);
+            safeRightDp = Math.round(i.right / d);
+            pushSafeAreaToWeb();
+            return WindowInsetsCompat.CONSUMED;
         });
         setContentView(web);
         web.loadUrl("https://appassets.androidplatform.net/assets/widget-config.html");
+    }
+
+    private void pushSafeAreaToWeb() {
+        if (!pageReady || web == null) return;
+        String js = "(()=>{const s=document.documentElement.style;"
+                + "s.setProperty('--safe-top','" + safeTopDp + "px');"
+                + "s.setProperty('--safe-bottom','" + safeBottomDp + "px');"
+                + "s.setProperty('--safe-left','" + safeLeftDp + "px');"
+                + "s.setProperty('--safe-right','" + safeRightDp + "px');})()";
+        web.post(() -> { if (web != null) web.evaluateJavascript(js, null); });
     }
 
     @Override protected void onDestroy() {
