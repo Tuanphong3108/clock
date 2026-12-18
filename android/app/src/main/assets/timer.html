@@ -5,107 +5,293 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap" rel="stylesheet">
 <style>
   :root {
-    --mp-spring-spatial: linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1);
+    /* Official Material 3 Expressive Motion Physics Springs */
+    --m3e-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.90);
+    --m3e-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1.00);
+    --m3e-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+    --m3e-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1.00);
+    --m3e-default-effects: cubic-bezier(0.34, 0.80, 0.34, 1.00);
+
+    /* M3E Corner Radius Scale */
+    --m3e-r-sm: 8px;
+    --m3e-r-md: 12px;
+    --m3e-r-lg-inc: 20px;
+
     --app-font: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
     --md-sys-color-primary: #C4CFFF;
     --md-sys-color-on-primary: #1F2F60;
     --md-sys-color-primary-container: #3F4C6E;
+    --md-sys-color-on-primary-container: #E5E8FF;
+    --md-sys-color-secondary-container: #2B2E38;
+    --md-sys-color-on-secondary-container: #E4E2EC;
     --md-sys-color-surface: #121216;
+    --md-sys-color-surface-high: #23242B;
     --md-sys-color-on-surface: #ECEBF0;
     --md-sys-color-on-surface-variant: #B8B7C2;
+    --accent-glow: #1f2438;
     color-scheme: dark;
   }
-  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; user-select: none; font-family: var(--app-font); font-variation-settings: "ROND" 100; }
   body {
+    position: relative;
     height: 100dvh;
-    background: radial-gradient(circle at 50% 42%, var(--md-sys-color-primary-container) 0%, var(--md-sys-color-surface) 70%, #09090d 100%);
+    background: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--app-font);
-    font-variation-settings: "ROND" 100;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: calc(10vh + env(safe-area-inset-top, 0px)) 24px calc(7vh + env(safe-area-inset-bottom, 0px));
+    padding: calc(9vh + env(safe-area-inset-top, 0px)) 24px calc(7vh + env(safe-area-inset-bottom, 0px));
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
-  header { text-align: center; }
-  #lbl {
-    font-size: 1.35rem;
-    font-weight: 500;
-    font-variation-settings: "ROND" 100;
-    color: var(--md-sys-color-on-surface-variant);
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent) 0%, transparent 45%),
+      radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--md-sys-color-primary-container) 78%, transparent) 0%, var(--md-sys-color-surface) 64%, #09090d 100%);
+    animation: aurora 12s ease-in-out infinite alternate;
   }
-  .circle-btn {
-    width: min(72vw, 280px);
+  @keyframes aurora {
+    from { transform: scale(1); }
+    to   { transform: scale(1.08); }
+  }
+  header, .stop-wrap, #add { position: relative; z-index: 1; }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    animation: enter-down 0.6s var(--m3e-slow-spatial) both;
+  }
+  @keyframes enter-down {
+    from { opacity: 0; transform: translateY(-16px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--md-sys-color-primary-container) 82%, transparent);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--md-sys-color-on-primary-container);
+  }
+  .badge svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+  #lbl {
+    max-width: 86vw;
+    font-size: 1.55rem;
+    font-weight: 620;
+    color: var(--md-sys-color-on-surface);
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  /* Centerpiece M3E Scallop Stop Button with Dual Ripple Rings */
+  .stop-wrap {
+    position: relative;
+    width: min(74vw, 296px);
     aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    animation: enter-pop 0.65s var(--m3e-default-spatial) 0.06s both;
+  }
+  @keyframes enter-pop {
+    from { opacity: 0; transform: scale(0.84); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .pulse-ring {
+    position: absolute;
+    inset: 4%;
     border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
+    pointer-events: none;
+    animation: ripple 1.8s var(--m3e-default-effects) infinite;
+  }
+  .pulse-ring.r2 { animation-delay: 0.9s; }
+  @keyframes ripple {
+    0%   { transform: scale(0.84); opacity: 0.72; }
+    100% { transform: scale(1.24); opacity: 0; }
+  }
+
+  .circle-btn {
+    position: relative;
+    width: 84%;
+    aspect-ratio: 1;
     border: 0;
-    background: var(--md-sys-color-primary);
+    background: none;
     color: var(--md-sys-color-on-primary);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: 16px;
     cursor: pointer;
-    animation: pulse 1.2s ease-in-out infinite;
-    transition: transform 0.35s var(--mp-spring-spatial);
+    border-radius: 50%;
+    transition: transform 0.35s var(--m3e-fast-spatial);
   }
-  .circle-btn:active { transform: scale(0.93); animation: none; }
-  @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(196, 207, 255, 0.32); }
-    50% { box-shadow: 0 0 0 28px rgba(196, 207, 255, 0); }
+  .circle-btn:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 6px;
+  }
+  .circle-btn .btn-bg {
+    position: absolute;
+    inset: 0;
+    background: var(--md-sys-color-primary);
+    animation: spin 18s linear infinite;
+    transition: clip-path 0.45s var(--m3e-default-spatial), transform 0.35s var(--m3e-fast-spatial);
+  }
+  .circle-btn:active { transform: scale(0.92); }
+  .circle-btn:active .btn-bg { transform: scale(0.96); }
+  @keyframes spin { to { rotate: 1turn; } }
+
+  #overtime, .stop-square, .stop-hint {
+    position: relative;
+    z-index: 1;
   }
   #overtime {
-    font-size: min(17vw, 4.4rem);
-    font-weight: 500;
-    font-family: var(--app-font);
-    font-variation-settings: "ROND" 100;
+    font-size: min(15.5vw, 3.85rem);
+    font-weight: 660;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     line-height: 1;
   }
   .stop-square {
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: 9px;
     background: var(--md-sys-color-on-primary);
+    transition: border-radius 0.25s var(--m3e-fast-spatial), transform 0.25s var(--m3e-fast-spatial);
   }
+  .circle-btn:active .stop-square {
+    border-radius: 6px;
+    transform: scale(0.88);
+  }
+  .stop-hint {
+    font-size: 0.88rem;
+    font-weight: 560;
+    opacity: 0.78;
+    margin-top: -6px;
+  }
+
+  /* Bottom +1:00 Expressive XL Pill */
   #add {
+    position: relative;
+    overflow: hidden;
     width: 100%;
-    max-width: 260px;
-    height: 76px;
-    border: 0;
-    border-radius: 38px;
-    background: rgba(18, 18, 22, 0.72);
-    color: var(--md-sys-color-on-surface);
-    font: 500 1.45rem var(--app-font);
-    font-variation-settings: "ROND" 100;
+    max-width: 280px;
+    height: 74px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 37px;
+    background: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, transparent);
+    backdrop-filter: blur(12px);
+    color: var(--md-sys-color-on-secondary-container);
+    font: 620 1.42rem var(--app-font);
     cursor: pointer;
-    transition: transform 0.35s var(--mp-spring-spatial), border-radius 0.35s var(--mp-spring-spatial);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects);
+    animation: enter-up 0.6s var(--m3e-default-spatial) 0.12s both;
   }
-  #add:active { transform: scale(0.94); border-radius: 24px; }
+  #add::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s var(--m3e-fast-effects);
+  }
+  #add:hover::after { opacity: 0.08; }
+  #add:active::after { opacity: 0.14; }
+  #add:active {
+    transform: scale(0.94);
+    border-radius: var(--m3e-r-lg-inc);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+  #add:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 3px;
+  }
+  @keyframes enter-up {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .circle-btn { animation: none; }
+    body::before, .pulse-ring, .circle-btn .btn-bg, header, .stop-wrap, #add { animation: none; }
   }
 </style>
 </head>
 <body>
   <header>
+    <div class="badge">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a8.994 8.994 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+      <span>Hết giờ</span>
+    </div>
     <div id="lbl">Hết giờ hẹn!</div>
   </header>
-  <button type="button" id="stop" class="circle-btn" aria-label="Dừng hẹn giờ">
-    <div id="overtime">-00:00</div>
-    <div class="stop-square"></div>
-  </button>
+
+  <div class="stop-wrap">
+    <div class="pulse-ring" aria-hidden="true"></div>
+    <div class="pulse-ring r2" aria-hidden="true"></div>
+    <button type="button" id="stop" class="circle-btn" aria-label="Dừng hẹn giờ">
+      <i class="btn-bg" id="stop-bg"></i>
+      <div id="overtime">-00:00</div>
+      <div class="stop-square"></div>
+      <div class="stop-hint">Chạm để dừng</div>
+    </button>
+  </div>
+
   <button type="button" id="add">+1:00</button>
   <script>
+    window.__applyDynamicColors = c => {
+      if (!c || typeof c !== 'object') return;
+      const r = document.documentElement.style;
+      if (c.primary) r.setProperty('--md-sys-color-primary', c.primary);
+      if (c.onPrimary) r.setProperty('--md-sys-color-on-primary', c.onPrimary);
+      if (c.primaryContainer) r.setProperty('--md-sys-color-primary-container', c.primaryContainer);
+      if (c.onPrimaryContainer) r.setProperty('--md-sys-color-on-primary-container', c.onPrimaryContainer);
+      if (c.secondaryContainer) r.setProperty('--md-sys-color-secondary-container', c.secondaryContainer);
+      if (c.onSecondaryContainer) r.setProperty('--md-sys-color-on-secondary-container', c.onSecondaryContainer);
+      if (c.surface) r.setProperty('--md-sys-color-surface', c.surface);
+      if (c.surfaceHigh) r.setProperty('--md-sys-color-surface-high', c.surfaceHigh);
+      if (c.onSurface) r.setProperty('--md-sys-color-on-surface', c.onSurface);
+      if (c.onSurfaceVariant) r.setProperty('--md-sys-color-on-surface-variant', c.onSurfaceVariant);
+      if (c.accentGlow) r.setProperty('--accent-glow', c.accentGlow);
+    };
+
+    const bg = document.getElementById('stop-bg');
+    const shape = k => 'polygon(' + Array.from({ length: 144 }, (_, n) => {
+      const a = n / 144 * 2 * Math.PI, r = 46.5 + k * 3.5 * Math.cos(12 * a);
+      return (50 + r * Math.cos(a)).toFixed(2) + '% ' + (50 + r * Math.sin(a)).toFixed(2) + '%';
+    }).join() + ')';
+    bg.style.clipPath = shape(1);
+
+    const stopBtn = document.getElementById('stop');
+    stopBtn.onpointerdown = () => { bg.style.clipPath = shape(0); };
+    stopBtn.onpointerup = stopBtn.onpointercancel = () => { bg.style.clipPath = shape(1); };
+
     const params = new URLSearchParams(location.hash.slice(1));
     const lbl = params.get('label');
     const endAt = Number(params.get('endAt')) || Date.now();
@@ -121,7 +307,7 @@
     };
     tick();
     setInterval(tick, 250);
-    document.getElementById('stop').onclick = () => window.Ring?.stop();
+    stopBtn.onclick = () => window.Ring?.stop();
     document.getElementById('add').onclick = () => window.Ring?.addMinute();
     requestAnimationFrame(() => requestAnimationFrame(() => window.Ring?.ready()));
   </script>
