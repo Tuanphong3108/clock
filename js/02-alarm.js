@@ -915,20 +915,28 @@
     }, 1500);
   }
 
+  function isTimerActiveForLive(t) {
+    if (!t || t.expired) return false;
+    if (t.running) return true;
+    // Tạm dừng nhưng đã chạy được 1 lúc (khác mức ban đầu origMs) thì vẫn giữ Live Update
+    return t.remMs > 0 && t.remMs !== t.origMs;
+  }
+
   function syncTimerLiveNotif() {
-    const running = timers.filter(t => t.running).sort((a, b) => a.endAt - b.endAt);
-    if (running.length > 0) {
-      const next = running[0];
-      ClockBridge.updateTimerNotification(true, next.endAt, next.label, next.remMs);
-    } else if (timers.some(t => t.expired)) {
+    const active = timers
+      .filter(isTimerActiveForLive)
+      .sort((a, b) => (Number(b.running) - Number(a.running)) || ((a.endAt || 0) - (b.endAt || 0)));
+    if (active.length === 0) {
       ClockBridge.cancelTimerNotification();
-    } else if (timers.length > 0) {
-      const paused = timers[0];
-      if (paused.remMs > 0) ClockBridge.updateTimerNotification(false, 0, paused.label, paused.remMs);
-      else ClockBridge.cancelTimerNotification();
-    } else {
-      ClockBridge.cancelTimerNotification();
+      return;
     }
+    ClockBridge.syncTimerNotifications(active.map(t => ({
+      id: t.id,
+      running: !!t.running,
+      endAt: t.endAt || 0,
+      label: t.label,
+      remMs: Math.max(0, Math.round(t.remMs)),
+    })));
   }
 
   // Thao tác dùng chung cho thẻ trong app và nút trên thông báo Live Update
@@ -950,11 +958,12 @@
     if (t.running) t.endAt += 60000;
     saveTimers();
   }
-  // Bộ hẹn giờ mà thông báo Live Update đang hiển thị (cùng cách chọn với syncTimerLiveNotif)
+  // Bộ hẹn giờ mặc định khi APK cũ không gửi timerId
   const liveTimer = () => timers.filter(t => t.running).sort((a, b) => a.endAt - b.endAt)[0]
-    || (timers.some(t => t.expired) ? null : timers[0]);
-  window.__onLiveTimer = op => {
-    const t = liveTimer();
+    || timers.find(isTimerActiveForLive) || null;
+  window.__onLiveTimer = (op, id) => {
+    const numId = Number(id) || 0;
+    const t = numId > 0 ? timers.find(x => x.id === numId) : liveTimer();
     if (!t || t.expired) return;
     if (op === 'toggle') timerToggle(t);
     else if (op === 'reset') timerReset(t);
