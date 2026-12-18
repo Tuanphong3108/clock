@@ -1344,6 +1344,8 @@
     $('#sound-tab-sound').hidden = isMedia;
     $('#sound-tab-media').hidden = !isMedia;
     if (isMedia) stopPreview();
+    const sc = $('#sound-page .sound-scroll');
+    if (sc) sc.scrollTop = 0;
   }
   $$('.sound-tab').forEach(b => b.onclick = () => {
     ClockBridge.haptic('tick');
@@ -1356,9 +1358,9 @@
     soundPickCurrent = current;
     returnToAlarmSheet = !!fromAlarmSheet;
     $('#sound-page-title').textContent = title;
-    switchSoundTab('sound');
     renderSounds();
     $('#sound-page').hidden = false;
+    switchSoundTab('sound');
   }
   function closeSoundPicker() {
     stopPreview();
@@ -1583,7 +1585,12 @@
     return false;
   };
 
-  function openSettings() { syncSettingsUI(); $('#settings-page').hidden = false; }
+  function openSettings() {
+    syncSettingsUI();
+    $('#settings-page').hidden = false;
+    const sc = $('#settings-page .settings-scroll');
+    if (sc) sc.scrollTop = 0;
+  }
   $('#settings-back').onclick = () => { $('#settings-page').hidden = true; };
 
   function updateSetting(patch) {
