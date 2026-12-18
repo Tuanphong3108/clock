@@ -100,6 +100,9 @@
       }
       return null;
     },
+    setBackEnabled: on => {
+      if (A && typeof A.setBackEnabled === 'function') { try { A.setBackEnabled(!!on); } catch {} }
+    },
     mpInstalled: () => {
       if (A && typeof A.mpInstalled === 'function') { try { return !!A.mpInstalled(); } catch {} }
       return true;

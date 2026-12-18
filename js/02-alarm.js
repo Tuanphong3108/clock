@@ -345,7 +345,7 @@
     Object.defineProperty(el, 'hidden', {
       configurable: true,
       get() { return this.hasAttribute('hidden'); },
-      set(v) { if (v) this.setAttribute('hidden', ''); else { cancelClose(this); this.removeAttribute('hidden'); } },
+      set(v) { if (v) this.setAttribute('hidden', ''); else { cancelClose(this); this.removeAttribute('hidden'); } if (window.__syncBack) window.__syncBack(); },
     });
   });
 
@@ -401,6 +401,7 @@
   };
   function switchTab(tab) {
     currentTab = tab;
+    if (window.__syncBack) setTimeout(window.__syncBack, 0);
     ClockBridge.haptic('tick');
     $('#page-title').textContent = TAB_TITLES[tab];
     $$('.tab-view').forEach(v => { v.hidden = v.id !== 'view-' + tab; });
@@ -2243,6 +2244,86 @@
     renderAlarms();
   };
   // Android hardware back -> lùi từng lớp trong WebView
+  // ----- Dự đoán cử chỉ quay lại: lớp trên cùng co lại và dịch theo tay, thả tay thì đóng tiếp từ đúng trạng thái đó -----
+  function backSurface() {
+    const pick = (sel, kind, inner) => { const el = $(sel); return el && !el.hidden && !el.classList.contains('closing') ? { el, kind, tgt: inner ? el.querySelector(inner) : el } : null; };
+    return pick('#c-dialog-overlay', 'dialog', '.c-dialog') || pick('#time-picker-overlay', 'dialog', '.c-dialog')
+      || pick('#city-search-page', 'page') || pick('#sound-page', 'page') || pick('#alarm-sheet', 'sheet', '.c-sheet')
+      || pick('#timer-sheet', 'sheet', '.c-sheet') || pick('#settings-page', 'page');
+  }
+  let bk = null;
+  function bkClear(b) {
+    if (!b) return;
+    ['transform', 'transformOrigin', 'borderRadius', 'opacity', 'transition', 'willChange', 'animation', 'overflow'].forEach(k => { b.tgt.style[k] = ''; b.el.style[k] = ''; });
+    ['--bk-from', '--bk-dir', '--bk-op'].forEach(k => { b.tgt.style.removeProperty(k); b.el.style.removeProperty(k); });
+  }
+  function bkApply(b, p, edge) {
+    const dir = edge === 1 ? -1 : 1;           // vuốt từ mép phải: nội dung dịch sang trái
+    if (b.kind === 'page') {
+      const x = dir * p * innerWidth * 0.07, sc = 1 - 0.1 * p;
+      b.tgt.style.transform = `translateX(${x}px) scale(${sc})`;
+      b.tgt.style.borderRadius = `${Math.round(32 * Math.min(1, p * 3))}px`;
+      b.tgt.style.overflow = 'hidden';
+    } else if (b.kind === 'sheet') {
+      b.tgt.style.transform = `translateY(${p * 3}%) scale(${1 - 0.12 * p})`;   // thu nhỏ dần quanh đáy
+      b.el.style.opacity = String(1 - 0.5 * p);
+    } else {
+      b.tgt.style.transform = `scale(${1 - 0.1 * p})`;
+      b.tgt.style.opacity = String(1 - 0.35 * p);
+    }
+  }
+  window.__backStart = edge => {
+    bkClear(bk);
+    const t = backSurface();
+    bk = t ? { ...t, edge } : null;
+    if (!bk) return;
+    bk.tgt.style.transition = 'none'; bk.tgt.style.animation = 'none'; bk.tgt.style.willChange = 'transform, opacity';
+    bk.tgt.style.transformOrigin = bk.kind === 'sheet' ? '50% 100%' : '50% 50%';
+    if (bk.kind === 'sheet') bk.el.style.transition = 'none';
+  };
+  window.__backProg = (p, edge) => { if (bk) bkApply(bk, p, edge); };
+  window.__backCancel = () => {
+    const b = bk; bk = null;
+    if (!b) return;
+    b.tgt.style.transition = 'transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.25s, border-radius 0.25s';
+    b.el.style.transition = 'opacity 0.25s';
+    b.tgt.style.transform = ''; b.tgt.style.opacity = ''; b.tgt.style.borderRadius = ''; b.el.style.opacity = '';
+    setTimeout(() => bkClear(b), 280);
+  };
+  window.__backCommit = () => {
+    const b = bk; bk = null;
+    if (b) {
+      // đóng tiếp từ đúng tư thế hiện tại (CSS .closing đọc --bk-from), hướng trượt theo mép vuốt
+      const cs = b.tgt.style;
+      const from = cs.transform || '';
+      const op = cs.opacity || b.el.style.opacity || '';
+      b.tgt.style.animation = ''; b.tgt.style.transition = '';
+      if (from) b.tgt.style.setProperty('--bk-from', from);
+      if (op) { b.tgt.style.setProperty('--bk-op', op); b.el.style.setProperty('--bk-op', op); }
+      b.tgt.style.setProperty('--bk-dir', b.edge === 1 ? '-1' : '1');
+      cs.transform = ''; cs.opacity = ''; b.el.style.opacity = ''; b.el.style.transition = '';
+      setTimeout(() => bkClear(b), 400);
+    }
+    return window.__handleBack();
+  };
+  // Báo native khi có/không còn lớp để Back đóng (để hệ thống tự lo animation về Home ở màn hình chính)
+  let backState = null;
+  function syncBack() {
+    const has = !!backSurface() || !$('#popup-menu').hidden || currentTab !== 'alarm';
+    if (has !== backState) { backState = has; ClockBridge.setBackEnabled(has); }
+  }
+  window.__syncBack = syncBack;
+  ['#popup-menu'].forEach(sel => {
+    const el = $(sel);
+    if (!el) return;
+    Object.defineProperty(el, 'hidden', {
+      configurable: true,
+      get() { return this.hasAttribute('hidden'); },
+      set(v) { if (v) this.setAttribute('hidden', ''); else this.removeAttribute('hidden'); syncBack(); },
+    });
+  });
+
+  setTimeout(syncBack, 0);
   window.__handleBack = () => {
     if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
     if (!$('#time-picker-overlay').hidden) { closeCustomTimePicker(); return true; }

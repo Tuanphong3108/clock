@@ -1533,14 +1533,14 @@ html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
 
 /* ===== Animation khi đóng (Back / nút đóng): sheet trượt xuống, trang trượt sang phải, hộp thoại zoom-out ===== */
 .subpage.closing { animation: slidePageOut 0.26s cubic-bezier(0.3, 0, 0.8, 0.15) forwards; pointer-events: none; }
-@keyframes slidePageOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0.6; } }
+@keyframes slidePageOut { from { transform: var(--bk-from, translateX(0)); opacity: 1; } to { transform: translateX(calc(var(--bk-dir, 1) * 100%)); opacity: 0.6; } }
 .c-overlay.closing { animation: fadeOut 0.24s ease forwards; pointer-events: none; }
-@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fadeOut { from { opacity: var(--bk-op, 1); } to { opacity: 0; } }
 .c-overlay.sheet.closing { animation: fadeOut 0.28s ease forwards; }
 .c-overlay.sheet.closing .c-sheet { animation: sheetDown 0.28s cubic-bezier(0.3, 0, 0.8, 0.15) forwards; }
-@keyframes sheetDown { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes sheetDown { from { transform: var(--bk-from, translateY(0)); } to { transform: translateY(100%); } }
 .c-overlay:not(.sheet).closing .c-dialog { animation: dlgZoomOut 0.2s cubic-bezier(0.3, 0, 0.8, 0.15) forwards; }
-@keyframes dlgZoomOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.88); } }
+@keyframes dlgZoomOut { from { opacity: var(--bk-op, 1); transform: var(--bk-from, scale(1)); } to { opacity: 0; transform: scale(0.88); } }
 @media (prefers-reduced-motion: reduce) {
   .subpage.closing, .c-overlay.closing, .c-overlay.sheet.closing .c-sheet, .c-overlay:not(.sheet).closing .c-dialog { animation-duration: 0.01s; }
 }

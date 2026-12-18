@@ -143,10 +143,8 @@ public class MainActivity extends Activity {
         captureOpenTabIntent(getIntent());
         AlarmScheduler.rescheduleAll(this);
         // targetSdk 36+: predictive back bật mặc định, hệ thống không còn gọi onBackPressed()
-        if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
-        }
+        // Chỉ đăng ký callback khi web báo còn lớp để đóng (sheet/trang/hộp thoại/tab khác); ở màn hình chính để hệ thống tự chạy animation về Home
+        if (Build.VERSION.SDK_INT >= 33) backCallback = makeBackCallback();
 
         if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -190,6 +188,43 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() { handleBack(); } // Android 12L trở xuống
+
+    // ----- Dự đoán cử chỉ quay lại (Android 14+): chuyển tiến độ vuốt sang web để lớp trên cùng co lại theo tay -----
+    private android.window.OnBackInvokedCallback backCallback;
+    private boolean backOn;
+
+    private void js(String code) { if (web != null) web.evaluateJavascript(code, null); }
+
+    private android.window.OnBackInvokedCallback makeBackCallback() {
+        if (Build.VERSION.SDK_INT >= 34) {
+            return new android.window.OnBackAnimationCallback() {
+                @Override public void onBackStarted(android.window.BackEvent e) {
+                    js("window.__backStart&&window.__backStart(" + e.getSwipeEdge() + ")");
+                }
+                @Override public void onBackProgressed(android.window.BackEvent e) {
+                    js("window.__backProg&&window.__backProg(" + e.getProgress() + "," + e.getSwipeEdge() + ")");
+                }
+                @Override public void onBackCancelled() { js("window.__backCancel&&window.__backCancel()"); }
+                @Override public void onBackInvoked() { commitBack(); }
+            };
+        }
+        return this::handleBack;
+    }
+
+    private void commitBack() {
+        if (web == null) { finish(); return; }
+        web.evaluateJavascript("window.__backCommit ? window.__backCommit() : false", value -> {
+            if (!"true".equals(value)) finish();
+        });
+    }
+
+    private void applyBackEnabled(boolean on) {
+        if (Build.VERSION.SDK_INT < 33 || backCallback == null || on == backOn) return;
+        backOn = on;
+        android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        if (on) d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        else d.unregisterOnBackInvokedCallback(backCallback);
+    }
 
     private void handleBack() {
         if (web == null) { finish(); return; }
@@ -428,6 +463,10 @@ public class MainActivity extends Activity {
             });
         }
         /** Thư viện Media Player đã chia sẻ (JSON) hoặc "" nếu chưa cài / chưa mở / lỗi. */
+        /** Web báo còn lớp để đóng bằng Back hay không; quyết định có đăng ký callback dự đoán cử chỉ quay lại. */
+        @JavascriptInterface public void setBackEnabled(boolean on) {
+            runOnUiThread(() -> applyBackEnabled(on));
+        }
         @JavascriptInterface public boolean mpInstalled() {
             try { getPackageManager().getPackageInfo("com.tuanphong.mediaplayer", 0); return true; } catch (Exception e) { return false; }
         }

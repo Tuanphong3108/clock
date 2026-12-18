@@ -1,3 +1,4 @@
 # Phiên bản mới
 
-- Widget đồng hồ số, xếp chồng: nền lấp đầy toàn bộ khung widget khi kéo giãn, không còn chừa khoảng trống hai bên hay trên dưới. Widget cũng nhận đúng kích thước khi xoay ngang.
+- **Dự đoán cử chỉ quay lại** (Android 14 trở lên): vuốt Back thì màn hình Cài đặt, chọn chuông, tìm thành phố co lại và dịch theo hướng tay; bottom sheet thu nhỏ dần rồi trượt xuống khi thả; hộp thoại zoom-out theo tay. Vuốt dở rồi thả ra thì quay về như cũ.
+- Ở màn hình chính, Back vẫn dùng animation về Home của hệ thống.
