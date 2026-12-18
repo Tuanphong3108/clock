@@ -175,11 +175,15 @@ final class AlarmScheduler {
         }
     }
     static synchronized void snooze(Context c, int id) {
+        snooze(c, id, getSnoozeMs(c));
+    }
+    static synchronized void snooze(Context c, int id, long durationMs) {
         JSONArray a = all(c);
+        long safeMs = durationMs >= 60_000L && durationMs <= 3600_000L ? durationMs : getSnoozeMs(c);
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
             if (o.optInt("id") != id) continue;
-            long at = System.currentTimeMillis() + getSnoozeMs(c);
+            long at = System.currentTimeMillis() + safeMs;
             try {
                 o.put("snoozeAt", at);
                 o.put("enabled", true); // báo thức 1 lần vẫn bật trong app khi đang hoãn
