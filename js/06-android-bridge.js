@@ -112,6 +112,7 @@
       if (A && typeof A.saveMpSource === 'function') { try { A.saveMpSource(String(id), JSON.stringify(src)); return true; } catch {} }
       return false;
     },
+    mpCoverUrl: path => path ? 'https://appassets.androidplatform.net/__mpcover/?p=' + encodeURIComponent(String(path)) : '',
     getDefaultSoundTitle: kind => {
       if (A && typeof A.getDefaultSoundTitle === 'function') {
         try { return String(A.getDefaultSoundTitle(String(kind || 'alarm')) || '').trim(); } catch {}
