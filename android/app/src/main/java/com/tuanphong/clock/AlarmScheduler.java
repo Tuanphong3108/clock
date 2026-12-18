@@ -254,7 +254,7 @@ final class AlarmScheduler {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder nb = new NotificationCompat.Builder(c, UPCOMING_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_clock)
-                .setContentTitle("Báo thức sắp reo")
+                .setContentTitle("Chuông báo sắp tới")
                 .setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
