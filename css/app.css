@@ -606,12 +606,13 @@ html, body {
   transition: transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-fast-spatial);
 }
 .mini-circle-btn:active { transform: scale(0.9); border-radius: 12px; }
-.sw-laps-row { display: flex; gap: 8px; overflow-x: auto; scroll-behavior: smooth; padding-bottom: 4px; scrollbar-width: none; }
+.sw-laps-row { display: flex; gap: 8px; overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x proximity; padding-bottom: 4px; scrollbar-width: none; }
 .sw-laps-row::-webkit-scrollbar { display: none; }
 .lap-card {
-  flex: none;
-  min-width: 112px;
-  padding: 14px 14px;
+  flex: 0 0 calc((100% - 16px) / 3);
+  min-width: 96px;
+  scroll-snap-align: start;
+  padding: 14px 8px;
   border-radius: 22px;
   background: var(--md-sys-color-surface-card);
   border: 1px solid var(--md-sys-color-outline-variant);
