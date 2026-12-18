@@ -1,4 +1,3 @@
 # Phiên bản mới
 
-- **Màn hình khởi động** giống Media Player: chữ "Đồng hồ", "By Phong VN" và loading indicator, tải xong thì trượt lên rồi mờ dần.
-- Tên hiển thị của app đổi từ "Clock" thành "Đồng hồ".
+- Thanh tiêu đề và thanh điều hướng được tách khỏi vùng cuộn, nên kéo xuống cuối danh sách không còn bị giãn theo.

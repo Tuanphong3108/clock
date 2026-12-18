@@ -1483,6 +1483,21 @@ input.tp-box:focus {
 .m3e-group > .sound-row:active { border-radius: 16px; }
 .m3e-group > .sound-row.selected { border-radius: 22px; }
 
+/* ===== Tách thanh tiêu đề / điều hướng khỏi vùng cuộn =====
+   Trước đây cả trang cuộn nên Android 12+ kéo giãn (stretch overscroll) luôn thanh trên và thanh dưới khi kéo tới cuối.
+   Giờ trang cố định, chỉ <main class="tab-views"> cuộn, và overscroll không lan ra ngoài. */
+html, body { height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavior: none; }
+.app-shell { height: 100dvh; min-height: 0; padding: 0 16px; display: flex; flex-direction: column; }
+.app-shell > .top-bar { flex: none; position: relative; margin-bottom: 0; }
+.app-shell > .info-banner, .app-shell > .update-banner { flex: none; }
+.app-shell > .tab-views {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  margin: 0 -16px; padding: 8px 16px calc(112px + var(--safe-bottom));
+  scrollbar-width: none;
+}
+.app-shell > .tab-views::-webkit-scrollbar { display: none; }
+
 /* ===== Splash (giống Media Player) ===== */
 #loading-overlay {
   position: fixed; inset: 0; background: var(--md-sys-color-surface);
