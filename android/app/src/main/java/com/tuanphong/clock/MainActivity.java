@@ -46,7 +46,8 @@ public class MainActivity extends Activity {
     private static final int NOTIF_ID_STOPWATCH = 100;
     private static final int NOTIF_ID_TIMER = 101;
     private static final int NOTIF_ID_TIMER_BASE = 2000;
-    private static final String ACTION_LIVE = "com.tuanphong.clock.LIVE_ACTION";
+    static final String ACTION_LIVE = "com.tuanphong.clock.LIVE_ACTION";
+    private static volatile MainActivity instance;
     private final java.util.Set<Integer> activeTimerNotifIds = new java.util.HashSet<>();
     private BroadcastReceiver liveActionReceiver;
 
@@ -61,6 +62,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        instance = this;
         audioManager = getSystemService(AudioManager.class);
         notificationManager = getSystemService(NotificationManager.class);
         ensureLiveChannel();
@@ -140,11 +142,11 @@ public class MainActivity extends Activity {
 
         liveActionReceiver = new BroadcastReceiver() {
             @Override public void onReceive(Context context, Intent intent) {
-                String target = intent.getStringExtra("target"), op = intent.getStringExtra("op");
-                int timerId = intent.getIntExtra("timerId", 0);
-                if (target == null || op == null || !op.matches("toggle|reset|add")) return;
-                if ("stopwatch".equals(target)) evalJs("window.__onLiveStopwatch && window.__onLiveStopwatch('" + op + "')");
-                else if ("timer".equals(target)) evalJs("window.__onLiveTimer && window.__onLiveTimer('" + op + "', " + timerId + ")");
+                dispatchLiveAction(
+                        intent.getStringExtra("target"),
+                        intent.getStringExtra("op"),
+                        intent.getIntExtra("timerId", 0)
+                );
             }
         };
         ContextCompat.registerReceiver(this, liveActionReceiver, new IntentFilter(ACTION_LIVE), ContextCompat.RECEIVER_NOT_EXPORTED);
@@ -202,8 +204,23 @@ public class MainActivity extends Activity {
         if (alarmChangedReceiver != null) {
             try { unregisterReceiver(alarmChangedReceiver); } catch (Exception ignored) {}
         }
+        if (instance == this) instance = null;
         if (web != null) web.destroy();
         super.onDestroy();
+    }
+
+    static boolean dispatchLiveAction(String target, String op, int timerId) {
+        MainActivity act = instance;
+        if (act == null || target == null || op == null || !op.matches("toggle|reset|add")) return false;
+        if ("stopwatch".equals(target)) {
+            act.evalJs("window.__onLiveStopwatch && window.__onLiveStopwatch('" + op + "')");
+            return true;
+        }
+        if ("timer".equals(target)) {
+            act.evalJs("window.__onLiveTimer && window.__onLiveTimer('" + op + "', " + timerId + ")");
+            return true;
+        }
+        return false;
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -276,7 +293,8 @@ public class MainActivity extends Activity {
     }
 
     private PendingIntent liveActionIntent(String target, String op, int timerId, int reqCode) {
-        Intent i = new Intent(ACTION_LIVE).setPackage(getPackageName())
+        Intent i = new Intent(this, AlarmReceiver.class)
+                .setAction(ACTION_LIVE)
                 .putExtra("target", target).putExtra("op", op).putExtra("timerId", timerId);
         return PendingIntent.getBroadcast(this, reqCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
