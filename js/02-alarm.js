@@ -852,9 +852,37 @@
   };
 
   // --- TAB 3: TIMER ---
+  const TIMERS_STORAGE_KEY = 'clock-timers';
+  function saveTimers() {
+    writeJson(TIMERS_STORAGE_KEY, timers);
+  }
+  function loadTimers() {
+    const saved = readJson(TIMERS_STORAGE_KEY, []);
+    if (!Array.isArray(saved)) return [];
+    const now = Date.now();
+    return saved
+      .filter(t => t && typeof t === 'object' && Number(t.origMs) > 0)
+      .map((t, idx) => {
+        const origMs = Number(t.origMs);
+        const totalMs = Math.max(origMs, Number(t.totalMs) || origMs);
+        const endAt = Number(t.endAt) || 0;
+        let remMs = Number.isFinite(Number(t.remMs)) ? Number(t.remMs) : origMs;
+        if (t.expired && endAt > 0) {
+          return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs: endAt - now, running: false, expired: true, endAt };
+        }
+        if (t.running && endAt > 0) {
+          remMs = endAt - now;
+          if (remMs <= 0) {
+            return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs, running: false, expired: true, endAt };
+          }
+          return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs, running: true, expired: false, endAt };
+        }
+        return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs: Math.max(0, remMs), running: false, expired: false, endAt: 0 };
+      });
+  }
   let timerDigits = '';
-  let timers = [];
-  let timerNextId = 1;
+  let timers = loadTimers();
+  let timerNextId = timers.reduce((m, t) => Math.max(m, (Number(t.id) || 0) + 1), 1);
   let timerBeepLoop = null;
 
   function stopWebTimerBeepLoop() {
@@ -902,16 +930,20 @@
   function timerToggle(t) {
     t.running = !t.running;
     if (t.running) t.endAt = Date.now() + t.remMs;
+    saveTimers();
   }
   function timerReset(t) {
     t.running = false;
     t.totalMs = t.origMs;
     t.remMs = t.origMs;
+    t.endAt = 0;
+    saveTimers();
   }
   function timerAddMin(t) {
     t.totalMs += 60000;
     t.remMs += 60000;
     if (t.running) t.endAt += 60000;
+    saveTimers();
   }
   // Bộ hẹn giờ mà thông báo Live Update đang hiển thị (cùng cách chọn với syncTimerLiveNotif)
   const liveTimer = () => timers.filter(t => t.running).sort((a, b) => a.endAt - b.endAt)[0]
@@ -981,6 +1013,7 @@
   function startTimer(totalSec) {
     const label = totalSec >= 3600 ? `Hẹn giờ ${Math.round(totalSec / 3600)} giờ` : `Bộ hẹn giờ ${Math.round(totalSec / 60) || totalSec} ${totalSec >= 60 ? 'phút' : 'giây'}`;
     timers.push({ id: timerNextId++, label, origMs: totalSec * 1000, totalMs: totalSec * 1000, remMs: totalSec * 1000, running: true, endAt: Date.now() + totalSec * 1000 });
+    saveTimers();
     closeTimerSheet();
     $('#timer-running-view').hidden = false;
     if (currentTab === 'timer') $('#fab').hidden = false;
@@ -1004,6 +1037,9 @@
       if (currentTab === 'timer') $('#fab').hidden = true;
       return;
     }
+    if ($('#timer-sheet').hidden) $('#timer-input-view').hidden = true;
+    $('#timer-running-view').hidden = false;
+    if (currentTab === 'timer') $('#fab').hidden = false;
     const r = 98, circ = 2 * Math.PI * r;
     $('#timer-running-view').replaceChildren(...timers.map(t => {
       const card = document.createElement('div');
@@ -1016,6 +1052,7 @@
         ClockBridge.haptic('tick');
         openPromptDialog('Đổi tên bộ hẹn giờ', t.label, 'Nhập tên...', val => {
           t.label = val || t.label;
+          saveTimers();
           renderTimers();
           syncTimerLiveNotif();
         });
@@ -1023,6 +1060,7 @@
       head.lastElementChild.onclick = () => {
         ClockBridge.haptic('tick');
         timers = timers.filter(x => x.id !== t.id);
+        saveTimers();
         stopExpiredTimerAlertIfNone();
         renderTimers();
         syncTimerLiveNotif();
@@ -1043,6 +1081,8 @@
           t.running = false;
           t.totalMs = t.origMs;
           t.remMs = t.origMs;
+          t.endAt = 0;
+          saveTimers();
           stopExpiredTimerAlertIfNone();
           renderTimers();
           syncTimerLiveNotif();
@@ -1059,6 +1099,7 @@
           t.totalMs = 60000;
           t.remMs = 60000;
           t.endAt = Date.now() + 60000;
+          saveTimers();
           stopExpiredTimerAlertIfNone();
           renderTimers();
           syncTimerLiveNotif();
@@ -1140,6 +1181,7 @@
     t.totalMs = 60000;
     t.remMs = 60000;
     t.endAt = Date.now() + 60000;
+    saveTimers();
     stopExpiredTimerAlertIfNone();
     renderTimers();
     syncTimerLiveNotif();
@@ -1153,8 +1195,10 @@
         t.running = false;
         t.totalMs = t.origMs;
         t.remMs = t.origMs;
+        t.endAt = 0;
       }
     });
+    saveTimers();
     stopWebTimerBeepLoop();
     stopPreview();
     renderTimers();
@@ -1564,7 +1608,10 @@
       }
     });
     if (dirtyTimer && currentTab === 'timer') renderTimers();
-    if (finishedTimer) syncTimerLiveNotif();
+    if (finishedTimer) {
+      saveTimers();
+      syncTimerLiveNotif();
+    }
   }, 100);
 
   // Init
@@ -1573,6 +1620,8 @@
   syncLowVolumeCard();
   renderWorld();
   paintTimerInput();
+  renderTimers();
+  if (timers.length) syncTimerLiveNotif();
   renderSwControls();
   setTimeout(() => checkForUpdates(false), 1500);
 })();
