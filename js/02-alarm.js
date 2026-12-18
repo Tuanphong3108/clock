@@ -152,7 +152,12 @@
   }
   let previewAudio = null;
   let previewUrl = null;
+  let previewStopTimer = null;
   function stopPreview() {
+    if (previewStopTimer) {
+      clearTimeout(previewStopTimer);
+      previewStopTimer = null;
+    }
     if (ClockBridge.isAndroid) ClockBridge.stopAudioPreview();
     if (previewAudio) {
       try { previewAudio.pause(); previewAudio.src = ''; } catch {}
@@ -163,13 +168,21 @@
       previewUrl = null;
     }
   }
-  async function playSoundById(id, maxMs = 4500) {
+  async function playSoundById(id, maxMs = 30000) {
     stopPreview();
-    if (id === 'silent') return false;
-    if (id && /^(custom|stock)_/.test(id)) {
+    if (!id || id === 'silent') return false;
+    if (id === 'default') {
+      if (ClockBridge.isAndroid) {
+        const ok = ClockBridge.previewCustomAudio('default');
+        if (ok && maxMs > 0) previewStopTimer = setTimeout(stopPreview, maxMs);
+        return ok;
+      }
+      return false;
+    }
+    if (/^(custom|stock)_/.test(id)) {
       if (ClockBridge.isAndroid) {
         const ok = ClockBridge.previewCustomAudio(id);
-        if (ok && maxMs > 0) setTimeout(stopPreview, maxMs);
+        if (ok && maxMs > 0) previewStopTimer = setTimeout(stopPreview, maxMs);
         return ok;
       }
       try {
@@ -183,21 +196,29 @@
         }
         previewAudio.volume = Math.max(0.05, Math.min(1, ClockBridge.getAlarmVolume() / Math.max(1, ClockBridge.getAlarmMaxVolume())));
         await previewAudio.play();
-        if (maxMs > 0) setTimeout(stopPreview, maxMs);
+        if (maxMs > 0) previewStopTimer = setTimeout(stopPreview, maxMs);
         return true;
       } catch { return false; }
     }
     return false;
   }
 
+  function defaultSoundDisplayName(kind = 'alarm') {
+    const raw = ClockBridge.getDefaultSoundTitle(kind);
+    if (!raw) return 'Mặc định';
+    const short = raw.length > 24 ? raw.slice(0, 23).trimEnd() + '…' : raw;
+    return `Mặc định (${short})`;
+  }
+
   // --- Helpers ---
   const pad = n => String(n).padStart(2, '0');
   const fmtTime = (h, m) => `${pad(h)}:${pad(m)}`;
-  const soundName = id => {
+  const soundName = (id, kind = 'alarm') => {
+    if (!id || id === 'default') return defaultSoundDisplayName(kind);
     const c = customSounds.find(x => x.id === id);
     if (c) return c.name;
     const d = [...DEVICE_SOUNDS, ...STOCK_SOUNDS.alarm, ...STOCK_SOUNDS.timer].find(x => x.id === id);
-    return d ? d.name : 'Mặc định';
+    return d ? d.name : defaultSoundDisplayName(kind);
   };
   let toastTimer = null;
   function toast(msg) {
@@ -1312,12 +1333,29 @@
 
   // --- SOUND PICKER ---
   let soundPickCb = null, soundPickCurrent = 'default', soundPickKind = 'alarm';
+  function switchSoundTab(tab) {
+    const isMedia = tab === 'media';
+    $$('.sound-tab').forEach(b => {
+      const active = b.dataset.stab === tab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    $('#sound-tab-sound').hidden = isMedia;
+    $('#sound-tab-media').hidden = !isMedia;
+    if (isMedia) stopPreview();
+  }
+  $$('.sound-tab').forEach(b => b.onclick = () => {
+    ClockBridge.haptic('tick');
+    switchSoundTab(b.dataset.stab);
+  });
+
   function openSoundPicker(title, current, cb, fromAlarmSheet = false) {
     soundPickKind = fromAlarmSheet ? 'alarm' : 'timer';
     soundPickCb = cb;
     soundPickCurrent = current;
     returnToAlarmSheet = !!fromAlarmSheet;
     $('#sound-page-title').textContent = title;
+    switchSoundTab('sound');
     renderSounds();
     $('#sound-page').hidden = false;
   }
@@ -1381,14 +1419,18 @@
         soundPickCurrent = id;
         if (soundPickCb) soundPickCb(id);
         renderSounds();
-        // Có nghe thử thì giữ trang mở; đóng ngay sẽ tắt luôn tiếng preview
-        if (/^(custom|stock)_/.test(id)) playSoundById(id, 4000);
-        else closeSoundPicker();
+        // Ở lại trang chọn âm thanh: Im lặng thì dừng phát, còn lại phát preview 30s
+        if (id === 'silent') stopPreview();
+        else playSoundById(id, 30000);
       };
       return row;
     };
+    const devList = [...DEVICE_SOUNDS, ...STOCK_SOUNDS[soundPickKind]].map(s => ({
+      ...s,
+      name: s.id === 'default' ? defaultSoundDisplayName(soundPickKind) : s.name,
+    }));
     $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.name, true)));
-    $('#sound-device-list').replaceChildren(...[...DEVICE_SOUNDS, ...STOCK_SOUNDS[soundPickKind]].map(s => mkRow(s.id, s.name, false)));
+    $('#sound-device-list').replaceChildren(...devList.map(s => mkRow(s.id, s.name, false)));
   }
   $('#sound-back').onclick = closeSoundPicker;
   $('#sound-add-btn').onclick = () => {
