@@ -1280,7 +1280,11 @@
 
   function startTimer(totalSec) {
     const newId = timerNextId++;
-    const label = totalSec >= 3600 ? `Hẹn giờ ${Math.round(totalSec / 3600)} giờ` : `Bộ hẹn giờ ${Math.round(totalSec / 60) || totalSec} ${totalSec >= 60 ? 'phút' : 'giây'}`;
+    const label = totalSec < 60
+      ? `Bộ hẹn giờ ${totalSec} giây`
+      : totalSec >= 3600
+        ? `Hẹn giờ ${Math.round(totalSec / 3600)} giờ`
+        : `Bộ hẹn giờ ${Math.round(totalSec / 60)} phút`;
     timers.push({ id: newId, label, origMs: totalSec * 1000, totalMs: totalSec * 1000, remMs: totalSec * 1000, running: true, endAt: Date.now() + totalSec * 1000 });
     saveTimers();
     closeTimerSheet();
