@@ -45,7 +45,9 @@ public class MainActivity extends Activity {
     private static final String LIVE_CHANNEL_ID = "live_timers";
     private static final int NOTIF_ID_STOPWATCH = 100;
     private static final int NOTIF_ID_TIMER = 101;
+    private static final int NOTIF_ID_TIMER_BASE = 2000;
     private static final String ACTION_LIVE = "com.tuanphong.clock.LIVE_ACTION";
+    private final java.util.Set<Integer> activeTimerNotifIds = new java.util.HashSet<>();
     private BroadcastReceiver liveActionReceiver;
 
     private WebView web;
@@ -139,9 +141,10 @@ public class MainActivity extends Activity {
         liveActionReceiver = new BroadcastReceiver() {
             @Override public void onReceive(Context context, Intent intent) {
                 String target = intent.getStringExtra("target"), op = intent.getStringExtra("op");
+                int timerId = intent.getIntExtra("timerId", 0);
                 if (target == null || op == null || !op.matches("toggle|reset|add")) return;
                 if ("stopwatch".equals(target)) evalJs("window.__onLiveStopwatch && window.__onLiveStopwatch('" + op + "')");
-                else if ("timer".equals(target)) evalJs("window.__onLiveTimer && window.__onLiveTimer('" + op + "')");
+                else if ("timer".equals(target)) evalJs("window.__onLiveTimer && window.__onLiveTimer('" + op + "', " + timerId + ")");
             }
         };
         ContextCompat.registerReceiver(this, liveActionReceiver, new IntentFilter(ACTION_LIVE), ContextCompat.RECEIVER_NOT_EXPORTED);
@@ -187,7 +190,14 @@ public class MainActivity extends Activity {
         }
         // Trạng thái bộ đếm nằm trong WebView, đóng app là mất: bỏ thông báo để nút bấm không thành nút chết
         if (notificationManager != null) {
-            try { notificationManager.cancel(NOTIF_ID_STOPWATCH); notificationManager.cancel(NOTIF_ID_TIMER); } catch (Exception ignored) {}
+            try {
+                notificationManager.cancel(NOTIF_ID_STOPWATCH);
+                notificationManager.cancel(NOTIF_ID_TIMER);
+                synchronized (activeTimerNotifIds) {
+                    for (int nid : activeTimerNotifIds) notificationManager.cancel(nid);
+                    activeTimerNotifIds.clear();
+                }
+            } catch (Exception ignored) {}
         }
         if (alarmChangedReceiver != null) {
             try { unregisterReceiver(alarmChangedReceiver); } catch (Exception ignored) {}
@@ -261,7 +271,12 @@ public class MainActivity extends Activity {
     }
 
     private PendingIntent liveActionIntent(String target, String op, int reqCode) {
-        Intent i = new Intent(ACTION_LIVE).setPackage(getPackageName()).putExtra("target", target).putExtra("op", op);
+        return liveActionIntent(target, op, 0, reqCode);
+    }
+
+    private PendingIntent liveActionIntent(String target, String op, int timerId, int reqCode) {
+        Intent i = new Intent(ACTION_LIVE).setPackage(getPackageName())
+                .putExtra("target", target).putExtra("op", op).putExtra("timerId", timerId);
         return PendingIntent.getBroadcast(this, reqCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -479,11 +494,10 @@ public class MainActivity extends Activity {
             }
         }
 
-        // Live Updates (Cảnh báo trực tiếp) cho Hẹn giờ
-        @JavascriptInterface public void updateTimerNotification(boolean running, long endEpochMs, String label, long remainingMs) {
-            if (notificationManager == null) return;
-            ensureLiveChannel();
+        private void postTimerNotif(int notifId, int timerId, boolean running, long endEpochMs, String label, long remainingMs) {
             String title = (label == null || label.isEmpty()) ? "Hẹn giờ" : label;
+            int slot = Math.abs(timerId) % 500;
+            int rcBase = timerId > 0 ? (4200 + slot * 3) : 420;
             Notification.Builder nb = new Notification.Builder(MainActivity.this, LIVE_CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_clock)
                     .setContentTitle(title)
@@ -492,22 +506,70 @@ public class MainActivity extends Activity {
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setVisibility(Notification.VISIBILITY_PUBLIC)
-                    .setContentIntent(openAppIntent(NOTIF_ID_TIMER))
-                    .addAction(0, "+1:00", liveActionIntent("timer", "add", 420))
-                    .addAction(0, running ? "Tạm dừng" : "Tiếp tục", liveActionIntent("timer", "toggle", 421))
-                    .addAction(0, "Đặt lại", liveActionIntent("timer", "reset", 422));
+                    .setContentIntent(openAppIntent(notifId))
+                    .addAction(0, "+1:00", liveActionIntent("timer", "add", timerId, rcBase))
+                    .addAction(0, running ? "Tạm dừng" : "Tiếp tục", liveActionIntent("timer", "toggle", timerId, rcBase + 1))
+                    .addAction(0, "Đặt lại", liveActionIntent("timer", "reset", timerId, rcBase + 2));
             if (running) {
                 nb.setWhen(endEpochMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true);
             } else {
                 nb.setShowWhen(false).setUsesChronometer(false);
             }
-            applyPromotedOngoing(nb, running ? "Hẹn giờ" : formatDuration(remainingMs));
-            try { notificationManager.notify(NOTIF_ID_TIMER, nb.build()); } catch (Exception ignored) {}
+            applyPromotedOngoing(nb, running ? title : formatDuration(remainingMs));
+            try { notificationManager.notify(notifId, nb.build()); } catch (Exception ignored) {}
+        }
+
+        // Live Updates (Cảnh báo trực tiếp) cho nhiều bộ hẹn giờ cùng lúc
+        @JavascriptInterface public void syncTimerNotifications(String jsonArray) {
+            if (notificationManager == null) return;
+            ensureLiveChannel();
+            java.util.Set<Integer> nextIds = new java.util.HashSet<>();
+            try {
+                JSONArray arr = new JSONArray(jsonArray == null ? "[]" : jsonArray);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o == null) continue;
+                    int tid = Math.max(1, o.optInt("id", i + 1));
+                    int notifId = NOTIF_ID_TIMER_BASE + (Math.abs(tid) % 500);
+                    nextIds.add(notifId);
+                    postTimerNotif(
+                            notifId,
+                            tid,
+                            o.optBoolean("running", false),
+                            o.optLong("endAt", 0L),
+                            o.optString("label", "Hẹn giờ"),
+                            o.optLong("remMs", 0L)
+                    );
+                }
+            } catch (Exception ignored) {}
+            try { notificationManager.cancel(NOTIF_ID_TIMER); } catch (Exception ignored) {}
+            synchronized (activeTimerNotifIds) {
+                for (int oldId : activeTimerNotifIds) {
+                    if (!nextIds.contains(oldId)) {
+                        try { notificationManager.cancel(oldId); } catch (Exception ignored) {}
+                    }
+                }
+                activeTimerNotifIds.clear();
+                activeTimerNotifIds.addAll(nextIds);
+            }
+        }
+
+        // Live Updates (Cảnh báo trực tiếp) cho Hẹn giờ (fallback 1 thông báo cho web bản cũ)
+        @JavascriptInterface public void updateTimerNotification(boolean running, long endEpochMs, String label, long remainingMs) {
+            if (notificationManager == null) return;
+            ensureLiveChannel();
+            postTimerNotif(NOTIF_ID_TIMER, 0, running, endEpochMs, label, remainingMs);
         }
 
         @JavascriptInterface public void cancelTimerNotification() {
             if (notificationManager != null) {
-                try { notificationManager.cancel(NOTIF_ID_TIMER); } catch (Exception ignored) {}
+                try {
+                    notificationManager.cancel(NOTIF_ID_TIMER);
+                    synchronized (activeTimerNotifIds) {
+                        for (int nid : activeTimerNotifIds) notificationManager.cancel(nid);
+                        activeTimerNotifIds.clear();
+                    }
+                } catch (Exception ignored) {}
             }
         }
 
