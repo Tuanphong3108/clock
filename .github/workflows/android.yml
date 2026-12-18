@@ -8,7 +8,7 @@ on:
         type: string
   push:
     branches: [main]
-    paths: ['android/**', 'index.html', 'css/**', 'js/**', 'language/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'index.html', 'css/**', 'js/**', 'language/**', 'img/**', 'sw.js', '.github/workflows/android.yml']
 permissions:
   contents: write
 jobs:
@@ -29,6 +29,28 @@ jobs:
           "$SDKM" --list 2>/dev/null | grep -E "platforms;android-3[67]" || true
           "$SDKM" "platforms;android-37.0" || "$SDKM" "platforms;android-37"
           ls "$ANDROID_HOME/platforms"
+      - name: Fetch Google Sans Flex (ROND=100) TTFs
+        run: |
+          set -euo pipefail
+          fetch_gsf() {
+            local wght="$1" out="$2"
+            local css url
+            css=$(curl -fsSL "https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,wght@100,${wght}")
+            url=$(printf '%s\n' "$css" | grep -oE 'https://fonts\.gstatic\.com/[^)]+\.ttf' | head -n1)
+            test -n "$url" || { echo "::error::Không tìm thấy URL TTF cho wght=${wght}"; exit 1; }
+            curl -fsSL "$url" -o "$out"
+            local magic
+            magic=$(od -An -tx1 -N4 "$out" | tr -d ' \n')
+            test "$magic" = "00010000" || { echo "::error::File $out không phải TTF hợp lệ ($magic)"; exit 1; }
+            echo "OK $out <- wght=$wght ROND=100 ($(wc -c < "$out") bytes)"
+          }
+          fetch_gsf 300 android/app/src/main/assets/fonts/gsf-light.ttf
+          fetch_gsf 400 android/app/src/main/assets/fonts/gsf-regular.ttf
+          fetch_gsf 500 android/app/src/main/assets/fonts/gsf-medium.ttf
+          fetch_gsf 800 android/app/src/main/assets/fonts/gsf-heavy.ttf
+          cp android/app/src/main/assets/fonts/gsf-light.ttf   android/app/src/main/res/font/gsf_light.ttf
+          cp android/app/src/main/assets/fonts/gsf-regular.ttf android/app/src/main/res/font/gsf_regular.ttf
+          cp android/app/src/main/assets/fonts/gsf-medium.ttf  android/app/src/main/res/font/gsf_medium.ttf
       - name: Compute version
         id: ver
         run: |
@@ -69,9 +91,9 @@ jobs:
           RELEASE_NOTES_INPUT: ${{ github.event.inputs.release_notes }}
         run: |
           if [ -n "$RELEASE_NOTES_INPUT" ]; then
-            printf '%s\\n' "$RELEASE_NOTES_INPUT" > release_notes.txt
+            printf '%s\n' "$RELEASE_NOTES_INPUT" > release_notes.txt
           elif [ -f android/RELEASE_NOTES.md ]; then
-            sed '/<!--/d' android/RELEASE_NOTES.md > release_notes.txt
+            sed '/<!--/,/-->/d' android/RELEASE_NOTES.md > release_notes.txt
             if [ ! -s release_notes.txt ]; then
               git log -20 --pretty=format:'- %s' -- android/ .github/workflows/android.yml > release_notes.txt
             fi
