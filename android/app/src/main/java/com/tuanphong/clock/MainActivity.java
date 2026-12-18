@@ -139,6 +139,7 @@ public class MainActivity extends Activity {
             root.setFitsSystemWindows(true);
         }
         setContentView(root);
+        web.setHapticFeedbackEnabled(false); // không rung mỗi lần nhấn giữ; chỉ rung ở chỗ app chủ động gọi
         web.loadUrl(APP_URL);
         captureOpenTabIntent(getIntent());
         AlarmScheduler.rescheduleAll(this);
@@ -660,10 +661,14 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (web == null) return;
                 try {
+                    // WebView đã tắt rung tự động (setHapticFeedbackEnabled(false)); các lần rung có chủ đích đi qua đây, bỏ qua cờ của view
+                    int flag = HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING;
                     if ("toggle_on".equals(kind) || "toggle_off".equals(kind)) {
-                        web.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+                        web.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK, flag);
+                    } else if ("long".equals(kind)) {
+                        web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, flag);
                     } else {
-                        web.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                        web.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK, flag);
                     }
                 } catch (Exception ignored) {}
             });

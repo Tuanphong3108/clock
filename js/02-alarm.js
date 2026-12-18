@@ -414,6 +414,12 @@
   }
   $$('.nav-item').forEach(n => n.onclick = () => switchTab(n.dataset.tab));
 
+  // Rung khi bắt đầu chọn chữ trong ô nhập liệu (WebView đã tắt rung tự động ở mọi chỗ khác)
+  document.addEventListener('select', e => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.selectionStart !== t.selectionEnd) ClockBridge.haptic('long');
+  }, true);
+
   // Nhấn giữ thanh điều hướng rồi trượt: viên thuốc chạy theo ngón, bong bóng hiện tên tab, thả tay thì chọn tab đó
   (() => {
     const nav = $('.bottom-nav');
@@ -468,7 +474,7 @@
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       pid = e.pointerId; sx = e.clientX; sy = e.clientY;
       clearTimeout(timer);
-      timer = setTimeout(() => { ClockBridge.haptic('tick'); enter(); }, 320);
+      timer = setTimeout(() => { ClockBridge.haptic('long'); enter(); }, 320);
     });
     nav.addEventListener('pointermove', e => {
       if (e.pointerId !== pid) return;
