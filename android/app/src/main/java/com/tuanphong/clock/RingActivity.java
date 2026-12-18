@@ -175,13 +175,21 @@ public class RingActivity extends Activity {
     }
     private void send(String action) {
         if (isTimer && RingService.STOP.equals(action)) {
+            LiveStateStore.stopExpiredTimers(this);
+            MainActivity.notifyWebLiveSync();
             sendBroadcast(new Intent(TIMER_STOP).setPackage(getPackageName()));
         }
-        startService(new Intent(this, RingService.class).setAction(action));
+        startService(new Intent(this, RingService.class)
+                .setAction(action)
+                .putExtra("mode", isTimer ? "timer" : "alarm"));
         finish();
     }
     private void addMinuteAndClose() {
-        startService(new Intent(this, RingService.class).setAction(RingService.STOP));
+        LiveStateStore.addMinuteToExpiredTimer(this);
+        MainActivity.notifyWebLiveSync();
+        startService(new Intent(this, RingService.class)
+                .setAction(RingService.STOP)
+                .putExtra("mode", "timer"));
         sendBroadcast(new Intent(TIMER_ADD_MIN).setPackage(getPackageName()));
         finish();
     }
