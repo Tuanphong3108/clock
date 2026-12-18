@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'v2026_12_18_timer_bottom_sheet';
+const CACHE_VERSION = 'v2026_12_18_timer_persist_and_sheet';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
@@ -74,6 +74,13 @@ self.addEventListener('activate', event => {
     await Promise.all(cacheNames
       .filter(name => name.startsWith(CACHE_PREFIX) && name !== SHELL_CACHE && name !== RUNTIME_CACHE)
       .map(name => caches.delete(name)));
+    try {
+      const rt = await caches.open(RUNTIME_CACHE);
+      const scopeOrigin = new URL(self.registration.scope).origin;
+      for (const req of await rt.keys()) {
+        if (new URL(req.url).origin === scopeOrigin) await rt.delete(req);
+      }
+    } catch (e) {}
     await self.clients.claim();
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of clients) {
@@ -104,7 +111,8 @@ self.addEventListener('fetch', event => {
 
 async function staleWhileRevalidateNavigation(request) {
   const shellCache = await caches.open(SHELL_CACHE);
-  const cachedPage = (await caches.match(request)) || (await caches.match(request, { ignoreSearch: true }));
+  const cachedPage = (await shellCache.match(request)) || (await shellCache.match(request, { ignoreSearch: true }))
+    || (await caches.match(request)) || (await caches.match(request, { ignoreSearch: true }));
   const networkPromise = fetch(request, { cache: 'no-cache' }).then(async (response) => {
     if (response && response.ok) await shellCache.put(request, response.clone());
     return response;
@@ -124,11 +132,12 @@ async function staleWhileRevalidateNavigation(request) {
 }
 
 async function staleWhileRevalidateAsset(request) {
-  const cachedResponse = await caches.match(request);
+  const shellCache = await caches.open(SHELL_CACHE);
+  const cachedResponse = (await shellCache.match(request)) || (await caches.match(request));
   const fetchPromise = fetch(request, isSameOrigin_(request) ? { cache: 'no-cache' } : undefined).then(async (response) => {
     if (response && response.ok && (response.type === 'basic' || response.type === 'cors')) {
-      const runtimeCache = await caches.open(RUNTIME_CACHE);
-      await runtimeCache.put(request, response.clone());
+      const targetCache = isSameOrigin_(request) ? shellCache : await caches.open(RUNTIME_CACHE);
+      await targetCache.put(request, response.clone());
     }
     return response;
   }).catch(() => null);
