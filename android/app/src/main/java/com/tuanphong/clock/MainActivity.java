@@ -50,6 +50,8 @@ public class MainActivity extends Activity {
     private MediaPlayer previewPlayer;
     private String pendingTab;
     private boolean pageReady;
+    private float safeTopDp, safeBottomDp, safeLeftDp, safeRightDp;
+    private boolean imeVisible;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -97,6 +99,7 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView v, String url) {
                 pageReady = true;
                 pushDynamicColorsToWeb();
+                pushSafeAreaToWeb();
                 pushAlarmVolumeToWeb();
                 evalJs("window.__onNativeLiveSync && window.__onNativeLiveSync()");
                 flushPendingTab();
@@ -119,8 +122,17 @@ public class MainActivity extends Activity {
                 android.graphics.Insets sys = insets.getInsets(
                         android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
                 android.graphics.Insets ime = insets.getInsets(android.view.WindowInsets.Type.ime());
-                int bottom = Math.max(sys.bottom, ime.bottom);
-                v.setPadding(sys.left, sys.top, sys.right, bottom);
+                float density = getResources().getDisplayMetrics().density;
+                if (density <= 0f) density = 1f;
+                safeTopDp = sys.top / density;
+                safeBottomDp = sys.bottom / density;
+                safeLeftDp = sys.left / density;
+                safeRightDp = sys.right / density;
+                imeVisible = ime.bottom > sys.bottom;
+                // WebView luôn phủ full edge-to-edge sau status bar & gesture bar;
+                // chỉ thu nhỏ đáy bằng chiều cao bàn phím (IME) để không bị cuộn nguyên khung.
+                v.setPadding(0, 0, 0, imeVisible ? ime.bottom : 0);
+                pushSafeAreaToWeb();
                 return android.view.WindowInsets.CONSUMED;
             });
         } else {
@@ -313,13 +325,30 @@ public class MainActivity extends Activity {
 
     private void applySystemBarsColor() {
         int bg = getSystemColorInt("system_neutral1_900", 0xFF121216);
-        int nav = getSystemColorInt("system_neutral2_900", 0xFF191A20);
         try {
-            getWindow().setStatusBarColor(bg);
-            getWindow().setNavigationBarColor(nav);
+            if (Build.VERSION.SDK_INT >= 30) {
+                getWindow().setDecorFitsSystemWindows(false);
+            }
+            getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 29) {
+                getWindow().setNavigationBarContrastEnforced(false);
+            }
             getWindow().getDecorView().setBackgroundColor(bg);
             if (web != null) web.setBackgroundColor(bg);
         } catch (Exception ignored) {}
+    }
+
+    private void pushSafeAreaToWeb() {
+        if (!pageReady) return;
+        float btm = imeVisible ? 0f : safeBottomDp;
+        String js = String.format(java.util.Locale.US,
+                "document.documentElement.style.setProperty('--safe-top','%.1fpx');"
+                + "document.documentElement.style.setProperty('--safe-bottom','%.1fpx');"
+                + "document.documentElement.style.setProperty('--safe-left','%.1fpx');"
+                + "document.documentElement.style.setProperty('--safe-right','%.1fpx');",
+                safeTopDp, btm, safeLeftDp, safeRightDp);
+        evalJs(js);
     }
 
     private JSONObject buildDynamicColors() {
