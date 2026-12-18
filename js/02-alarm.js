@@ -1378,7 +1378,7 @@
     }
     const mkRow = (id, name, isCustom) => {
       const row = document.createElement('div');
-      row.className = 'sound-row';
+      row.className = 'sound-row' + (id === soundPickCurrent ? ' selected' : '');
       row.style.cursor = 'pointer';
       const ico = document.createElement('span');
       ico.className = 'sound-ico';
