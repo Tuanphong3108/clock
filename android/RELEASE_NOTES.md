@@ -1,2 +1,3 @@
-- Bảng chọn widget giờ có ảnh xem trước (Android 12 trở lên)
-- Sửa dấu chọn thành phố bị xấu (dùng icon Material thay ký tự), sửa tiêu đề màn chọn bị đè lên thanh trạng thái
+# Phiên bản mới
+
+- **Chọn nhạc từ Media Player làm chuông**: tab Media Player trong trang chọn âm thanh giờ dùng được, chọn một bài hoặc cả danh sách phát cho báo thức và hẹn giờ. Cần cài Media Player bản mới nhất và mở app một lần để chia sẻ thư viện. Nếu Media Player bị lỗi hoặc mất tệp, chuông tự dùng âm thanh mặc định.

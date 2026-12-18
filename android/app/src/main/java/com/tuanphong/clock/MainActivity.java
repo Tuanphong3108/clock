@@ -332,6 +332,15 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        /** Thư viện Media Player đã chia sẻ (JSON) hoặc "" nếu chưa cài / chưa mở / lỗi. */
+        @JavascriptInterface public String mpLibrary() {
+            String j = MediaLink.library(MainActivity.this);
+            return j == null ? "" : j;
+        }
+        @JavascriptInterface public void saveMpSource(String id, String json) {
+            if (id == null || !id.matches("mp_[a-z0-9_]+") || json == null) return;
+            AlarmScheduler.putMpSource(MainActivity.this, id, json);
+        }
         @JavascriptInterface public String listCustomAudios() {
             return AlarmScheduler.getCustomSounds(MainActivity.this).toString();
         }
@@ -373,6 +382,29 @@ public class MainActivity extends Activity {
                 stopPreviewPlayer();
                 boolean isDefault = "default".equals(id);
                 boolean stock = StockSounds.isStock(id);
+                if (id != null && id.startsWith("mp_")) {
+                    java.util.List<String> q = MediaLink.resolve(MainActivity.this, id);
+                    for (String mp : q) {
+                        android.os.ParcelFileDescriptor pfd = MediaLink.open(MainActivity.this, mp);
+                        if (pfd == null) continue;
+                        MediaPlayer p = new MediaPlayer();
+                        try {
+                            p.setAudioAttributes(new AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_ALARM)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+                            p.setDataSource(pfd.getFileDescriptor());
+                            p.prepare();
+                            p.start();
+                            previewPlayer = p;
+                            return;
+                        } catch (Exception e) {
+                            p.release();
+                        } finally {
+                            try { pfd.close(); } catch (Exception ignored) {}
+                        }
+                    }
+                    return;
+                }
                 String path = (isDefault || stock) ? null : AlarmScheduler.getCustomSoundPath(MainActivity.this, id);
                 if (!isDefault && !stock && (path == null || !new File(path).exists())) return;
                 MediaPlayer p = new MediaPlayer();

@@ -41,6 +41,18 @@ final class AlarmScheduler {
         }
         return null;
     }
+    /** Nguồn nhạc lấy từ Media Player: id "mp_..." -> {k:"t"|"p", n:tên, pl:id danh sách phát, p:[đường dẫn]}. */
+    static synchronized void putMpSource(Context c, String id, String json) {
+        try {
+            JSONObject all;
+            try { all = new JSONObject(prefs(c).getString("mp_sources", "{}")); } catch (Exception e) { all = new JSONObject(); }
+            all.put(id, new JSONObject(json));
+            prefs(c).edit().putString("mp_sources", all.toString()).commit();
+        } catch (Exception ignored) {}
+    }
+    static synchronized JSONObject getMpSource(Context c, String id) {
+        try { return new JSONObject(prefs(c).getString("mp_sources", "{}")).optJSONObject(id); } catch (Exception e) { return null; }
+    }
     static synchronized JSONArray all(Context c) {
         try { return new JSONArray(prefs(c).getString("list", "[]")); } catch (Exception e) { return new JSONArray(); }
     }

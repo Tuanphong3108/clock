@@ -180,7 +180,7 @@
       }
       return false;
     }
-    if (/^(custom|stock)_/.test(id)) {
+    if (/^(custom|stock|mp)_/.test(id)) {
       if (ClockBridge.isAndroid) {
         const ok = ClockBridge.previewCustomAudio(id);
         if (ok && maxMs > 0) previewStopTimer = setTimeout(stopPreview, maxMs);
@@ -216,6 +216,7 @@
   const fmtTime = (h, m) => `${pad(h)}:${pad(m)}`;
   const soundName = (id, kind = 'alarm') => {
     if (!id || id === 'default') return defaultSoundDisplayName(kind);
+    if (/^mp_/.test(id)) return readJson('clock-mp-names', {})[id] || 'Media Player';
     const c = customSounds.find(x => x.id === id);
     if (c) return c.name;
     const d = [...DEVICE_SOUNDS, ...STOCK_SOUNDS.alarm, ...STOCK_SOUNDS.timer].find(x => x.id === id);
@@ -1526,7 +1527,7 @@
       if (!silentToast) toast('Đã hết giờ hẹn!');
       return;
     }
-    if (settings.timerSound && /^(custom|stock)_/.test(settings.timerSound)) {
+    if (settings.timerSound && /^(custom|stock|mp)_/.test(settings.timerSound)) {
       if (!silentToast) playSoundById(settings.timerSound, 6000);
       if (!silentToast) toast('Đã hết giờ hẹn!');
       return;
@@ -1694,7 +1695,7 @@
     });
     $('#sound-tab-sound').hidden = isMedia;
     $('#sound-tab-media').hidden = !isMedia;
-    if (isMedia) stopPreview();
+    if (isMedia) { stopPreview(); renderMedia(true); }
     const sc = $('#sound-page .sound-scroll');
     if (sc) sc.scrollTop = 0;
   }
@@ -1702,6 +1703,98 @@
     ClockBridge.haptic('tick');
     switchSoundTab(b.dataset.stab);
   });
+
+  // --- Tab Media Player: chọn bài lẻ / danh sách phát từ app Media Player làm chuông ---
+  let mpLib = null, mpQuery = '';
+  const MP_MAX_ROWS = 150;
+  const mpHash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const mpNorm = str => String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  function mpShowEmpty(title, text, canRetry) {
+    $('#mp-content').hidden = true;
+    $('#mp-empty').hidden = false;
+    $('#mp-empty-title').textContent = title;
+    $('#mp-empty-text').textContent = text;
+    $('#mp-refresh').hidden = !canRetry;
+  }
+  function mpRow(icon, title, sub, id, onPick) {
+    const row = document.createElement('div');
+    row.className = 'sound-row';
+    row.style.cursor = 'pointer';
+    const ico = document.createElement('span');
+    ico.className = 'sound-ico';
+    ico.innerHTML = `<span class="material-symbols-rounded">${icon}</span>`;
+    const label = document.createElement('span');
+    label.className = 'sound-name';
+    const t = document.createElement('span');
+    t.textContent = title || 'Không có tên';
+    label.append(t);
+    if (sub) {
+      const sm = document.createElement('small');
+      sm.className = 'sound-sub';
+      sm.textContent = sub;
+      label.append(sm);
+    }
+    row.append(ico, label);
+    if (id === soundPickCurrent) {
+      const chk = document.createElement('span');
+      chk.className = 'material-symbols-rounded sound-check';
+      chk.textContent = 'check_circle';
+      row.append(chk);
+    }
+    row.onclick = onPick;
+    return row;
+  }
+  function mpPick(id, name, src) {
+    if (!ClockBridge.saveMpSource(id, src)) { toast('Không chọn được nhạc này'); return; }
+    const names = readJson('clock-mp-names', {});
+    names[id] = name || 'Media Player';
+    writeJson('clock-mp-names', names);
+    soundPickCurrent = id;
+    if (soundPickCb) soundPickCb(id);
+    renderMedia(false);
+    playSoundById(id, 30000);
+  }
+  function renderMedia(reload) {
+    if (!ClockBridge.isAndroid) {
+      mpShowEmpty('Chỉ có trên app Android', 'Chọn nhạc từ Media Player cần dùng app Clock trên Android.', false);
+      return;
+    }
+    if (reload || mpLib === null) mpLib = ClockBridge.mpLibrary();
+    const lib = mpLib;
+    if (!lib || !Array.isArray(lib.tracks)) {
+      mpShowEmpty('Chưa kết nối Media Player',
+        'Cài Media Player bản mới nhất và mở app một lần để chia sẻ thư viện nhạc. Nếu Media Player lỗi hay mất tệp, chuông sẽ tự dùng âm thanh mặc định.', true);
+      return;
+    }
+    $('#mp-empty').hidden = true;
+    $('#mp-content').hidden = false;
+    const q = mpNorm(mpQuery.trim());
+    const match = (...f) => !q || f.some(x => mpNorm(x).includes(q));
+    const pls = (lib.playlists || []).filter(p => match(p.n));
+    const trs = (lib.tracks || []).filter(t => match(t.t, t.a));
+    $('#mp-pl-title').hidden = !pls.length;
+    $('#mp-pl-list').replaceChildren(...pls.map(p => {
+      const id = 'mp_p_' + mpHash(String(p.id));
+      return mpRow('queue_music', p.n || 'Danh sách phát', `${p.p.length} bài`, id,
+        () => mpPick(id, p.n || 'Danh sách phát', { k: 'p', n: p.n || '', pl: String(p.id), p: p.p }));
+    }));
+    $('#mp-tr-title').hidden = !trs.length;
+    const shown = trs.slice(0, MP_MAX_ROWS);
+    $('#mp-tr-list').replaceChildren(...shown.map(t => {
+      const id = 'mp_t_' + mpHash(String(t.p));
+      return mpRow('music_note', t.t, t.a, id,
+        () => mpPick(id, t.t || 'Bài hát', { k: 't', n: t.t || '', p: [t.p] }));
+    }));
+    const more = $('#mp-more');
+    more.hidden = trs.length <= MP_MAX_ROWS;
+    more.textContent = `Còn ${trs.length - MP_MAX_ROWS} bài nữa, gõ tên để tìm`;
+    if (!pls.length && !trs.length) {
+      more.hidden = false;
+      more.textContent = q ? 'Không tìm thấy kết quả' : 'Media Player chưa có bài nào';
+    }
+  }
+  $('#mp-refresh').onclick = () => renderMedia(true);
+  $('#mp-search').oninput = e => { mpQuery = e.target.value; renderMedia(false); };
 
   function openSoundPicker(title, current, cb, fromAlarmSheet = false) {
     soundPickKind = fromAlarmSheet ? 'alarm' : 'timer';
@@ -1711,7 +1804,7 @@
     $('#sound-page-title').textContent = title;
     renderSounds();
     $('#sound-page').hidden = false;
-    switchSoundTab('sound');
+    switchSoundTab(/^mp_/.test(current || '') ? 'media' : 'sound');
   }
   function closeSoundPicker() {
     stopPreview();

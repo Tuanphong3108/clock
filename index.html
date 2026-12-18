@@ -320,9 +320,21 @@
       </div>
 
       <div id="sound-tab-media" hidden>
-        <div class="sound-media-empty">
-          <strong>Sắp ra mắt</strong>
-          <p>Tính năng chọn nhạc chuông từ Media Player sẽ được bổ sung sau.</p>
+        <div id="mp-empty" class="sound-media-empty" hidden>
+          <strong id="mp-empty-title">Chưa kết nối Media Player</strong>
+          <p id="mp-empty-text"></p>
+          <button type="button" id="mp-refresh" class="mp-refresh">Thử lại</button>
+        </div>
+        <div id="mp-content" hidden>
+          <label class="sound-search">
+            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+            <input id="mp-search" type="search" placeholder="Tìm bài hát hoặc danh sách phát" autocomplete="off" enterkeyhint="search">
+          </label>
+          <div id="mp-pl-title" class="st-group-title accent">Danh sách phát</div>
+          <div id="mp-pl-list"></div>
+          <div id="mp-tr-title" class="st-group-title accent">Bài hát</div>
+          <div id="mp-tr-list"></div>
+          <p id="mp-more" class="mp-more" hidden></p>
         </div>
       </div>
     </div>

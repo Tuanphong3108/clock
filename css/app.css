@@ -941,6 +941,26 @@ html, body {
   margin-bottom: 6px;
 }
 .sound-media-empty p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+.mp-refresh {
+  margin-top: 16px; height: 40px; padding: 0 22px; border: 0; border-radius: 999px;
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  font: 500 0.94rem var(--app-font); font-variation-settings: "ROND" 100; cursor: pointer;
+}
+.mp-refresh:active { transform: scale(0.95); }
+.sound-search {
+  display: flex; align-items: center; gap: 10px; height: 52px; margin: 4px 0 6px; padding: 0 16px;
+  border-radius: 999px; background: var(--md-sys-color-surface-high); color: var(--md-sys-color-on-surface-variant);
+}
+.sound-search input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--md-sys-color-on-surface);
+  font: 400 1rem var(--app-font);
+}
+.sound-sub {
+  display: block; margin-top: 2px; font-size: 0.82rem; color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sound-name.two { white-space: normal; }
+.mp-more { margin: 8px 4px 24px; font-size: 0.86rem; color: var(--md-sys-color-on-surface-variant); text-align: center; }
 .sound-row {
   width: 100%;
   display: flex;

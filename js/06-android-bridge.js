@@ -93,6 +93,17 @@
     deleteCustomAudio: id => {
       if (A && typeof A.deleteCustomAudio === 'function') { try { A.deleteCustomAudio(String(id)); } catch {} }
     },
+    // Liên kết Media Player: thư viện bài/danh sách phát được chia sẻ (null nếu chưa cài / chưa mở / lỗi)
+    mpLibrary: () => {
+      if (A && typeof A.mpLibrary === 'function') {
+        try { const j = String(A.mpLibrary() || ''); return j ? JSON.parse(j) : null; } catch {}
+      }
+      return null;
+    },
+    saveMpSource: (id, src) => {
+      if (A && typeof A.saveMpSource === 'function') { try { A.saveMpSource(String(id), JSON.stringify(src)); return true; } catch {} }
+      return false;
+    },
     getDefaultSoundTitle: kind => {
       if (A && typeof A.getDefaultSoundTitle === 'function') {
         try { return String(A.getDefaultSoundTitle(String(kind || 'alarm')) || '').trim(); } catch {}

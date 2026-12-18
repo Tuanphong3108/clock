@@ -143,6 +143,7 @@ public class RingService extends Service {
                     new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
         }
         if (player != null || "silent".equals(soundId)) return;
+        mpFade = fadeInSec;
         if (soundId != null && soundId.startsWith("custom_")) {
             String path = AlarmScheduler.getCustomSoundPath(this, soundId);
             if (path != null && new java.io.File(path).exists()) {
@@ -159,6 +160,7 @@ public class RingService extends Service {
                 } catch (Exception e) { p.release(); }
             }
         }
+        if (soundId != null && soundId.startsWith("mp_") && startMedia(soundId, fadeInSec)) return;
         if (StockSounds.isStock(soundId)) {
             MediaPlayer p = new MediaPlayer();
             try {
@@ -172,6 +174,14 @@ public class RingService extends Service {
                 return;
             } catch (Exception e) { p.release(); }
         }
+        startDefaultRing();
+    }
+
+    private void startDefaultRing() {
+        int fadeInSec = mpFade;
+        MediaPlayer gone = player;
+        player = null;
+        if (gone != null) { try { gone.release(); } catch (Exception ignored) {} }
         Uri[] tries = { RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) };
         for (Uri u : tries) {
@@ -188,6 +198,54 @@ public class RingService extends Service {
                 return;
             } catch (Exception e) { p.release(); }
         }
+    }
+
+    // --- Nhạc từ Media Player (bài lẻ lặp lại; danh sách phát phát lần lượt rồi quay vòng). Lỗi ở đâu thì rơi về chuông mặc định. ---
+    private java.util.List<String> mpQueue;
+    private int mpIdx;
+    private int mpFade;
+
+    private boolean startMedia(String soundId, int fadeInSec) {
+        mpQueue = MediaLink.resolve(this, soundId);
+        if (mpQueue.isEmpty()) return false;
+        mpIdx = 0;
+        mpFade = fadeInSec;
+        return playMpFrom(0, true);
+    }
+
+    private boolean playMpFrom(int from, boolean first) {
+        int n = mpQueue.size();
+        for (int t = 0; t < n; t++) {
+            int i = (from + t) % n;
+            ParcelFileDescriptor pfd = MediaLink.open(this, mpQueue.get(i));
+            if (pfd == null) continue;
+            MediaPlayer p = new MediaPlayer();
+            try {
+                p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+                p.setDataSource(pfd.getFileDescriptor());
+                p.prepare();
+                mpIdx = i;
+                final MediaPlayer old = player;
+                if (n == 1) {
+                    p.setLooping(true);
+                } else {
+                    p.setOnCompletionListener(mp -> {
+                        if (player != mp) return;
+                        if (!playMpFrom(mpIdx + 1, false)) startDefaultRing();
+                    });
+                }
+                player = p;
+                if (first) startWithFade(p, mpFade); else { p.setVolume(1f, 1f); p.start(); }
+                if (old != null) { try { old.release(); } catch (Exception ignored) {} }
+                return true;
+            } catch (Exception e) {
+                p.release();
+            } finally {
+                try { pfd.close(); } catch (Exception ignored) {}
+            }
+        }
+        return false;
     }
 
     private void startWithFade(MediaPlayer p, int fadeInSec) {
