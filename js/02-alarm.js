@@ -446,7 +446,7 @@
       move(sx);
       void pill.offsetWidth;
       pill.style.transition = ''; bubble.style.transition = '';
-      try { nav.setPointerCapture(pid); } catch {}
+      // Không setPointerCapture: cảm ứng đã tự bắt vào nút lúc chạm, sự kiện nổi bọt lên nav. Gọi capture sang nav sẽ nhả capture cũ, sinh lostpointercapture nổi bọt lên và tắt chế độ ngay.
     }
     function exit(select) {
       clearTimeout(timer);
@@ -477,7 +477,6 @@
     });
     nav.addEventListener('pointerup', e => { if (e.pointerId === pid) exit(true); });
     nav.addEventListener('pointercancel', () => exit(false));
-    nav.addEventListener('lostpointercapture', () => { if (on) exit(false); });
     nav.addEventListener('contextmenu', e => e.preventDefault());
   })();
   window.__openTab = tab => { if (TAB_TITLES[tab]) switchTab(tab); };
