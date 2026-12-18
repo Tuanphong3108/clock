@@ -400,6 +400,8 @@
   };
 
   // --- TAB 1: ALARMS ---
+  let alarmRenderTimer = null;
+  let suppressAlarmRenderUntil = 0;
   function renderAlarms() {
     const alarms = Alarms.list().sort((a, b) => a.hour - b.hour || a.minute - b.minute);
     const wakeups = alarms.filter(a => a.isWakeup);
@@ -461,10 +463,19 @@
 
       const sw = makeSwitch(a.enabled, `Bật hoặc tắt ${fmtTime(a.hour, a.minute)}`);
       sw.addEventListener('change', () => {
-        ClockBridge.haptic(sw.selected ? 'toggle_on' : 'toggle_off');
-        const updated = { ...a, enabled: sw.selected };
+        const on = sw.selected;
+        ClockBridge.haptic(on ? 'toggle_on' : 'toggle_off');
+        const updated = { ...a, enabled: on };
+        // Giữ nguyên node DOM để switch chạy hết animation spring overshoot 500ms
+        card.classList.toggle('on', on);
+        sub.textContent = alarmSubLabel(updated);
+        suppressAlarmRenderUntil = Date.now() + 550;
+        clearTimeout(alarmRenderTimer);
         Alarms.save(updated);
-        renderAlarms();
+        alarmRenderTimer = setTimeout(() => {
+          suppressAlarmRenderUntil = 0;
+          renderAlarms();
+        }, 520);
       });
       card.append(openBtn, sw);
       return card;
@@ -1500,7 +1511,10 @@
     syncSettingsUI();
     syncLowVolumeCard();
   };
-  window.__onAlarmChanged = () => renderAlarms();
+  window.__onAlarmChanged = () => {
+    if (Date.now() < suppressAlarmRenderUntil) return;
+    renderAlarms();
+  };
   // Android hardware back -> lùi từng lớp trong WebView
   window.__handleBack = () => {
     if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
