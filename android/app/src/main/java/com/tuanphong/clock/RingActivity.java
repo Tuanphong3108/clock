@@ -97,6 +97,42 @@ public class RingActivity extends Activity {
         if (hasFocus) hideSystemBars();
     }
 
+    private int getSystemColorInt(String name, int fallback) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            try {
+                int id = getResources().getIdentifier(name, "color", "android");
+                if (id != 0) return getColor(id);
+            } catch (Exception ignored) {}
+        }
+        return fallback;
+    }
+
+    private String toHex(int color) {
+        return String.format("#%06X", (0xFFFFFF & color));
+    }
+
+    private void pushDynamicColors() {
+        if (web == null || Build.VERSION.SDK_INT < 31) return;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("primary", toHex(getSystemColorInt("system_accent1_200", 0xFFC4CFFF)));
+            o.put("onPrimary", toHex(getSystemColorInt("system_accent1_800", 0xFF1F2F60)));
+            o.put("primaryContainer", toHex(getSystemColorInt("system_accent1_700", 0xFF3F4C6E)));
+            o.put("onPrimaryContainer", toHex(getSystemColorInt("system_accent1_100", 0xFFE5E8FF)));
+            o.put("secondaryContainer", toHex(getSystemColorInt("system_accent2_700", 0xFF2B2E38)));
+            o.put("onSecondaryContainer", toHex(getSystemColorInt("system_accent2_100", 0xFFE4E2EC)));
+            o.put("surface", toHex(getSystemColorInt("system_neutral1_900", 0xFF121216)));
+            o.put("surfaceHigh", toHex(getSystemColorInt("system_neutral2_800", 0xFF23242B)));
+            o.put("onSurface", toHex(getSystemColorInt("system_neutral1_100", 0xFFECEBF0)));
+            o.put("onSurfaceVariant", toHex(getSystemColorInt("system_neutral2_200", 0xFFB8B7C2)));
+            o.put("accentGlow", toHex(getSystemColorInt("system_accent1_900", 0xFF1F2438)));
+            final String js = "window.__applyDynamicColors && window.__applyDynamicColors(" + o.toString() + ")";
+            runOnUiThread(() -> {
+                try { web.evaluateJavascript(js, null); } catch (Exception ignored) {}
+            });
+        } catch (Exception ignored) {}
+    }
+
     private Button btn(String text, Runnable r) {
         Button b = new Button(this);
         b.setText(text);
