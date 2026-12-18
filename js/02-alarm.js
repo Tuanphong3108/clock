@@ -1103,11 +1103,8 @@
 
   // --- TAB 3: TIMER ---
   const TIMERS_STORAGE_KEY = 'clock-timers';
-  function saveTimers() {
-    writeJson(TIMERS_STORAGE_KEY, timers);
-  }
-  function loadTimers() {
-    const saved = readJson(TIMERS_STORAGE_KEY, []);
+  const STOPWATCH_STORAGE_KEY = 'clock-stopwatch';
+  function normalizeTimers(saved) {
     if (!Array.isArray(saved)) return [];
     const now = Date.now();
     return saved
@@ -1129,6 +1126,13 @@
         }
         return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs: Math.max(0, remMs), running: false, expired: false, endAt: 0 };
       });
+  }
+  function saveTimers() {
+    writeJson(TIMERS_STORAGE_KEY, timers);
+    if (ClockBridge.saveTimersState) ClockBridge.saveTimersState(timers);
+  }
+  function loadTimers() {
+    return normalizeTimers(readJson(TIMERS_STORAGE_KEY, []));
   }
   let timerDigits = '';
   let timers = loadTimers();
@@ -1573,6 +1577,42 @@
 
   // --- TAB 4: STOPWATCH ---
   let swRunning = false, swStartAt = 0, swElapsed = 0, swLaps = [];
+  function saveStopwatch() {
+    const st = { running: !!swRunning, startAt: swStartAt || 0, elapsed: Math.max(0, swElapsed || 0), laps: swLaps };
+    writeJson(STOPWATCH_STORAGE_KEY, st);
+    if (ClockBridge.saveStopwatchState) ClockBridge.saveStopwatchState(st);
+  }
+  function applyStopwatchState(st) {
+    if (!st || typeof st !== 'object') return;
+    swRunning = !!st.running;
+    swStartAt = Number(st.startAt) || 0;
+    swElapsed = Math.max(0, Number(st.elapsed) || 0);
+    swLaps = Array.isArray(st.laps) ? st.laps : [];
+    const cur = swElapsed + (swRunning && swStartAt > 0 ? Math.max(0, Date.now() - swStartAt) : 0);
+    const timeEl = $('#sw-time');
+    if (timeEl) timeEl.textContent = fmtSw(cur);
+    writeJson(STOPWATCH_STORAGE_KEY, { running: swRunning, startAt: swStartAt, elapsed: swElapsed, laps: swLaps });
+    renderSwControls();
+    renderLaps();
+  }
+  function pullNativeLiveState() {
+    if (!ClockBridge.isAndroid) return;
+    if (ClockBridge.getTimersState) {
+      const nt = ClockBridge.getTimersState();
+      if (Array.isArray(nt)) {
+        timers = normalizeTimers(nt);
+        timerNextId = timers.reduce((m, t) => Math.max(m, (Number(t.id) || 0) + 1), 1);
+        writeJson(TIMERS_STORAGE_KEY, timers);
+        stopExpiredTimerAlertIfNone();
+        renderTimers();
+      }
+    }
+    if (ClockBridge.getStopwatchState) {
+      const ns = ClockBridge.getStopwatchState();
+      if (ns && typeof ns === 'object') applyStopwatchState(ns);
+    }
+  }
+  window.__onNativeLiveSync = pullNativeLiveState;
   const fmtSw = ms => {
     const cs = Math.floor(ms / 10) % 100;
     const s = Math.floor(ms / 1000) % 60;
@@ -1609,16 +1649,19 @@
     if (swRunning) {
       swElapsed += Date.now() - swStartAt;
       swRunning = false;
+      swStartAt = 0;
     } else {
       swStartAt = Date.now();
       swRunning = true;
     }
+    saveStopwatch();
     renderSwControls();
     syncSwLiveNotif();
   }
   function swReset() {
-    swRunning = false; swElapsed = 0; swLaps = [];
+    swRunning = false; swStartAt = 0; swElapsed = 0; swLaps = [];
     $('#sw-time').textContent = '00:00.00';
+    saveStopwatch();
     renderSwControls();
     renderLaps();
     syncSwLiveNotif();
@@ -1633,6 +1676,7 @@
     const total = swElapsed + (swRunning ? Date.now() - swStartAt : 0);
     const prevTotal = swLaps.length ? swLaps[swLaps.length - 1].totalMs : 0;
     swLaps.push({ lapMs: total - prevTotal, totalMs: total });
+    saveStopwatch();
     renderLaps();
     $('#sw-laps-row').scrollLeft = $('#sw-laps-row').scrollWidth;
   };
@@ -1871,6 +1915,7 @@
   };
   window.__onAppResume = () => {
     window.__applyDynamicColors(ClockBridge.getDynamicColors());
+    pullNativeLiveState();
     renderAlarms();
     syncSettingsUI();
     syncLowVolumeCard();
@@ -2018,8 +2063,10 @@
   syncLowVolumeCard();
   renderWorld();
   paintTimerInput();
+  pullNativeLiveState();
   renderTimers();
   if (timers.length) syncTimerLiveNotif();
   renderSwControls();
+  renderLaps();
   setTimeout(() => checkForUpdates(false), 1500);
 })();
