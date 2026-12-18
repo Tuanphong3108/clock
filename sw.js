@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'v2026_12_18_timer_label_fix';
+const CACHE_VERSION = 'v2026_12_18_true_edge_to_edge';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
