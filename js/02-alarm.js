@@ -373,6 +373,7 @@
     $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
     $('#fab').hidden = (tab === 'stopwatch' || (tab === 'timer' && timers.length === 0));
     if (tab === 'world') renderWorld();
+    if (tab === 'timer') { renderTimers(); ensureWavyLoop(); }
     if (tab === 'stopwatch') ensureSwLoop();
     else stopSwLoop();
   }
@@ -1344,20 +1345,49 @@
     if (!timerWaveAmp.has(t.id)) timerWaveAmp.set(t.id, t.running ? WAVY_MAX_AMP : 0);
     return timerWaveAmp.get(t.id);
   }
+  function formatExpiredTimer(t, nowMs) {
+    const overSec = Math.max(0, Math.floor((nowMs - t.endAt) / 1000));
+    const hh = Math.floor(overSec / 3600), mm = Math.floor((overSec % 3600) / 60), ss = overSec % 60;
+    return `-${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}`;
+  }
   function tickWavyRings(now) {
     wavyRafId = 0;
-    if (currentTab !== 'timer') { wavyLastNow = 0; return; }
+    if (currentTab !== 'timer' || document.hidden) { wavyLastNow = 0; return; }
     const dt = wavyLastNow ? Math.min(0.08, (now - wavyLastNow) / 1000) : 0.016;
     wavyLastNow = now;
+    const nowMs = Date.now();
     const aliveIds = new Set(timers.map(t => t.id));
     for (const id of timerWaveAmp.keys()) { if (!aliveIds.has(id)) timerWaveAmp.delete(id); }
 
     let anyMoving = false;
+    let finishedTimer = false;
     const anyRunning = timers.some(t => t.running && !t.expired);
+    const anyExpired = timers.some(t => t.expired);
     if (anyRunning) wavyPhase += dt * 3.8;
 
     timers.forEach(t => {
-      if (t.expired) return;
+      const card = document.querySelector(`.timer-card[data-timer-id="${t.id}"]`);
+      if (t.expired) {
+        t.remMs = t.endAt - nowMs;
+        if (card) {
+          const expEl = card.querySelector('.timer-expired-time');
+          const txt = formatExpiredTimer(t, nowMs);
+          if (expEl && expEl.textContent !== txt) expEl.textContent = txt;
+        }
+        return;
+      }
+      if (t.running) {
+        t.remMs = t.endAt - nowMs;
+        if (t.remMs <= 0) {
+          t.running = false;
+          t.expired = true;
+          finishedTimer = true;
+          if (ClockBridge.triggerTimerAlert) ClockBridge.triggerTimerAlert(t.label, t.endAt);
+          beepTimerDone();
+          startWebTimerBeepLoop();
+          return;
+        }
+      }
       const target = t.running ? WAVY_MAX_AMP : 0;
       let cur = getTimerWaveAmp(t);
       const diff = target - cur;
@@ -1372,25 +1402,41 @@
       if (t.running || anyMoving || cur > 0.01) {
         const frac = Math.max(0, Math.min(1, t.remMs / Math.max(1, t.totalMs)));
         const { fg, bg } = buildWavyRingPaths(frac, cur, wavyPhase);
-        const card = document.querySelector(`.timer-card[data-timer-id="${t.id}"]`);
         if (card) {
           const fgEl = card.querySelector('.timer-ring-fg');
           const bgEl = card.querySelector('.timer-ring-bg');
           if (fgEl) fgEl.setAttribute('d', fg);
           if (bgEl) bgEl.setAttribute('d', bg);
+          if (t.running) {
+            const tmEl = card.querySelector('.timer-ring-time');
+            const nextTxt = fmtTimerInApp(Math.max(0, Math.ceil(t.remMs / 1000)));
+            if (tmEl && tmEl.textContent !== nextTxt) tmEl.textContent = nextTxt;
+          }
         }
       }
     });
-    if (anyRunning || anyMoving) {
+    if (finishedTimer) {
+      saveTimers();
+      renderTimers();
+      syncTimerLiveNotif();
+    }
+    if (anyRunning || anyExpired || anyMoving || finishedTimer) {
       wavyRafId = requestAnimationFrame(tickWavyRings);
     } else {
       wavyLastNow = 0;
     }
   }
   function ensureWavyLoop() {
-    if (wavyRafId) return;
-    const need = currentTab === 'timer' && timers.some(t => !t.expired && (t.running || Math.abs((t.running ? WAVY_MAX_AMP : 0) - getTimerWaveAmp(t)) > 0.03));
+    if (wavyRafId || document.hidden) return;
+    const need = currentTab === 'timer' && timers.some(t => t.expired || t.running || Math.abs((t.running ? WAVY_MAX_AMP : 0) - getTimerWaveAmp(t)) > 0.03);
     if (need) wavyRafId = requestAnimationFrame(tickWavyRings);
+  }
+  function stopWavyLoop() {
+    if (wavyRafId) {
+      cancelAnimationFrame(wavyRafId);
+      wavyRafId = 0;
+    }
+    wavyLastNow = 0;
   }
 
   function fmtTimerInApp(totalSec) {
@@ -1610,8 +1656,13 @@
     if (!swRafId) swRafId = requestAnimationFrame(tickStopwatch);
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopSwLoop();
-    else ensureSwLoop();
+    if (document.hidden) {
+      stopSwLoop();
+      stopWavyLoop();
+    } else {
+      ensureSwLoop();
+      ensureWavyLoop();
+    }
   });
   function saveStopwatch() {
     const st = { running: !!swRunning, startAt: swStartAt || 0, elapsed: Math.max(0, swElapsed || 0), laps: swLaps };
@@ -2243,20 +2294,18 @@
     }
   }
 
-  // --- Main loop (world clock, stopwatch, timers) ---
+  // --- Main loop (world clock & background timer expiry fallback) ---
   setInterval(() => {
     if (currentTab === 'world') renderWorldClockTime();
-    let dirtyTimer = false;
     let finishedTimer = false;
+    const nowMs = Date.now();
     timers.forEach(t => {
       if (t.expired) {
-        t.remMs = t.endAt - Date.now();
-        dirtyTimer = true;
+        t.remMs = t.endAt - nowMs;
         return;
       }
       if (!t.running) return;
-      t.remMs = t.endAt - Date.now();
-      dirtyTimer = true;
+      t.remMs = t.endAt - nowMs;
       if (t.remMs <= 0) {
         t.running = false;
         t.expired = true;
@@ -2266,12 +2315,12 @@
         startWebTimerBeepLoop();
       }
     });
-    if (dirtyTimer && currentTab === 'timer') renderTimers();
     if (finishedTimer) {
       saveTimers();
+      if (currentTab === 'timer') renderTimers();
       syncTimerLiveNotif();
     }
-  }, 100);
+  }, 500);
 
   // Init
   window.__applyDynamicColors(ClockBridge.getDynamicColors());
