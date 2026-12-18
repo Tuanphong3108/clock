@@ -47,6 +47,26 @@ final class MediaLink {
         } catch (Throwable t) { return null; }
     }
 
+    /** Bản đồ path -> artist (chữ thường, đã trim) từ Media Player để tránh phát liên tiếp cùng nghệ sĩ khi Shuffle. */
+    static java.util.Map<String, String> artistMap(Context c) {
+        java.util.Map<String, String> map = new java.util.HashMap<>();
+        try {
+            String lib = library(c);
+            if (lib == null) return map;
+            JSONArray tracks = new JSONObject(lib).optJSONArray("tracks");
+            for (int i = 0; tracks != null && i < tracks.length(); i++) {
+                JSONObject t = tracks.optJSONObject(i);
+                if (t == null) continue;
+                String p = t.optString("p", "");
+                String a = t.optString("a", "").trim().toLowerCase(java.util.Locale.ROOT);
+                if (!p.isEmpty() && !a.isEmpty() && !"unknown artist".equals(a)) {
+                    map.put(p, a);
+                }
+            }
+        } catch (Throwable ignored) {}
+        return map;
+    }
+
     static boolean isPlaylist(Context c, String id) {
         JSONObject s = AlarmScheduler.getMpSource(c, id);
         return s != null && "p".equals(s.optString("k"));
