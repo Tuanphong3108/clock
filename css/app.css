@@ -1142,6 +1142,73 @@ html, body {
   font: 400 1rem var(--app-font);
 }
 
+/* Custom M3 Expressive Time Picker */
+.c-tp-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 0 4px;
+}
+.c-tp-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.c-tp-step {
+  width: 96px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-card);
+  color: var(--md-sys-color-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-fast-spatial), background 0.15s var(--m3e-fast-effects);
+}
+.c-tp-step:active {
+  transform: scale(0.92);
+  border-radius: var(--m3e-r-md);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-surface);
+}
+.c-tp-box {
+  width: 104px;
+  height: 86px;
+  border: 2px solid transparent;
+  border-radius: var(--m3e-r-lg-inc);
+  background: var(--md-sys-color-surface-card);
+  color: var(--md-sys-color-on-surface);
+  text-align: center;
+  font: 450 2.9rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--md-sys-color-primary);
+  transition: background 0.2s var(--m3e-default-effects), border-color 0.2s var(--m3e-default-effects), color 0.2s var(--m3e-default-effects);
+}
+.c-tp-box:focus {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-color: var(--md-sys-color-primary);
+}
+.c-tp-sep {
+  font-size: 2.8rem;
+  font-weight: 500;
+  font-variation-settings: "ROND" 100;
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: 1;
+  padding-bottom: 22px;
+}
+.c-tp-lbl {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.sheet-big-time { cursor: pointer; }
+
 /* Empty State & Toast */
 .empty-state { padding: 56px 20px; text-align: center; color: var(--md-sys-color-on-surface-variant); }
 .empty-icon { width: 80px; height: 80px; margin: 0 auto 14px; border-radius: 26px; background: var(--md-sys-color-surface-card); color: var(--md-sys-color-primary); display: grid; place-items: center; }
