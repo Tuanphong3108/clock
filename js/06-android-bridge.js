@@ -111,6 +111,22 @@
         try { A.cancelStopwatchNotification(); } catch {}
       }
     },
+    syncTimerNotifications: list => {
+      const arr = Array.isArray(list) ? list : [];
+      if (A && typeof A.syncTimerNotifications === 'function') {
+        try { A.syncTimerNotifications(JSON.stringify(arr)); } catch {}
+        return;
+      }
+      // Fallback cho APK cũ chỉ hỗ trợ 1 thông báo hẹn giờ
+      if (arr.length > 0) {
+        const first = arr[0];
+        if (A && typeof A.updateTimerNotification === 'function') {
+          try { A.updateTimerNotification(!!first.running, Math.round(first.endAt || 0), String(first.label || 'Hẹn giờ'), Math.round(first.remMs || 0)); } catch {}
+        }
+      } else if (A && typeof A.cancelTimerNotification === 'function') {
+        try { A.cancelTimerNotification(); } catch {}
+      }
+    },
     updateTimerNotification: (running, endEpochMs, label, remainingMs) => {
       if (A && typeof A.updateTimerNotification === 'function') {
         try { A.updateTimerNotification(!!running, Math.round(endEpochMs), String(label || 'Hẹn giờ'), Math.round(remainingMs)); } catch {}
