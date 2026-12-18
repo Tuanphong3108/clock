@@ -561,11 +561,91 @@
   }
   function closeAlarmSheet() { $('#alarm-sheet').hidden = true; }
   $('#alarm-sheet').onclick = e => { if (e.target === $('#alarm-sheet')) closeAlarmSheet(); };
-  $('#sheet-edit-time').onclick = () => {
-    const ti = $('#time-input');
-    if (ti.showPicker) try { ti.showPicker(); } catch { ti.click(); }
-    else ti.click();
-  };
+  function openTimePickerDialog() {
+    const [curH, curM] = ($('#time-input').value || '06:00').split(':').map(n => Number(n) || 0);
+    let h = ((curH % 24) + 24) % 24;
+    let m = ((curM % 60) + 60) % 60;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'c-tp-wrap';
+
+    const buildCol = (lbl, initVal, max, onChange) => {
+      const col = document.createElement('div');
+      col.className = 'c-tp-col';
+      const up = document.createElement('button');
+      up.type = 'button';
+      up.className = 'c-tp-step';
+      up.setAttribute('aria-label', `Tăng ${lbl}`);
+      up.innerHTML = '<span class="material-symbols-rounded">keyboard_arrow_up</span>';
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.inputMode = 'numeric';
+      inp.maxLength = 2;
+      inp.className = 'c-tp-box';
+      inp.value = pad(initVal);
+      inp.setAttribute('aria-label', lbl);
+
+      const dn = document.createElement('button');
+      dn.type = 'button';
+      dn.className = 'c-tp-step';
+      dn.setAttribute('aria-label', `Giảm ${lbl}`);
+      dn.innerHTML = '<span class="material-symbols-rounded">keyboard_arrow_down</span>';
+
+      const cap = document.createElement('span');
+      cap.className = 'c-tp-lbl';
+      cap.textContent = lbl;
+
+      const setVal = v => {
+        const nv = ((v % (max + 1)) + (max + 1)) % (max + 1);
+        onChange(nv);
+        inp.value = pad(nv);
+      };
+      up.onclick = () => { ClockBridge.haptic('tick'); setVal((parseInt(inp.value, 10) || 0) + 1); };
+      dn.onclick = () => { ClockBridge.haptic('tick'); setVal((parseInt(inp.value, 10) || 0) - 1); };
+      inp.onfocus = () => inp.select();
+      inp.oninput = () => {
+        const raw = inp.value.replace(/\D/g, '').slice(0, 2);
+        inp.value = raw;
+        if (raw.length) onChange(Math.max(0, Math.min(max, parseInt(raw, 10))));
+      };
+      inp.onblur = () => {
+        const raw = parseInt(inp.value, 10);
+        setVal(Number.isFinite(raw) ? Math.max(0, Math.min(max, raw)) : 0);
+      };
+      col.append(up, inp, dn, cap);
+      return { col, inp };
+    };
+
+    const hCol = buildCol('Giờ', h, 23, v => { h = v; });
+    const sep = document.createElement('span');
+    sep.className = 'c-tp-sep';
+    sep.textContent = ':';
+    const mCol = buildCol('Phút', m, 59, v => { m = v; });
+    wrap.append(hCol.col, sep, mCol.col);
+
+    openCustomDialog({
+      title: 'Chọn giờ',
+      bodyEl: wrap,
+      actions: [
+        { label: 'Huỷ', variant: 'tonal' },
+        {
+          label: 'Xong',
+          variant: 'primary',
+          onClick: () => {
+            const hh = Math.max(0, Math.min(23, parseInt(hCol.inp.value, 10) || h));
+            const mm = Math.max(0, Math.min(59, parseInt(mCol.inp.value, 10) || m));
+            const val = fmtTime(hh, mm);
+            $('#time-input').value = val;
+            $('#sheet-time-display').textContent = val;
+            paintSheetDays();
+          },
+        },
+      ],
+    });
+  }
+  $('#sheet-edit-time').onclick = openTimePickerDialog;
+  $('#sheet-time-display').onclick = openTimePickerDialog;
   $('#time-input').oninput = () => {
     $('#sheet-time-display').textContent = $('#time-input').value || '06:00';
     paintSheetDays();
