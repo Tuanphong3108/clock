@@ -508,6 +508,8 @@
   }
 
   let editingAlarm = null;
+  let sheetHour = 6;
+  let sheetMinute = 0;
   let sheetMask = 0;
   let sheetLabel = '';
   let sheetSound = 'default';
@@ -541,17 +543,215 @@
       const i = Number(b.dataset.dayIdx);
       b.setAttribute('aria-pressed', !!((sheetMask >> i) & 1));
     });
-    const [h, m] = ($('#time-input').value || '06:00').split(':').map(Number);
-    $('#sheet-status-text').textContent = sheetMask === 0 ? oneShotLabel(h, m) : daysLabel(sheetMask);
+    $('#sheet-status-text').textContent = sheetMask === 0 ? oneShotLabel(sheetHour, sheetMinute) : daysLabel(sheetMask);
   }
+
+  // --- Custom MD3 Expressive Time Picker (24h Clock Dial + Keyboard Mode) ---
+  let tpHour = 6;
+  let tpMinute = 0;
+  let tpUnit = 'hour'; // 'hour' | 'minute'
+  let tpKeyboard = false;
+  let tpDragActive = false;
+
+  function buildTimePickerDial() {
+    const dial = $('#tp-dial');
+    if (!dial) return;
+    dial.querySelectorAll('.tp-dial-num').forEach(el => el.remove());
+    const cx = 128, cy = 128;
+    const isHour = tpUnit === 'hour';
+    const items = isHour
+      ? [
+          ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 12 : i, label: pad(i === 0 ? 12 : i), idx: i, r: 96, inner: false })),
+          ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 0 : i + 12, label: pad(i === 0 ? 0 : i + 12), idx: i, r: 62, inner: true })),
+        ]
+      : Array.from({ length: 12 }, (_, i) => ({ val: i * 5, label: pad(i * 5), idx: i, r: 96, inner: false }));
+
+    items.forEach(it => {
+      const ang = (it.idx * 30 - 90) * (Math.PI / 180);
+      const span = document.createElement('span');
+      span.className = 'tp-dial-num' + (it.inner ? ' inner' : '');
+      span.dataset.val = String(it.val);
+      span.textContent = it.label;
+      span.style.left = (cx + it.r * Math.cos(ang)).toFixed(1) + 'px';
+      span.style.top = (cy + it.r * Math.sin(ang)).toFixed(1) + 'px';
+      dial.append(span);
+    });
+  }
+
+  function paintTimePicker(rebuildDial = false) {
+    if (rebuildDial) buildTimePickerDial();
+    $('#tp-hour-box').textContent = pad(tpHour);
+    $('#tp-min-box').textContent = pad(tpMinute);
+    $('#tp-hour-in').value = pad(tpHour);
+    $('#tp-min-in').value = pad(tpMinute);
+    $('#tp-hour-box').classList.toggle('active', tpUnit === 'hour');
+    $('#tp-min-box').classList.toggle('active', tpUnit === 'minute');
+
+    $('#tp-hour-box').hidden = tpKeyboard;
+    $('#tp-min-box').hidden = tpKeyboard;
+    $('#tp-hour-in').hidden = !tpKeyboard;
+    $('#tp-min-in').hidden = !tpKeyboard;
+    $('#tp-dial').hidden = tpKeyboard;
+    $('#tp-title').textContent = tpKeyboard ? 'Nhập thời gian' : 'Chọn giờ';
+    const modeIcon = $('#tp-mode-btn .material-symbols-rounded');
+    if (modeIcon) modeIcon.textContent = tpKeyboard ? 'schedule' : 'keyboard';
+    $('#tp-mode-btn').setAttribute('aria-label', tpKeyboard ? 'Chuyển sang mặt đồng hồ' : 'Nhập bàn phím');
+
+    if (tpKeyboard) return;
+    const cx = 128, cy = 128;
+    const isHour = tpUnit === 'hour';
+    const val = isHour ? tpHour : tpMinute;
+    const isInner = isHour && (val === 0 || val >= 13);
+    const radius = isInner ? 62 : 96;
+    const deg = isHour ? ((val % 12) * 30) : (val * 6);
+    const rad = (deg - 90) * (Math.PI / 180);
+
+    const hand = $('#tp-dial-hand');
+    hand.style.height = radius + 'px';
+    hand.style.transform = `translateX(-50%) rotate(${deg - 180}deg)`;
+
+    const sel = $('#tp-dial-selector');
+    sel.style.left = (cx + radius * Math.cos(rad)).toFixed(1) + 'px';
+    sel.style.top = (cy + radius * Math.sin(rad)).toFixed(1) + 'px';
+
+    $('#tp-dial').querySelectorAll('.tp-dial-num').forEach(el => {
+      el.classList.toggle('selected', Number(el.dataset.val) === val);
+    });
+  }
+
+  function setTimePickerUnit(unit) {
+    if (tpUnit === unit) return;
+    tpUnit = unit;
+    paintTimePicker(true);
+  }
+
+  function handleDialPointer(clientX, clientY, isFinal = false) {
+    const dial = $('#tp-dial');
+    const rect = dial.getBoundingClientRect();
+    const dx = clientX - (rect.left + rect.width / 2);
+    const dy = clientY - (rect.top + rect.height / 2);
+    const dist = Math.hypot(dx, dy);
+    let deg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+    if (deg < 0) deg += 360;
+
+    if (tpUnit === 'hour') {
+      const idx = Math.round(deg / 30) % 12;
+      const isInner = dist < rect.width * 0.31; // < ~79px trên 256px
+      const nextH = isInner ? (idx === 0 ? 0 : idx + 12) : (idx === 0 ? 12 : idx);
+      if (nextH !== tpHour) {
+        tpHour = nextH;
+        ClockBridge.haptic('tick');
+        paintTimePicker(false);
+      }
+      if (isFinal) {
+        tpUnit = 'minute';
+        paintTimePicker(true);
+      }
+    } else {
+      const nextM = Math.round(deg / 6) % 60;
+      if (nextM !== tpMinute) {
+        tpMinute = nextM;
+        ClockBridge.haptic('tick');
+        paintTimePicker(false);
+      }
+    }
+  }
+
+  const tpDialEl = $('#tp-dial');
+  if (tpDialEl) {
+    tpDialEl.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      tpDragActive = true;
+      tpDialEl.classList.add('dragging');
+      try { tpDialEl.setPointerCapture(e.pointerId); } catch {}
+      handleDialPointer(e.clientX, e.clientY, false);
+    });
+    tpDialEl.addEventListener('pointermove', e => {
+      if (!tpDragActive) return;
+      handleDialPointer(e.clientX, e.clientY, false);
+    });
+    const endDial = e => {
+      if (!tpDragActive) return;
+      tpDragActive = false;
+      tpDialEl.classList.remove('dragging');
+      handleDialPointer(e.clientX, e.clientY, true);
+    };
+    tpDialEl.addEventListener('pointerup', endDial);
+    tpDialEl.addEventListener('pointercancel', endDial);
+  }
+
+  $('#tp-hour-box').onclick = () => { ClockBridge.haptic('tick'); setTimePickerUnit('hour'); };
+  $('#tp-min-box').onclick = () => { ClockBridge.haptic('tick'); setTimePickerUnit('minute'); };
+
+  function syncKeyboardInputsToState() {
+    const rawH = ($('#tp-hour-in').value || '').replace(/\D/g, '');
+    const rawM = ($('#tp-min-in').value || '').replace(/\D/g, '');
+    if (rawH !== '') tpHour = Math.max(0, Math.min(23, parseInt(rawH, 10) || 0));
+    if (rawM !== '') tpMinute = Math.max(0, Math.min(59, parseInt(rawM, 10) || 0));
+  }
+  $('#tp-hour-in').oninput = e => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
+    e.target.value = digits;
+    if (digits !== '') tpHour = Math.max(0, Math.min(23, parseInt(digits, 10) || 0));
+    if (digits.length === 2) {
+      e.target.value = pad(tpHour);
+      $('#tp-min-in').focus();
+      $('#tp-min-in').select();
+    }
+  };
+  $('#tp-min-in').oninput = e => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
+    e.target.value = digits;
+    if (digits !== '') tpMinute = Math.max(0, Math.min(59, parseInt(digits, 10) || 0));
+    if (digits.length === 2) e.target.value = pad(tpMinute);
+  };
+  $('#tp-mode-btn').onclick = () => {
+    ClockBridge.haptic('tick');
+    if (tpKeyboard) syncKeyboardInputsToState();
+    tpKeyboard = !tpKeyboard;
+    paintTimePicker(!tpKeyboard);
+    if (tpKeyboard) {
+      setTimeout(() => {
+        const target = tpUnit === 'minute' ? $('#tp-min-in') : $('#tp-hour-in');
+        target.focus();
+        target.select();
+      }, 40);
+    }
+  };
+
+  function openCustomTimePicker() {
+    tpHour = sheetHour;
+    tpMinute = sheetMinute;
+    tpUnit = 'hour';
+    tpKeyboard = false;
+    paintTimePicker(true);
+    $('#time-picker-overlay').hidden = false;
+  }
+  function closeCustomTimePicker() {
+    tpDragActive = false;
+    $('#tp-dial').classList.remove('dragging');
+    $('#time-picker-overlay').hidden = true;
+  }
+  $('#time-picker-overlay').onclick = e => { if (e.target === $('#time-picker-overlay')) closeCustomTimePicker(); };
+  $('#tp-cancel').onclick = closeCustomTimePicker;
+  $('#tp-ok').onclick = () => {
+    if (tpKeyboard) syncKeyboardInputsToState();
+    sheetHour = tpHour;
+    sheetMinute = tpMinute;
+    $('#sheet-time-display').textContent = fmtTime(sheetHour, sheetMinute);
+    paintSheetDays();
+    ClockBridge.haptic('tick');
+    closeCustomTimePicker();
+  };
 
   function openAlarmSheet(a) {
     editingAlarm = a;
+    sheetHour = a ? a.hour : 6;
+    sheetMinute = a ? a.minute : 0;
     sheetMask = a ? a.days : 0;
     sheetLabel = a?.label || '';
     sheetSound = a?.sound || 'default';
-    $('#time-input').value = a ? fmtTime(a.hour, a.minute) : '06:00';
-    $('#sheet-time-display').textContent = $('#time-input').value;
+    $('#sheet-time-display').textContent = fmtTime(sheetHour, sheetMinute);
     $('#sheet-label-val').textContent = sheetLabel || 'Chuông báo';
     $('#sheet-sound-val').textContent = soundName(sheetSound);
     $('#sheet-vibrate').checked = a?.vibrate ?? true;
@@ -561,94 +761,13 @@
   }
   function closeAlarmSheet() { $('#alarm-sheet').hidden = true; }
   $('#alarm-sheet').onclick = e => { if (e.target === $('#alarm-sheet')) closeAlarmSheet(); };
-  function openTimePickerDialog() {
-    const [curH, curM] = ($('#time-input').value || '06:00').split(':').map(n => Number(n) || 0);
-    let h = ((curH % 24) + 24) % 24;
-    let m = ((curM % 60) + 60) % 60;
-
-    const wrap = document.createElement('div');
-    wrap.className = 'c-tp-wrap';
-
-    const buildCol = (lbl, initVal, max, onChange) => {
-      const col = document.createElement('div');
-      col.className = 'c-tp-col';
-      const up = document.createElement('button');
-      up.type = 'button';
-      up.className = 'c-tp-step';
-      up.setAttribute('aria-label', `Tăng ${lbl}`);
-      up.innerHTML = '<span class="material-symbols-rounded">keyboard_arrow_up</span>';
-
-      const inp = document.createElement('input');
-      inp.type = 'text';
-      inp.inputMode = 'numeric';
-      inp.maxLength = 2;
-      inp.className = 'c-tp-box';
-      inp.value = pad(initVal);
-      inp.setAttribute('aria-label', lbl);
-
-      const dn = document.createElement('button');
-      dn.type = 'button';
-      dn.className = 'c-tp-step';
-      dn.setAttribute('aria-label', `Giảm ${lbl}`);
-      dn.innerHTML = '<span class="material-symbols-rounded">keyboard_arrow_down</span>';
-
-      const cap = document.createElement('span');
-      cap.className = 'c-tp-lbl';
-      cap.textContent = lbl;
-
-      const setVal = v => {
-        const nv = ((v % (max + 1)) + (max + 1)) % (max + 1);
-        onChange(nv);
-        inp.value = pad(nv);
-      };
-      up.onclick = () => { ClockBridge.haptic('tick'); setVal((parseInt(inp.value, 10) || 0) + 1); };
-      dn.onclick = () => { ClockBridge.haptic('tick'); setVal((parseInt(inp.value, 10) || 0) - 1); };
-      inp.onfocus = () => inp.select();
-      inp.oninput = () => {
-        const raw = inp.value.replace(/\D/g, '').slice(0, 2);
-        inp.value = raw;
-        if (raw.length) onChange(Math.max(0, Math.min(max, parseInt(raw, 10))));
-      };
-      inp.onblur = () => {
-        const raw = parseInt(inp.value, 10);
-        setVal(Number.isFinite(raw) ? Math.max(0, Math.min(max, raw)) : 0);
-      };
-      col.append(up, inp, dn, cap);
-      return { col, inp };
-    };
-
-    const hCol = buildCol('Giờ', h, 23, v => { h = v; });
-    const sep = document.createElement('span');
-    sep.className = 'c-tp-sep';
-    sep.textContent = ':';
-    const mCol = buildCol('Phút', m, 59, v => { m = v; });
-    wrap.append(hCol.col, sep, mCol.col);
-
-    openCustomDialog({
-      title: 'Chọn giờ',
-      bodyEl: wrap,
-      actions: [
-        { label: 'Huỷ', variant: 'tonal' },
-        {
-          label: 'Xong',
-          variant: 'primary',
-          onClick: () => {
-            const hh = Math.max(0, Math.min(23, parseInt(hCol.inp.value, 10) || h));
-            const mm = Math.max(0, Math.min(59, parseInt(mCol.inp.value, 10) || m));
-            const val = fmtTime(hh, mm);
-            $('#time-input').value = val;
-            $('#sheet-time-display').textContent = val;
-            paintSheetDays();
-          },
-        },
-      ],
-    });
-  }
-  $('#sheet-edit-time').onclick = openTimePickerDialog;
-  $('#sheet-time-display').onclick = openTimePickerDialog;
-  $('#time-input').oninput = () => {
-    $('#sheet-time-display').textContent = $('#time-input').value || '06:00';
-    paintSheetDays();
+  $('#sheet-edit-time').onclick = () => {
+    ClockBridge.haptic('tick');
+    openCustomTimePicker();
+  };
+  $('#sheet-time-display').onclick = () => {
+    ClockBridge.haptic('tick');
+    openCustomTimePicker();
   };
   $('#sheet-label-row').onclick = () => openPromptDialog('Tên chuông báo', sheetLabel, 'Nhập tên...', val => {
     sheetLabel = val;
@@ -671,10 +790,10 @@
     renderAlarms();
   };
   $('#sheet-save').onclick = () => {
-    const [hour, minute] = ($('#time-input').value || '06:00').split(':').map(Number);
     Alarms.save({
       id: editingAlarm?.id ?? 0,
-      hour, minute,
+      hour: sheetHour,
+      minute: sheetMinute,
       days: sheetMask,
       label: sheetLabel,
       sound: sheetSound,
@@ -1762,6 +1881,7 @@
   // Android hardware back -> lùi từng lớp trong WebView
   window.__handleBack = () => {
     if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
+    if (!$('#time-picker-overlay').hidden) { closeCustomTimePicker(); return true; }
     if (!$('#city-search-page').hidden) { closeCitySearchPage(); return true; }
     if (!$('#sound-page').hidden) { closeSoundPicker(); return true; }
     if (!$('#alarm-sheet').hidden) { closeAlarmSheet(); return true; }

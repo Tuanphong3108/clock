@@ -213,7 +213,7 @@ final class AlarmScheduler {
         int id = o.optInt("id");
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        nm.createNotificationChannel(new NotificationChannel(UPCOMING_CHANNEL_ID, "Báo thức sắp tới", NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel(UPCOMING_CHANNEL_ID, "Chuông báo sắp tới", NotificationManager.IMPORTANCE_DEFAULT));
         Calendar k = Calendar.getInstance();
         k.setTimeInMillis(at);
         String until = String.format(java.util.Locale.getDefault(), "%02d:%02d", k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE));
@@ -242,7 +242,7 @@ final class AlarmScheduler {
         int id = o.optInt("id");
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        NotificationChannel ch = new NotificationChannel(UPCOMING_CHANNEL_ID, "Báo thức sắp tới", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel ch = new NotificationChannel(UPCOMING_CHANNEL_ID, "Chuông báo sắp tới", NotificationManager.IMPORTANCE_DEFAULT);
         nm.createNotificationChannel(ch);
         String timeStr = String.format(java.util.Locale.getDefault(), "%02d:%02d", o.optInt("hour"), o.optInt("minute"));
         String label = o.optString("label", "");

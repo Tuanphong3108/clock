@@ -102,7 +102,7 @@ public class RingService extends Service {
                     NotificationManager m = getSystemService(NotificationManager.class);
                     if (m != null) {
                         NotificationChannel missCh = new NotificationChannel(
-                                AlarmScheduler.UPCOMING_CHANNEL_ID, "Báo thức sắp tới", NotificationManager.IMPORTANCE_DEFAULT);
+                                AlarmScheduler.UPCOMING_CHANNEL_ID, "Chuông báo sắp tới", NotificationManager.IMPORTANCE_DEFAULT);
                         m.createNotificationChannel(missCh);
                         PendingIntent openApp = PendingIntent.getActivity(this, 5000 + alarmId,
                                 new Intent(this, MainActivity.class),

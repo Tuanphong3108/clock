@@ -357,7 +357,6 @@
       <div class="sheet-time-row">
         <span id="sheet-time-display" class="sheet-big-time">06:00</span>
         <button type="button" id="sheet-edit-time" class="pill-btn tonal">Chỉnh sửa</button>
-        <input id="time-input" type="time" class="hidden-time-input" aria-label="Chọn giờ">
       </div>
       <div id="sheet-days" class="days-row" role="group" aria-label="Chọn ngày lặp lại"></div>
       <div class="sheet-status-row">
@@ -386,6 +385,41 @@
         <div class="actions-spacer"></div>
         <button type="button" id="sheet-cancel" class="pill-btn tonal">Huỷ</button>
         <button type="button" id="sheet-save" class="pill-btn primary">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom MD3E Time Picker Dialog -->
+  <div id="time-picker-overlay" class="c-overlay" hidden>
+    <div class="c-dialog tp-dialog" role="dialog" aria-modal="true" aria-labelledby="tp-title">
+      <div class="tp-head">
+        <span id="tp-title" class="tp-title">Chọn giờ</span>
+      </div>
+      <div class="tp-inputs">
+        <div class="tp-unit">
+          <button type="button" id="tp-hour-box" class="tp-box active" aria-label="Giờ">06</button>
+          <input type="text" id="tp-hour-in" class="tp-box" inputmode="numeric" maxlength="2" aria-label="Nhập giờ" hidden>
+          <small>Giờ</small>
+        </div>
+        <span class="tp-colon" aria-hidden="true">:</span>
+        <div class="tp-unit">
+          <button type="button" id="tp-min-box" class="tp-box" aria-label="Phút">00</button>
+          <input type="text" id="tp-min-in" class="tp-box" inputmode="numeric" maxlength="2" aria-label="Nhập phút" hidden>
+          <small>Phút</small>
+        </div>
+      </div>
+      <div id="tp-dial" class="tp-dial" aria-label="Mặt đồng hồ chọn giờ">
+        <div class="tp-dial-center"></div>
+        <div id="tp-dial-hand" class="tp-dial-hand"></div>
+        <div id="tp-dial-selector" class="tp-dial-selector"></div>
+      </div>
+      <div class="tp-actions">
+        <button type="button" id="tp-mode-btn" class="icon-btn tp-mode-btn" aria-label="Chuyển kiểu nhập" title="Nhập bàn phím">
+          <span class="material-symbols-rounded">keyboard</span>
+        </button>
+        <div class="actions-spacer"></div>
+        <button type="button" id="tp-cancel" class="pill-btn tonal">Huỷ</button>
+        <button type="button" id="tp-ok" class="pill-btn primary">Xong</button>
       </div>
     </div>
   </div>

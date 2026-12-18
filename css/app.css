@@ -1051,7 +1051,116 @@ html, body {
 .sheet-handle { width: 40px; height: 4px; border-radius: 2px; background: var(--md-sys-color-outline); opacity: 0.5; align-self: center; margin-bottom: 4px; }
 .sheet-time-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sheet-big-time { font-size: 3rem; font-weight: 400; font-variant-numeric: tabular-nums; font-variation-settings: "ROND" 100; }
-.hidden-time-input { position: fixed; opacity: 0; pointer-events: none; width: 0; height: 0; }
+
+/* Custom MD3 Expressive Time Picker (Dial + Keyboard) */
+.tp-dialog { width: min(94vw, 356px); gap: 16px; }
+.tp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tp-title { font-size: 0.84rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.tp-inputs { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tp-unit { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.tp-unit small { font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant); }
+.tp-box {
+  width: 108px;
+  height: 76px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--md-sys-color-surface-card);
+  color: var(--md-sys-color-on-surface);
+  font: 420 2.75rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s var(--m3e-default-effects), color 0.2s var(--m3e-default-effects), border-color 0.2s, transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-fast-spatial);
+}
+.tp-box.active {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-color: var(--md-sys-color-primary);
+  border-radius: 26px;
+}
+.tp-box:active { transform: scale(0.95); }
+input.tp-box { cursor: text; padding: 0; }
+input.tp-box:focus {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-color: var(--md-sys-color-primary);
+}
+.tp-colon {
+  font: 400 2.5rem var(--app-font);
+  color: var(--md-sys-color-on-surface-variant);
+  padding-bottom: 20px;
+  user-select: none;
+}
+.tp-dial {
+  position: relative;
+  width: 256px;
+  height: 256px;
+  margin: 2px auto 0;
+  border-radius: 50%;
+  background: var(--md-sys-color-surface-card);
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+.tp-dial-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.tp-dial-hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 88px;
+  background: var(--md-sys-color-primary);
+  transform-origin: 50% 0%;
+  pointer-events: none;
+  transition: transform 0.28s var(--m3e-fast-spatial), height 0.28s var(--m3e-fast-spatial);
+}
+.tp-dial.dragging .tp-dial-hand,
+.tp-dial.dragging .tp-dial-selector { transition: none; }
+.tp-dial-selector {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left 0.28s var(--m3e-fast-spatial), top 0.28s var(--m3e-fast-spatial);
+}
+.tp-dial-num {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 0.96rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface);
+  pointer-events: none;
+  z-index: 1;
+  transition: color 0.15s;
+}
+.tp-dial-num.inner { font-size: 0.82rem; color: var(--md-sys-color-on-surface-variant); }
+.tp-dial-num.selected { color: var(--md-sys-color-on-primary); font-weight: 600; }
+.tp-actions { display: flex; align-items: center; gap: 8px; padding-top: 2px; }
+.tp-mode-btn { color: var(--md-sys-color-on-surface-variant); }
 
 .days-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .days-row button {
@@ -1141,73 +1250,6 @@ html, body {
   color: var(--md-sys-color-on-surface);
   font: 400 1rem var(--app-font);
 }
-
-/* Custom M3 Expressive Time Picker */
-.c-tp-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 6px 0 4px;
-}
-.c-tp-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-.c-tp-step {
-  width: 96px;
-  height: 40px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--md-sys-color-surface-card);
-  color: var(--md-sys-color-on-surface-variant);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.35s var(--m3e-fast-spatial), border-radius 0.35s var(--m3e-fast-spatial), background 0.15s var(--m3e-fast-effects);
-}
-.c-tp-step:active {
-  transform: scale(0.92);
-  border-radius: var(--m3e-r-md);
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-surface);
-}
-.c-tp-box {
-  width: 104px;
-  height: 86px;
-  border: 2px solid transparent;
-  border-radius: var(--m3e-r-lg-inc);
-  background: var(--md-sys-color-surface-card);
-  color: var(--md-sys-color-on-surface);
-  text-align: center;
-  font: 450 2.9rem var(--app-font);
-  font-variation-settings: "ROND" 100;
-  font-variant-numeric: tabular-nums;
-  caret-color: var(--md-sys-color-primary);
-  transition: background 0.2s var(--m3e-default-effects), border-color 0.2s var(--m3e-default-effects), color 0.2s var(--m3e-default-effects);
-}
-.c-tp-box:focus {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-  border-color: var(--md-sys-color-primary);
-}
-.c-tp-sep {
-  font-size: 2.8rem;
-  font-weight: 500;
-  font-variation-settings: "ROND" 100;
-  color: var(--md-sys-color-on-surface-variant);
-  line-height: 1;
-  padding-bottom: 22px;
-}
-.c-tp-lbl {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--md-sys-color-on-surface-variant);
-}
-.sheet-big-time { cursor: pointer; }
 
 /* Empty State & Toast */
 .empty-state { padding: 56px 20px; text-align: center; color: var(--md-sys-color-on-surface-variant); }
