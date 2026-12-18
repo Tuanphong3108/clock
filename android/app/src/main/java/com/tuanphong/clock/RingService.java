@@ -202,6 +202,8 @@ public class RingService extends Service {
 
     // --- Nhạc từ Media Player (bài lẻ lặp lại; danh sách phát phát lần lượt rồi quay vòng). Lỗi ở đâu thì rơi về chuông mặc định. ---
     private java.util.List<String> mpQueue;
+    private java.util.Map<String, String> mpArtists;
+    private String mpLastPath;
     private int mpIdx;
     private int mpFade;
     private boolean mpShuffle;
@@ -211,17 +213,87 @@ public class RingService extends Service {
         if (mpQueue.isEmpty()) return false;
         mpIdx = 0;
         mpFade = fadeInSec;
+        mpLastPath = null;
         JSONObject src = AlarmScheduler.getMpSource(this, soundId);
         mpShuffle = src != null && src.optBoolean("sh", false);
-        if (mpShuffle) java.util.Collections.shuffle(mpQueue);
+        if (mpShuffle) {
+            mpArtists = MediaLink.artistMap(this);
+            smartShuffle(mpQueue, mpArtists, null);
+        } else {
+            mpArtists = null;
+        }
         return playMpFrom(0, true);
+    }
+
+    /**
+     * Xáo trộn danh sách phát:
+     * 1) Fisher-Yates chuẩn (dùng Random mới)
+     * 2) Chống lặp bài vừa phát khi quay vòng (wrap-around)
+     * 3) Giãn nghệ sĩ (tránh phát liền nhau 2 bài cùng ca sĩ, ưu tiên khác cả 2 bài gần nhất)
+     */
+    private static void smartShuffle(java.util.List<String> queue, java.util.Map<String, String> artists, String lastPlayed) {
+        if (queue == null || queue.size() <= 1) return;
+        java.util.Random rng = new java.util.Random();
+        for (int i = queue.size() - 1; i > 0; i--) {
+            int j = rng.nextInt(i + 1);
+            String tmp = queue.get(i);
+            queue.set(i, queue.get(j));
+            queue.set(j, tmp);
+        }
+        java.util.List<String> pool = new java.util.ArrayList<>(queue);
+        java.util.List<String> out = new java.util.ArrayList<>(queue.size());
+        String prevPath = lastPlayed;
+        String prevArtist = (artists != null && lastPlayed != null) ? artists.get(lastPlayed) : null;
+        String prev2Artist = null;
+
+        while (!pool.isEmpty()) {
+            int pick = -1;
+            // Ưu tiên: không trùng bài ngay trước và khác cả 2 nghệ sĩ gần nhất
+            for (int i = 0; i < pool.size(); i++) {
+                String p = pool.get(i);
+                if (out.isEmpty() && prevPath != null && p.equals(prevPath)) continue;
+                String a = artists != null ? artists.get(p) : null;
+                if (a != null && (a.equals(prevArtist) || a.equals(prev2Artist))) continue;
+                pick = i;
+                break;
+            }
+            // Dự phòng 1: khác bài ngay trước và khác nghệ sĩ ngay trước
+            if (pick < 0) {
+                for (int i = 0; i < pool.size(); i++) {
+                    String p = pool.get(i);
+                    if (out.isEmpty() && prevPath != null && p.equals(prevPath)) continue;
+                    String a = artists != null ? artists.get(p) : null;
+                    if (a != null && a.equals(prevArtist)) continue;
+                    pick = i;
+                    break;
+                }
+            }
+            // Dự phòng 2: chỉ cần khác bài ngay trước (tránh lặp khi wrap)
+            if (pick < 0 && out.isEmpty() && prevPath != null) {
+                for (int i = 0; i < pool.size(); i++) {
+                    if (!pool.get(i).equals(prevPath)) {
+                        pick = i;
+                        break;
+                    }
+                }
+            }
+            if (pick < 0) pick = 0;
+            String chosen = pool.remove(pick);
+            out.add(chosen);
+            prev2Artist = prevArtist;
+            prevArtist = artists != null ? artists.get(chosen) : null;
+            prevPath = chosen;
+        }
+        queue.clear();
+        queue.addAll(out);
     }
 
     private boolean playMpFrom(int from, boolean first) {
         int n = mpQueue.size();
         for (int t = 0; t < n; t++) {
             int i = (from + t) % n;
-            ParcelFileDescriptor pfd = MediaLink.open(this, mpQueue.get(i));
+            String path = mpQueue.get(i);
+            ParcelFileDescriptor pfd = MediaLink.open(this, path);
             if (pfd == null) continue;
             MediaPlayer p = new MediaPlayer();
             try {
@@ -230,6 +302,7 @@ public class RingService extends Service {
                 p.setDataSource(pfd.getFileDescriptor());
                 p.prepare();
                 mpIdx = i;
+                mpLastPath = path;
                 final MediaPlayer old = player;
                 if (n == 1) {
                     p.setLooping(true);
@@ -237,7 +310,10 @@ public class RingService extends Service {
                     p.setOnCompletionListener(mp -> {
                         if (player != mp) return;
                         int next = mpIdx + 1;
-                        if (mpShuffle && next >= mpQueue.size()) { java.util.Collections.shuffle(mpQueue); next = 0; }
+                        if (mpShuffle && next >= mpQueue.size()) {
+                            smartShuffle(mpQueue, mpArtists, mpLastPath);
+                            next = 0;
+                        }
                         if (!playMpFrom(next, false)) startDefaultRing();
                     });
                 }
