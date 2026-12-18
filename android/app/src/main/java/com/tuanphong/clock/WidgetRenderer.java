@@ -24,8 +24,16 @@ final class WidgetRenderer {
         heavy = font(am, "heavy", "sans-serif-black");
     }
     private static Typeface font(AssetManager am, String n, String fallback) {
-        try { return Typeface.createFromAsset(am, "fonts/gsf-" + n + ".ttf"); }
-        catch (Exception e) { return Typeface.create(fallback, Typeface.NORMAL); }
+        String path = "fonts/gsf-" + n + ".ttf";
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                Typeface tf = new Typeface.Builder(am, path)
+                        .setFontVariationSettings("'ROND' 100")
+                        .build();
+                if (tf != null) return tf;
+            }
+            return Typeface.createFromAsset(am, path);
+        } catch (Exception e) { return Typeface.create(fallback, Typeface.NORMAL); }
     }
 
     static final class Pal { int bg, text, muted, accent, num, onNum; }
@@ -67,6 +75,9 @@ final class WidgetRenderer {
     private static Paint text(Typeface tf, int color) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         p.setTypeface(tf); p.setColor(color); p.setTextAlign(Paint.Align.CENTER);
+        if (Build.VERSION.SDK_INT >= 26) {
+            try { p.setFontVariationSettings("'ROND' 100"); } catch (Exception ignored) {}
+        }
         return p;
     }
     private static void fit(Paint p, String s, float maxW, float maxSize) {
