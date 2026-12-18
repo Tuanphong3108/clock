@@ -68,7 +68,7 @@ public class RingService extends Service {
             label = i.getStringExtra("label");
             if (label == null || label.isEmpty()) label = "Hết giờ hẹn!";
             shouldVibrate = st.optBoolean("timerVibrate", true);
-            soundId = st.optString("timerSound", "default");
+            soundId = st.optString("timerSound", "stock_oz");
             fadeInSec = st.optInt("timerFadeInSeconds", 0);
             long endAt = i.getLongExtra("endAt", System.currentTimeMillis());
             fullIntent = new Intent(this, RingActivity.class)
@@ -235,7 +235,7 @@ public class RingService extends Service {
             } catch (Exception e) { p.release(); }
         }
         // Fallback cuối cùng: dùng âm thanh có sẵn trong APK nếu URI hệ thống bị lỗi/null
-        String fallbackId = isTimer ? "stock_timer_ding" : "stock_alarm_sunrise";
+        String fallbackId = isTimer ? "stock_oz" : "stock_alarm_sunrise";
         MediaPlayer p = new MediaPlayer();
         try {
             p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
