@@ -413,6 +413,73 @@
     else stopSwLoop();
   }
   $$('.nav-item').forEach(n => n.onclick = () => switchTab(n.dataset.tab));
+
+  // Nhấn giữ thanh điều hướng rồi trượt: viên thuốc chạy theo ngón, bong bóng hiện tên tab, thả tay thì chọn tab đó
+  (() => {
+    const nav = $('.bottom-nav');
+    if (!nav) return;
+    const items = $$('.nav-item');
+    const pill = document.createElement('div'); pill.className = 'nav-scrub-pill';
+    const bubble = document.createElement('div'); bubble.className = 'nav-scrub-bubble';
+    nav.append(pill, bubble);
+    let timer = null, on = false, sx = 0, sy = 0, idx = -1, pid = null;
+    const centers = () => items.map(n => { const r = n.getBoundingClientRect(); return r.left + r.width / 2; });
+    const nearest = x => { const c = centers(); let b = 0; c.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(c[b] - x)) b = i; }); return b; };
+    function move(x) {
+      const c = centers(), nr = nav.getBoundingClientRect();
+      const cx = Math.max(c[0], Math.min(c[c.length - 1], x));
+      pill.style.translate = `${cx - nr.left - pill.offsetWidth / 2}px 0`;
+      const i = nearest(x);
+      if (i !== idx) {
+        idx = i;
+        items.forEach((n, k) => n.classList.toggle('scrub', k === i));
+        bubble.textContent = items[i].querySelector('.nav-label').textContent;
+        bubble.style.translate = `${c[i] - nr.left - bubble.offsetWidth / 2}px 0`;
+        ClockBridge.haptic('tick');
+      }
+    }
+    function enter() {
+      on = true;
+      nav.classList.add('scrubbing');
+      idx = -1;
+      pill.style.transition = 'none'; bubble.style.transition = 'none';   // lần đầu đặt thẳng vào chỗ, không trượt từ góc
+      move(sx);
+      void pill.offsetWidth;
+      pill.style.transition = ''; bubble.style.transition = '';
+      try { nav.setPointerCapture(pid); } catch {}
+    }
+    function exit(select) {
+      clearTimeout(timer);
+      if (on) {
+        const pick = idx;
+        on = false;
+        nav.classList.remove('scrubbing');
+        items.forEach(n => n.classList.remove('scrub'));
+        idx = -1;
+        // chặn click do thả tay sinh ra
+        const stop = e => { e.stopPropagation(); e.preventDefault(); };
+        nav.addEventListener('click', stop, { capture: true, once: true });
+        setTimeout(() => nav.removeEventListener('click', stop, true), 400);
+        if (select && pick >= 0 && items[pick].dataset.tab !== currentTab) switchTab(items[pick].dataset.tab);
+      }
+      pid = null;
+    }
+    nav.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY;
+      clearTimeout(timer);
+      timer = setTimeout(() => { ClockBridge.haptic('tick'); enter(); }, 320);
+    });
+    nav.addEventListener('pointermove', e => {
+      if (e.pointerId !== pid) return;
+      if (on) { move(e.clientX); return; }
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 12) clearTimeout(timer);   // vuốt trước khi giữ đủ lâu: không phải nhấn giữ
+    });
+    nav.addEventListener('pointerup', e => { if (e.pointerId === pid) exit(true); });
+    nav.addEventListener('pointercancel', () => exit(false));
+    nav.addEventListener('lostpointercapture', () => { if (on) exit(false); });
+    nav.addEventListener('contextmenu', e => e.preventDefault());
+  })();
   window.__openTab = tab => { if (TAB_TITLES[tab]) switchTab(tab); };
 
   $('#web-note').hidden = ClockBridge.isAndroid;

@@ -1501,6 +1501,31 @@ html, body { height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavio
 }
 .app-shell > .tab-views::-webkit-scrollbar { display: none; }
 
+/* ===== Nhấn giữ thanh điều hướng rồi trượt ngón: viên thuốc chạy theo tay + bong bóng tên tab ===== */
+.bottom-nav { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.nav-scrub-pill {
+  position: absolute; left: 0; top: 6px; height: calc(100% - 12px); width: 96px; border-radius: 999px; pointer-events: none;
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent);
+  opacity: 0; scale: 0.8; translate: 0 0;
+  transition: opacity 0.16s var(--m3e-default-effects), scale 0.3s var(--m3e-fast-spatial), translate 0.07s linear;
+}
+.nav-scrub-bubble {
+  position: absolute; left: 0; bottom: calc(100% + 12px); padding: 7px 16px; border-radius: 999px; pointer-events: none;
+  background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface);
+  font: 560 0.92rem var(--app-font); font-variation-settings: "ROND" 100; white-space: nowrap;
+  opacity: 0; scale: 0.7; translate: 0 6px; transform-origin: 50% 100%;
+  transition: opacity 0.14s var(--m3e-default-effects), scale 0.3s var(--m3e-fast-spatial), translate 0.18s var(--m3e-fast-spatial);
+}
+.bottom-nav.scrubbing .nav-scrub-pill { opacity: 1; scale: 1; }
+.bottom-nav.scrubbing .nav-scrub-bubble { opacity: 1; scale: 1; }
+.bottom-nav.scrubbing .nav-item.active:not(.scrub) .nav-pill { background: transparent; width: 52px; }
+.bottom-nav.scrubbing .nav-item.active:not(.scrub) .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.bottom-nav.scrubbing .nav-item.active:not(.scrub) { color: var(--md-sys-color-on-surface-variant); }
+.bottom-nav.scrubbing .nav-item.scrub { color: var(--md-sys-color-on-surface); }
+.bottom-nav.scrubbing .nav-item.scrub .nav-pill { background: transparent; }
+.bottom-nav.scrubbing .nav-item.scrub .material-symbols-rounded { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+.bottom-nav.scrubbing .nav-item.scrub .nav-label { font-weight: 650; }
+
 /* ===== Splash (giống Media Player) ===== */
 #loading-overlay {
   position: fixed; inset: 0; background: var(--md-sys-color-surface);
