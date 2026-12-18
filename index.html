@@ -33,6 +33,17 @@
   </script>
 </head>
 <body>
+  <script src="js/24-m3e-loader.js"></script>
+  <!-- Màn hình chờ giống Media Player: chữ "Đồng hồ" ở giữa, tải xong thì trượt lên và mờ dần -->
+  <div id="loading-overlay" popover="manual">
+    <div id="loading-title" aria-label="Đồng hồ" role="img">Đồng hồ</div>
+    <div id="loading-by">By Phong VN</div>
+    <div id="loading-ind" aria-hidden="true"><m3e-loader></m3e-loader></div>
+  </div>
+  <script>
+    try { document.documentElement.classList.add('lo-active'); document.getElementById('loading-overlay').showPopover(); } catch (e) {}
+  </script>
+  <script src="js/00-splash.js"></script>
   <div class="ambient-bg" aria-hidden="true"></div>
 
   <div class="app-shell">

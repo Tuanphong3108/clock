@@ -20,7 +20,7 @@
         <provider android:authorities="com.tuanphong.mediaplayer.clocklink" />
     </queries>
 
-    <application android:label="Clock" android:icon="@mipmap/ic_launcher"
+    <application android:label="Đồng hồ" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">

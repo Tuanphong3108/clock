@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'v2026_12_18_true_edge_to_edge';
+const CACHE_VERSION = 'v2026_12_18_splash';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
@@ -8,6 +8,8 @@ const APP_SHELL = [
   './',
   './index.html',
   './css/app.css',
+  './js/00-splash.js',
+  './js/24-m3e-loader.js',
   './js/02-alarm.js',
   './js/06-android-bridge.js'
 ];
