@@ -21,12 +21,14 @@ public class AlarmReceiver extends BroadcastReceiver {
             AlarmScheduler.skipNext(c, id);
             return;
         }
-        if (MainActivity.ACTION_LIVE.equals(action)) {
-            MainActivity.dispatchLiveAction(
+        if (LiveStateStore.ACTION_LIVE.equals(action)) {
+            boolean ok = LiveStateStore.handleAction(
+                    c,
                     i.getStringExtra("target"),
                     i.getStringExtra("op"),
                     i.getIntExtra("timerId", 0)
             );
+            if (ok) MainActivity.notifyWebLiveSync();
             return;
         }
         if (AlarmScheduler.get(c, id) == null) return;
