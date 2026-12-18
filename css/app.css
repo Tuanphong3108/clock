@@ -885,6 +885,10 @@ html, body {
 .subpage-bar.search-bar {
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
   padding-right: 12px;
+  transition: border-bottom-color 0.2s var(--m3e-default-effects);
+}
+.subpage-bar.search-bar:focus-within {
+  border-bottom-color: var(--md-sys-color-primary);
 }
 .city-search-input {
   flex: 1;
@@ -1455,6 +1459,7 @@ input.tp-box:focus {
 }
 .sound-search:focus-within { outline: var(--m3e-focus-ring); outline-offset: 2px; }
 .sound-search input:focus-visible { outline: 0; }
+.city-search-input:focus, .city-search-input:focus-visible { outline: 0; }
 /* Nút: cao tối thiểu 48dp (cỡ nhỏ 40dp), nhấn thì bo góc co lại kiểu shape morph */
 .pill-btn { min-height: 48px; transition: transform 0.3s var(--mp-spring-spatial), border-radius 0.35s var(--mp-spring-spatial), background-color 0.2s; }
 .pill-btn.small { min-height: 40px; }
