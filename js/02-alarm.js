@@ -1738,13 +1738,35 @@
     $('#mp-empty-text').textContent = text;
     $('#mp-refresh').hidden = !canRetry;
   }
-  function mpRow(icon, title, sub, id, onPick) {
+  function mpRow(icon, title, sub, id, onPick, opts = {}) {
     const row = document.createElement('div');
-    row.className = 'sound-row';
+    row.className = 'sound-row' + (id === soundPickCurrent ? ' selected' : '');
     row.style.cursor = 'pointer';
     const ico = document.createElement('span');
     ico.className = 'sound-ico';
-    ico.innerHTML = `<span class="material-symbols-rounded">${icon}</span>`;
+    if (opts.variant === 'pl') ico.classList.add('mp-pl');
+    else if (opts.variant === 'pl-smart') ico.classList.add('mp-pl', 'smart');
+    else if (opts.variant === 'pl-ai') ico.classList.add('mp-pl', 'ai');
+    const fallbackIcon = () => {
+      ico.classList.remove('mp-art');
+      ico.innerHTML = `<span class="material-symbols-rounded">${icon}</span>`;
+    };
+    const coverUrl = opts.coverPath && ClockBridge.isAndroid && ClockBridge.mpCoverUrl
+      ? ClockBridge.mpCoverUrl(opts.coverPath)
+      : '';
+    if (coverUrl) {
+      ico.classList.add('mp-art');
+      const img = document.createElement('img');
+      img.className = 'mp-cover';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = '';
+      img.src = coverUrl;
+      img.onerror = fallbackIcon;
+      ico.append(img);
+    } else {
+      fallbackIcon();
+    }
     const label = document.createElement('span');
     label.className = 'sound-name';
     const t = document.createElement('span');
@@ -1805,15 +1827,19 @@
     $('#mp-pl-title').hidden = !pls.length;
     $('#mp-pl-list').replaceChildren(...pls.map(p => {
       const id = 'mp_p_' + mpHash(String(p.id));
-      return mpRow(p.k ? 'auto_awesome' : 'queue_music', p.n || 'Danh sách phát', `${p.k === 'smart' ? 'Thông minh · ' : (p.k === 'ai' ? 'AI · ' : '')}${p.p.length} bài`, id,
-        () => mpPick(id, p.n || 'Danh sách phát', { k: 'p', n: p.n || '', pl: String(p.id), p: p.p }));
+      const variant = p.k === 'smart' ? 'pl-smart' : (p.k === 'ai' ? 'pl-ai' : 'pl');
+      const plIcon = p.k ? 'auto_awesome' : 'playlist_play';
+      return mpRow(plIcon, p.n || 'Danh sách phát', `${p.k === 'smart' ? 'Thông minh · ' : (p.k === 'ai' ? 'AI · ' : '')}${p.p.length} bài`, id,
+        () => mpPick(id, p.n || 'Danh sách phát', { k: 'p', n: p.n || '', pl: String(p.id), p: p.p }),
+        { variant });
     }));
     $('#mp-tr-title').hidden = !trs.length;
     const shown = trs.slice(0, MP_MAX_ROWS);
     $('#mp-tr-list').replaceChildren(...shown.map(t => {
       const id = 'mp_t_' + mpHash(String(t.p));
       return mpRow('music_note', t.t, t.a, id,
-        () => mpPick(id, t.t || 'Bài hát', { k: 't', n: t.t || '', p: [t.p] }));
+        () => mpPick(id, t.t || 'Bài hát', { k: 't', n: t.t || '', p: [t.p] }),
+        { coverPath: t.p });
     }));
     const more = $('#mp-more');
     more.hidden = trs.length <= MP_MAX_ROWS;
