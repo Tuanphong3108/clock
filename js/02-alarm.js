@@ -373,6 +373,8 @@
     $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
     $('#fab').hidden = (tab === 'stopwatch' || (tab === 'timer' && timers.length === 0));
     if (tab === 'world') renderWorld();
+    if (tab === 'stopwatch') ensureSwLoop();
+    else stopSwLoop();
   }
   $$('.nav-item').forEach(n => n.onclick = () => switchTab(n.dataset.tab));
 
@@ -1578,6 +1580,38 @@
 
   // --- TAB 4: STOPWATCH ---
   let swRunning = false, swStartAt = 0, swElapsed = 0, swLaps = [];
+  let swRafId = 0;
+  function currentSwMs() {
+    return swElapsed + (swRunning && swStartAt > 0 ? Math.max(0, Date.now() - swStartAt) : 0);
+  }
+  function paintSwTime() {
+    const timeEl = $('#sw-time');
+    if (timeEl) timeEl.textContent = fmtSw(currentSwMs());
+  }
+  function stopSwLoop() {
+    if (swRafId) {
+      cancelAnimationFrame(swRafId);
+      swRafId = 0;
+    }
+  }
+  function tickStopwatch() {
+    swRafId = 0;
+    if (!swRunning || currentTab !== 'stopwatch' || document.hidden) return;
+    paintSwTime();
+    swRafId = requestAnimationFrame(tickStopwatch);
+  }
+  function ensureSwLoop() {
+    if (!swRunning || currentTab !== 'stopwatch' || document.hidden) {
+      stopSwLoop();
+      paintSwTime();
+      return;
+    }
+    if (!swRafId) swRafId = requestAnimationFrame(tickStopwatch);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSwLoop();
+    else ensureSwLoop();
+  });
   function saveStopwatch() {
     const st = { running: !!swRunning, startAt: swStartAt || 0, elapsed: Math.max(0, swElapsed || 0), laps: swLaps };
     writeJson(STOPWATCH_STORAGE_KEY, st);
@@ -1589,12 +1623,11 @@
     swStartAt = Number(st.startAt) || 0;
     swElapsed = Math.max(0, Number(st.elapsed) || 0);
     swLaps = Array.isArray(st.laps) ? st.laps : [];
-    const cur = swElapsed + (swRunning && swStartAt > 0 ? Math.max(0, Date.now() - swStartAt) : 0);
-    const timeEl = $('#sw-time');
-    if (timeEl) timeEl.textContent = fmtSw(cur);
+    paintSwTime();
     writeJson(STOPWATCH_STORAGE_KEY, { running: swRunning, startAt: swStartAt, elapsed: swElapsed, laps: swLaps });
     renderSwControls();
     renderLaps();
+    ensureSwLoop();
   }
   function pullNativeLiveState() {
     if (!ClockBridge.isAndroid) return;
@@ -1658,9 +1691,11 @@
     saveStopwatch();
     renderSwControls();
     syncSwLiveNotif();
+    ensureSwLoop();
   }
   function swReset() {
     swRunning = false; swStartAt = 0; swElapsed = 0; swLaps = [];
+    stopSwLoop();
     $('#sw-time').textContent = '00:00.00';
     saveStopwatch();
     renderSwControls();
@@ -2210,9 +2245,6 @@
   // --- Main loop (world clock, stopwatch, timers) ---
   setInterval(() => {
     if (currentTab === 'world') renderWorldClockTime();
-    if (swRunning) {
-      $('#sw-time').textContent = fmtSw(swElapsed + (Date.now() - swStartAt));
-    }
     let dirtyTimer = false;
     let finishedTimer = false;
     timers.forEach(t => {
@@ -2251,5 +2283,6 @@
   if (timers.length) syncTimerLiveNotif();
   renderSwControls();
   renderLaps();
+  ensureSwLoop();
   setTimeout(() => checkForUpdates(false), 1500);
 })();
