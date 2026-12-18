@@ -35,7 +35,7 @@ dependencies {
 
 // Đóng gói UI web vào APK để chạy offline khi GitHub Pages không vào được
 val copyWebAssets by tasks.registering(Sync::class) {
-    from(rootProject.file("..")) { include("index.html", "css/**", "js/**", "language/**") }
+    from(rootProject.file("..")) { include("index.html", "css/**", "js/**", "language/**", "img/**") }
     into(layout.projectDirectory.dir("src/main/assets/web"))
 }
 tasks.named("preBuild") { dependsOn(copyWebAssets) }

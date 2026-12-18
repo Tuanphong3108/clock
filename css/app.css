@@ -922,6 +922,7 @@ html, body {
   transition: background 0.25s var(--mp-spring-effects), color 0.2s, transform 0.25s var(--mp-spring-spatial);
 }
 .sound-tab .material-symbols-rounded { font-size: 20px; }
+.sound-tab-img { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .sound-tab.active {
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
