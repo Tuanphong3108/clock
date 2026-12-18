@@ -1042,6 +1042,15 @@ html, body {
   background: var(--md-sys-color-fab);
   color: var(--md-sys-color-on-fab);
 }
+.sound-ico.mp-pl.liked {
+  background: #4E2332;
+  color: #FFB2C4;
+}
+.sound-ico.mp-ar {
+  border-radius: 50%;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
 .sound-ico.mp-art {
   border-radius: 14px;
   padding: 0;
