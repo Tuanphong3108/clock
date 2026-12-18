@@ -659,17 +659,19 @@ public class MainActivity extends Activity {
         // Haptic feedback
         @JavascriptInterface public void haptic(String kind) {
             runOnUiThread(() -> {
-                if (web == null) return;
                 try {
-                    // WebView đã tắt rung tự động (setHapticFeedbackEnabled(false)); các lần rung có chủ đích đi qua đây, bỏ qua cờ của view
-                    int flag = HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING;
-                    if ("toggle_on".equals(kind) || "toggle_off".equals(kind)) {
-                        web.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK, flag);
-                    } else if ("long".equals(kind)) {
-                        web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, flag);
-                    } else {
-                        web.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK, flag);
+                    android.os.Vibrator vib = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                    if (vib != null && vib.hasVibrator()) {
+                        int eff;
+                        if ("long".equals(kind)) eff = android.os.VibrationEffect.EFFECT_HEAVY_CLICK;
+                        else if ("toggle_on".equals(kind) || "toggle_off".equals(kind)) eff = android.os.VibrationEffect.EFFECT_CLICK;
+                        else eff = android.os.VibrationEffect.EFFECT_TICK;
+                        vib.vibrate(android.os.VibrationEffect.createPredefined(eff));
+                        return;
                     }
+                } catch (Exception ignored) {}
+                try {
+                    if (web != null) web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                 } catch (Exception ignored) {}
             });
         }

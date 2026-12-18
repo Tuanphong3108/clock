@@ -415,10 +415,15 @@
   $$('.nav-item').forEach(n => n.onclick = () => switchTab(n.dataset.tab));
 
   // Rung khi bắt đầu chọn chữ trong ô nhập liệu (WebView đã tắt rung tự động ở mọi chỗ khác)
-  document.addEventListener('select', e => {
-    const t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.selectionStart !== t.selectionEnd) ClockBridge.haptic('long');
-  }, true);
+  let hadSel = false;
+  document.addEventListener('selectionchange', () => {
+    const t = document.activeElement;
+    const isBox = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
+    let has = false;
+    try { has = !!isBox && t.selectionStart !== t.selectionEnd; } catch {}
+    if (has && !hadSel) ClockBridge.haptic('long');
+    hadSel = has;
+  });
 
   // Nhấn giữ thanh điều hướng rồi trượt: viên thuốc chạy theo ngón, bong bóng hiện tên tab, thả tay thì chọn tab đó
   (() => {
