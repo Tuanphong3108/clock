@@ -8,130 +8,311 @@
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap" rel="stylesheet">
 <style>
   :root {
-    --mp-spring-spatial: linear(0, 0.023, 0.083, 0.169, 0.271, 0.38, 0.489, 0.595, 0.692, 0.779, 0.855, 0.919, 0.971, 1.011, 1.041, 1.062, 1.075, 1.082, 1.083, 1.081, 1.075, 1.068, 1.059, 1.05, 1.041, 1.032, 1.024, 1.017, 1.011, 1.006, 1.002, 0.999, 0.996, 1);
-    --mp-spring-effects: linear(0, 0.038, 0.125, 0.232, 0.344, 0.449, 0.545, 0.628, 0.699, 0.758, 0.807, 0.847, 0.879, 0.905, 0.926, 0.942, 0.955, 0.965, 0.973, 0.979, 0.984, 0.988, 0.99, 1);
+    /* Official Material 3 Expressive Motion Physics Springs */
+    --m3e-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.90);
+    --m3e-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1.00);
+    --m3e-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+    --m3e-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1.00);
+    --m3e-default-effects: cubic-bezier(0.34, 0.80, 0.34, 1.00);
+
+    /* M3E Corner Radius Scale */
+    --m3e-r-lg: 16px;
+    --m3e-r-lg-inc: 20px;
+    --m3e-r-xl: 28px;
+    --m3e-r-xxl: 48px;
+
     --app-font: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
     --md-sys-color-primary: #C4CFFF;
     --md-sys-color-on-primary: #1F2F60;
     --md-sys-color-primary-container: #3F4C6E;
     --md-sys-color-on-primary-container: #E5E8FF;
     --md-sys-color-secondary-container: #2B2E38;
+    --md-sys-color-on-secondary-container: #E4E2EC;
     --md-sys-color-surface: #121216;
+    --md-sys-color-surface-high: #23242B;
     --md-sys-color-on-surface: #ECEBF0;
     --md-sys-color-on-surface-variant: #B8B7C2;
+    --accent-glow: #1f2438;
     color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; user-select: none; font-family: var(--app-font); font-variation-settings: "ROND" 100; }
   body {
+    position: relative;
     height: 100dvh;
-    background: radial-gradient(circle at 80% 18%, #1f2438 0%, var(--md-sys-color-surface) 58%, #000 100%);
+    background: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--app-font);
-    font-variation-settings: "ROND" 100;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: calc(10vh + env(safe-area-inset-top, 0px)) 24px calc(7vh + env(safe-area-inset-bottom, 0px));
+    padding: calc(9vh + env(safe-area-inset-top, 0px)) 24px calc(7vh + env(safe-area-inset-bottom, 0px));
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
-  header { text-align: center; }
+  /* Dynamic ambient glow backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 75% 18%, color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent) 0%, transparent 48%),
+      radial-gradient(circle at 22% 82%, color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent) 0%, transparent 52%),
+      radial-gradient(circle at 50% 50%, var(--accent-glow) 0%, var(--md-sys-color-surface) 60%, #09090d 100%);
+    animation: aurora 16s ease-in-out infinite alternate;
+  }
+  @keyframes aurora {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to   { transform: scale(1.06) translate3d(-1.5%, 2%, 0); }
+  }
+  header, .hold-wrap, #sn { position: relative; z-index: 1; }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    animation: enter-down 0.65s var(--m3e-slow-spatial) both;
+  }
+  @keyframes enter-down {
+    from { opacity: 0; transform: translateY(-18px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
   #t {
-    font-size: min(28vw, 8.5rem);
-    font-weight: 700;
-    font-family: var(--app-font);
-    font-variation-settings: "ROND" 100;
+    font-size: min(27vw, 8.6rem);
+    font-weight: 680;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    line-height: 1;
+    letter-spacing: -0.04em;
+    line-height: 0.96;
     color: var(--md-sys-color-on-surface);
   }
+  #d {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--md-sys-color-on-surface-variant);
+  }
   #l {
-    margin-top: 18px;
-    max-width: 90vw;
-    font-size: 1.45rem;
-    font-weight: 600;
-    font-family: var(--app-font);
-    font-variation-settings: "ROND" 100;
-    color: var(--md-sys-color-primary);
+    margin-top: 6px;
+    max-width: 86vw;
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--md-sys-color-primary-container) 78%, transparent);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    font-size: 1.12rem;
+    font-weight: 580;
+    color: var(--md-sys-color-on-primary-container);
     text-align: center;
     line-height: 1.3;
     word-break: break-word;
     white-space: pre-wrap;
   }
   #l:empty { display: none; }
+
+  /* Centerpiece Hold-to-Dismiss with M3E Scallop + Progress Ring */
+  .hold-wrap {
+    position: relative;
+    width: min(68vw, 276px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    animation: enter-pop 0.65s var(--m3e-default-spatial) 0.06s both;
+  }
+  @keyframes enter-pop {
+    from { opacity: 0; transform: scale(0.84); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .hold-progress {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .hold-progress circle {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .hold-progress .hp-track {
+    stroke: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+  }
+  .hold-progress .hp-bar {
+    stroke: var(--md-sys-color-primary);
+    stroke-dasharray: 816.81;
+    stroke-dashoffset: 816.81;
+    transition: stroke-dashoffset 0.25s var(--m3e-default-effects);
+  }
+  .hold-wrap.holding .hold-progress .hp-bar {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.9s linear;
+  }
+
   #hold {
     position: relative;
-    width: min(60vw, 240px);
+    width: 82%;
     aspect-ratio: 1;
     border: 0;
     background: none;
     color: var(--md-sys-color-on-primary);
-    font: 700 1.2rem var(--app-font);
-    font-variation-settings: "ROND" 100;
+    font: 660 1.15rem var(--app-font);
     touch-action: none;
     cursor: pointer;
     display: grid;
     place-items: center;
+    border-radius: 50%;
+    transition: transform 0.35s var(--m3e-fast-spatial);
+  }
+  #hold:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 6px;
   }
   #hold i {
     position: absolute;
     inset: 0;
     background: var(--md-sys-color-primary);
-    animation: spin 14s linear infinite;
-    transition: clip-path 0.85s var(--mp-spring-spatial), scale 0.45s var(--mp-spring-spatial);
+    animation: spin 16s linear infinite;
+    transition: clip-path 0.55s var(--m3e-default-spatial), scale 0.35s var(--m3e-fast-spatial);
   }
-  #hold span {
+  #hold .hold-label {
     position: relative;
     z-index: 1;
-    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px;
     text-align: center;
+    line-height: 1.2;
   }
+  #hold svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+    opacity: 0.92;
+  }
+  #hold small {
+    font-size: 0.82rem;
+    font-weight: 500;
+    opacity: 0.78;
+  }
+  .hold-wrap.holding #hold { transform: scale(1.04); }
   @keyframes spin { to { rotate: 1turn; } }
+
+  /* Bottom Snooze Expressive XL Pill */
   #sn {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     max-width: 360px;
-    height: 68px;
-    border: 0;
-    border-radius: 34px;
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-primary-container);
-    font: 600 1.05rem var(--app-font);
-    font-variation-settings: "ROND" 100;
+    height: 70px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 35px;
+    background: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, transparent);
+    backdrop-filter: blur(12px);
+    color: var(--md-sys-color-on-secondary-container);
+    font: 600 1.08rem var(--app-font);
     cursor: pointer;
-    transition: border-radius 0.4s var(--mp-spring-spatial), scale 0.4s var(--mp-spring-spatial), background 0.25s var(--mp-spring-effects);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: border-radius 0.35s var(--m3e-fast-spatial), transform 0.35s var(--m3e-fast-spatial), background 0.2s var(--m3e-default-effects);
+    animation: enter-up 0.6s var(--m3e-default-spatial) 0.12s both;
   }
+  #sn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s var(--m3e-fast-effects);
+  }
+  #sn:hover::after { opacity: 0.08; }
+  #sn:active::after { opacity: 0.14; }
   #sn:active {
-    border-radius: 20px;
-    scale: 0.95;
+    border-radius: var(--m3e-r-lg-inc);
+    transform: scale(0.95);
     background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+  #sn:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 3px;
+  }
+  @keyframes enter-up {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
   }
   @media (prefers-reduced-motion: reduce) {
-    #hold i { animation: none; }
+    body::before, #hold i, header, .hold-wrap, #sn { animation: none; }
   }
 </style>
 </head>
 <body>
   <header>
     <div id="t"></div>
+    <div id="d"></div>
     <div id="l"></div>
   </header>
-  <button type="button" id="hold"><i></i><span>Giữ để tắt</span></button>
+
+  <div class="hold-wrap" id="hold-wrap">
+    <svg class="hold-progress" viewBox="0 0 276 276" aria-hidden="true">
+      <circle class="hp-track" cx="138" cy="138" r="130"></circle>
+      <circle class="hp-bar" cx="138" cy="138" r="130"></circle>
+    </svg>
+    <button type="button" id="hold" aria-label="Giữ để tắt báo thức">
+      <i></i>
+      <span class="hold-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zm3.5-13.5L13.41 12l2.09 3.5-1.41 1.41L12 13.41l-2.09 3.5-1.41-1.41L10.59 12 8.5 8.5l1.41-1.41L12 10.59l2.09-3.5 1.41 1.41z" opacity="0"/><path d="M7.58 4.08L6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2c.15-2.65 1.51-4.97 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43c2.02 1.45 3.39 3.77 3.54 6.42zM12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9-4.03-9-9-9zm3.54 11.12l-1.42 1.42L12 14.41l-2.12 2.13-1.42-1.42L10.59 13 8.46 10.88l1.42-1.42L12 11.59l2.12-2.13 1.42 1.42L13.41 13l2.13 2.12z"/></svg>
+        <span id="hold-text">Giữ để tắt</span>
+        <small id="hold-sub">0.9 giây</small>
+      </span>
+    </button>
+  </div>
+
   <button type="button" id="sn">Báo lại</button>
   <script>
-    const $ = s => document.querySelector(s), i = $('#hold i');
+    const $ = s => document.querySelector(s);
+    const wrap = $('#hold-wrap'), b = $('#hold'), i = $('#hold i');
+    const holdText = $('#hold-text'), holdSub = $('#hold-sub');
+
+    window.__applyDynamicColors = c => {
+      if (!c || typeof c !== 'object') return;
+      const r = document.documentElement.style;
+      if (c.primary) r.setProperty('--md-sys-color-primary', c.primary);
+      if (c.onPrimary) r.setProperty('--md-sys-color-on-primary', c.onPrimary);
+      if (c.primaryContainer) r.setProperty('--md-sys-color-primary-container', c.primaryContainer);
+      if (c.onPrimaryContainer) r.setProperty('--md-sys-color-on-primary-container', c.onPrimaryContainer);
+      if (c.secondaryContainer) r.setProperty('--md-sys-color-secondary-container', c.secondaryContainer);
+      if (c.onSecondaryContainer) r.setProperty('--md-sys-color-on-secondary-container', c.onSecondaryContainer);
+      if (c.surface) r.setProperty('--md-sys-color-surface', c.surface);
+      if (c.surfaceHigh) r.setProperty('--md-sys-color-surface-high', c.surfaceHigh);
+      if (c.onSurface) r.setProperty('--md-sys-color-on-surface', c.onSurface);
+      if (c.onSurfaceVariant) r.setProperty('--md-sys-color-on-surface-variant', c.onSurfaceVariant);
+      if (c.accentGlow) r.setProperty('--accent-glow', c.accentGlow);
+    };
+
     const shape = k => 'polygon(' + Array.from({ length: 120 }, (_, n) => {
       const a = n / 120 * 2 * Math.PI, r = 46 + k * 4 * Math.cos(9 * a);
       return (50 + r * Math.cos(a)).toFixed(2) + '% ' + (50 + r * Math.sin(a)).toFixed(2) + '%';
     }).join() + ')';
     i.style.clipPath = shape(1);
+
+    const dateFmt = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'short' });
     const tick = () => {
-      const d = new Date;
+      const d = new Date();
       $('#t').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      $('#d').textContent = dateFmt.format(d);
     };
     tick();
     setInterval(tick, 1000);
+
     try {
       const raw = location.hash.slice(1);
       if (raw.includes('label=') || raw.includes('snooze=')) {
@@ -143,19 +324,26 @@
         $('#l').textContent = decodeURIComponent(raw).trim();
       }
     } catch {}
+
     let tm;
-    const b = $('#hold');
-    b.onpointerdown = e => {
-      b.setPointerCapture(e.pointerId);
-      i.style.clipPath = shape(0);
-      i.style.scale = 1.12;
-      tm = setTimeout(() => window.Ring?.stop(), 900);
-    };
-    b.onpointerup = b.onpointercancel = () => {
+    const resetHold = () => {
       clearTimeout(tm);
+      wrap.classList.remove('holding');
       i.style.clipPath = shape(1);
       i.style.scale = 1;
+      holdText.textContent = 'Giữ để tắt';
+      holdSub.textContent = '0.9 giây';
     };
+    b.onpointerdown = e => {
+      b.setPointerCapture(e.pointerId);
+      wrap.classList.add('holding');
+      i.style.clipPath = shape(0);
+      i.style.scale = 1.08;
+      holdText.textContent = 'Đang tắt…';
+      holdSub.textContent = 'Tiếp tục giữ';
+      tm = setTimeout(() => window.Ring?.stop(), 900);
+    };
+    b.onpointerup = b.onpointercancel = resetHold;
     $('#sn').onclick = () => window.Ring?.snooze();
     requestAnimationFrame(() => requestAnimationFrame(() => window.Ring?.ready()));
   </script>
