@@ -311,7 +311,7 @@ final class LiveStateStore {
                 .addAction(0, running ? "Tạm dừng" : "Tiếp tục", liveActionIntent(c, "stopwatch", "toggle", 0, 410))
                 .addAction(0, "Đặt lại", liveActionIntent(c, "stopwatch", "reset", 0, 411));
         if (running) {
-            nb.setWhen(baseEpochMs).setShowWhen(true).setUsesChronometer(true);
+            nb.setWhen(baseEpochMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(false);
         } else {
             nb.setShowWhen(false).setUsesChronometer(false);
         }
@@ -337,6 +337,7 @@ final class LiveStateStore {
                 .setSmallIcon(R.drawable.ic_clock)
                 .setContentTitle(running ? title : timeText)
                 .setContentText(running ? "Đang đếm ngược" : (title + " · Tạm dừng"))
+                .setSubText(running ? "Hẹn giờ" : null)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
