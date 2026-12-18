@@ -14,6 +14,7 @@ public class RingService extends Service {
     static final String STOP = "stop", SNOOZE = "snooze";
     static final String NOW_PLAYING = "com.tuanphong.clock.NOW_PLAYING";
     static volatile JSONObject lastNowPlaying;
+    static volatile boolean isRingingTimer;
     private MediaPlayer player;
     private Vibrator vib;
     private PowerManager.WakeLock wake;
@@ -27,6 +28,9 @@ public class RingService extends Service {
     @Override public int onStartCommand(Intent i, int flags, int startId) {
         String act = i == null ? null : i.getAction();
         if (STOP.equals(act) || SNOOZE.equals(act)) {
+            if (STOP.equals(act) && i.getBooleanExtra("onlyTimer", false) && !isTimer) {
+                return START_NOT_STICKY;
+            }
             boolean timerStop = isTimer || "timer".equals(i.getStringExtra("mode"));
             if (STOP.equals(act) && timerStop) {
                 LiveStateStore.stopExpiredTimers(this);
@@ -45,6 +49,7 @@ public class RingService extends Service {
             return START_NOT_STICKY;
         }
         isTimer = i != null && "timer".equals(i.getStringExtra("mode"));
+        isRingingTimer = isTimer;
         if (i != null) id = i.getIntExtra("id", 0);
 
         NotificationManager nm = getSystemService(NotificationManager.class);
@@ -203,7 +208,8 @@ public class RingService extends Service {
         MediaPlayer gone = player;
         player = null;
         if (gone != null) { try { gone.release(); } catch (Exception ignored) {} }
-        Uri[] tries = { RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+        Uri[] tries = { RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM),
+                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) };
         for (Uri u : tries) {
             if (u == null) continue;
@@ -228,6 +234,19 @@ public class RingService extends Service {
                 return;
             } catch (Exception e) { p.release(); }
         }
+        // Fallback cuối cùng: dùng âm thanh có sẵn trong APK nếu URI hệ thống bị lỗi/null
+        String fallbackId = isTimer ? "stock_timer_ding" : "stock_alarm_sunrise";
+        MediaPlayer p = new MediaPlayer();
+        try {
+            p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            StockSounds.setSource(this, p, fallbackId);
+            p.setLooping(true);
+            p.prepare();
+            startWithFade(p, fadeInSec);
+            player = p;
+            emitNowPlaying(false, stockSoundName(fallbackId), "", "");
+        } catch (Exception e) { p.release(); }
     }
 
     // --- Nhạc từ Media Player (bài lẻ lặp lại; danh sách phát phát lần lượt rồi quay vòng). Lỗi ở đâu thì rơi về chuông mặc định. ---
@@ -454,6 +473,7 @@ public class RingService extends Service {
     @Override public void onDestroy() {
         h.removeCallbacksAndMessages(null);
         lastNowPlaying = null;
+        isRingingTimer = false;
         if (player != null) player.release();
         if (vib != null) vib.cancel();
         if (wake != null && wake.isHeld()) wake.release();
