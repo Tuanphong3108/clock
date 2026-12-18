@@ -950,6 +950,9 @@ html, body {
 .mp-refresh:active { transform: scale(0.95); }
 .mp-frame-wrap { margin: 18px -4px 0; height: min(70vh, 640px); border-radius: 24px; overflow: hidden; background: var(--md-sys-color-surface-high); }
 .mp-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+.mp-sticky { position: sticky; top: 0; z-index: 3; background: var(--md-sys-color-surface); padding-bottom: 4px; }
+.mp-check { display: flex; align-items: center; gap: 14px; padding: 8px 8px 6px; cursor: pointer; font-size: 0.96rem; }
+.mp-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--md-sys-color-primary); flex: none; }
 .sound-search {
   display: flex; align-items: center; gap: 10px; height: 52px; margin: 4px 0 6px; padding: 0 16px;
   border-radius: 999px; background: var(--md-sys-color-surface-high); color: var(--md-sys-color-on-surface-variant);

@@ -50,6 +50,15 @@ final class AlarmScheduler {
             prefs(c).edit().putString("mp_sources", all.toString()).commit();
         } catch (Exception ignored) {}
     }
+    static synchronized void setMpShuffle(Context c, String id, boolean on) {
+        try {
+            JSONObject all = new JSONObject(prefs(c).getString("mp_sources", "{}"));
+            JSONObject o = all.optJSONObject(id);
+            if (o == null) return;
+            o.put("sh", on);
+            prefs(c).edit().putString("mp_sources", all.toString()).commit();
+        } catch (Exception ignored) {}
+    }
     static synchronized JSONObject getMpSource(Context c, String id) {
         try { return new JSONObject(prefs(c).getString("mp_sources", "{}")).optJSONObject(id); } catch (Exception e) { return null; }
     }

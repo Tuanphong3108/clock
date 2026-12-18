@@ -104,6 +104,10 @@
       if (A && typeof A.mpInstalled === 'function') { try { return !!A.mpInstalled(); } catch {} }
       return true;
     },
+    setMpShuffle: (id, on) => {
+      if (A && typeof A.setMpShuffle === 'function') { try { A.setMpShuffle(String(id), !!on); return true; } catch {} }
+      return false;
+    },
     saveMpSource: (id, src) => {
       if (A && typeof A.saveMpSource === 'function') { try { A.saveMpSource(String(id), JSON.stringify(src)); return true; } catch {} }
       return false;

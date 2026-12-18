@@ -328,10 +328,16 @@
           <div id="mp-frame-wrap" class="mp-frame-wrap" hidden></div>
         </div>
         <div id="mp-content" hidden>
-          <label class="sound-search">
-            <span class="material-symbols-rounded" aria-hidden="true">search</span>
-            <input id="mp-search" type="search" placeholder="Tìm bài hát hoặc danh sách phát" autocomplete="off" enterkeyhint="search">
-          </label>
+          <div class="mp-sticky">
+            <label class="sound-search">
+              <span class="material-symbols-rounded" aria-hidden="true">search</span>
+              <input id="mp-search" type="search" placeholder="Tìm bài hát hoặc danh sách phát" autocomplete="off" enterkeyhint="search">
+            </label>
+            <label class="mp-check">
+              <input type="checkbox" id="mp-shuffle">
+              <span>Phát ngẫu nhiên (Shuffle)</span>
+            </label>
+          </div>
           <div id="mp-pl-title" class="st-group-title accent">Danh sách phát</div>
           <div id="mp-pl-list"></div>
           <div id="mp-tr-title" class="st-group-title accent">Bài hát</div>

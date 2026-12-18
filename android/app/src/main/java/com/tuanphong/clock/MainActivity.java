@@ -342,6 +342,10 @@ public class MainActivity extends Activity {
             String j = MediaLink.library(MainActivity.this);
             return j == null ? "" : j;
         }
+        @JavascriptInterface public void setMpShuffle(String id, boolean on) {
+            if (id == null || !id.matches("mp_[a-z0-9_]+")) return;
+            AlarmScheduler.setMpShuffle(MainActivity.this, id, on);
+        }
         @JavascriptInterface public void saveMpSource(String id, String json) {
             if (id == null || !id.matches("mp_[a-z0-9_]+") || json == null) return;
             AlarmScheduler.putMpSource(MainActivity.this, id, json);

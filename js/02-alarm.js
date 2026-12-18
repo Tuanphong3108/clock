@@ -1767,6 +1767,7 @@
     return row;
   }
   function mpPick(id, name, src) {
+    src.sh = $('#mp-shuffle').checked;
     if (!ClockBridge.saveMpSource(id, src)) { toast('Không chọn được nhạc này'); return; }
     const names = readJson('clock-mp-names', {});
     names[id] = name || 'Media Player';
@@ -1822,6 +1823,11 @@
       more.textContent = q ? 'Không tìm thấy kết quả' : 'Media Player chưa có bài nào';
     }
   }
+  $('#mp-shuffle').checked = !!readJson('clock-mp-shuffle', false);
+  $('#mp-shuffle').onchange = e => {
+    writeJson('clock-mp-shuffle', e.target.checked);
+    if (/^mp_/.test(soundPickCurrent)) ClockBridge.setMpShuffle(soundPickCurrent, e.target.checked);
+  };
   $('#mp-refresh').onclick = () => renderMedia(true);
   $('#mp-search').oninput = e => { mpQuery = e.target.value; renderMedia(false); };
 

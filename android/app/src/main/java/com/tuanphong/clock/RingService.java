@@ -204,12 +204,16 @@ public class RingService extends Service {
     private java.util.List<String> mpQueue;
     private int mpIdx;
     private int mpFade;
+    private boolean mpShuffle;
 
     private boolean startMedia(String soundId, int fadeInSec) {
         mpQueue = MediaLink.resolve(this, soundId);
         if (mpQueue.isEmpty()) return false;
         mpIdx = 0;
         mpFade = fadeInSec;
+        JSONObject src = AlarmScheduler.getMpSource(this, soundId);
+        mpShuffle = src != null && src.optBoolean("sh", false);
+        if (mpShuffle) java.util.Collections.shuffle(mpQueue);
         return playMpFrom(0, true);
     }
 
@@ -232,7 +236,9 @@ public class RingService extends Service {
                 } else {
                     p.setOnCompletionListener(mp -> {
                         if (player != mp) return;
-                        if (!playMpFrom(mpIdx + 1, false)) startDefaultRing();
+                        int next = mpIdx + 1;
+                        if (mpShuffle && next >= mpQueue.size()) { java.util.Collections.shuffle(mpQueue); next = 0; }
+                        if (!playMpFrom(next, false)) startDefaultRing();
                     });
                 }
                 player = p;
