@@ -271,7 +271,6 @@
       <span class="hold-label">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,21a8,8 0,1 0,0 -16a8,8 0,0 0,0 16ZM12,19a6,6 0,1 1,0 -12a6,6 0,0 1,0 12ZM11,9h1.5v3.7l2.7,1.6l-0.75,1.3L11,13.5ZM3.4,6.4L6.5,3.3L7.9,4.7L4.8,7.8ZM20.6,6.4L19.2,7.8L16.1,4.7L17.5,3.3Z"/></svg>
         <span id="hold-text">Giữ để tắt</span>
-        <small id="hold-sub">0.9 giây</small>
       </span>
     </button>
   </div>
@@ -280,7 +279,7 @@
   <script>
     const $ = s => document.querySelector(s);
     const wrap = $('#hold-wrap'), b = $('#hold'), i = $('#hold i');
-    const holdText = $('#hold-text'), holdSub = $('#hold-sub');
+    const holdText = $('#hold-text');
 
     window.__applyDynamicColors = c => {
       if (!c || typeof c !== 'object') return;
@@ -332,7 +331,6 @@
       i.style.clipPath = shape(1);
       i.style.scale = 1;
       holdText.textContent = 'Giữ để tắt';
-      holdSub.textContent = '0.9 giây';
     };
     b.onpointerdown = e => {
       b.setPointerCapture(e.pointerId);
@@ -340,7 +338,6 @@
       i.style.clipPath = shape(0);
       i.style.scale = 1.08;
       holdText.textContent = 'Đang tắt…';
-      holdSub.textContent = 'Tiếp tục giữ';
       tm = setTimeout(() => window.Ring?.stop(), 900);
     };
     b.onpointerup = b.onpointercancel = resetHold;
