@@ -46,6 +46,11 @@ public class RingActivity extends Activity {
             web.getSettings().setJavaScriptEnabled(true);
             web.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
             web.addJavascriptInterface(new Bridge(), "Ring");
+            web.setWebViewClient(new WebViewClient() {
+                @Override public void onPageFinished(WebView v, String url) {
+                    pushDynamicColors();
+                }
+            });
             if (isTimer) {
                 String safeLbl = timerLabel == null ? "Hết giờ hẹn!" : timerLabel;
                 web.loadUrl("file:///android_asset/timer.html#label=" + android.net.Uri.encode(safeLbl) + "&endAt=" + endAt);
