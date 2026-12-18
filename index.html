@@ -288,16 +288,35 @@
       <h2 id="sound-page-title">Âm thanh chuông</h2>
     </header>
     <div class="sound-scroll">
-      <div class="st-group-title accent">Âm thanh của bạn</div>
-      <button type="button" class="sound-row" id="sound-add-btn">
-        <span class="sound-ico primary"><span class="material-symbols-rounded">add</span></span>
-        <span class="sound-name">Thêm âm thanh mới</span>
-      </button>
-      <input type="file" id="sound-file-input" accept="audio/*" hidden>
-      <div id="sound-custom-list"></div>
+      <div class="sound-tabs" role="tablist" aria-label="Nguồn âm thanh">
+        <button type="button" class="sound-tab active" data-stab="sound" role="tab" aria-selected="true">
+          <span class="material-symbols-rounded" aria-hidden="true">notifications_active</span>
+          <span>Âm thanh</span>
+        </button>
+        <button type="button" class="sound-tab" data-stab="media" role="tab" aria-selected="false">
+          <span>Media Player</span>
+        </button>
+      </div>
 
-      <div class="st-group-title accent">Âm thanh hệ thống</div>
-      <div id="sound-device-list"></div>
+      <div id="sound-tab-sound">
+        <div class="st-group-title accent">Âm thanh của bạn</div>
+        <button type="button" class="sound-row" id="sound-add-btn">
+          <span class="sound-ico primary"><span class="material-symbols-rounded">add</span></span>
+          <span class="sound-name">Thêm âm thanh mới</span>
+        </button>
+        <input type="file" id="sound-file-input" accept="audio/*" hidden>
+        <div id="sound-custom-list"></div>
+
+        <div class="st-group-title accent">Âm thanh hệ thống</div>
+        <div id="sound-device-list"></div>
+      </div>
+
+      <div id="sound-tab-media" hidden>
+        <div class="sound-media-empty">
+          <strong>Sắp ra mắt</strong>
+          <p>Tính năng chọn nhạc chuông từ Media Player sẽ được bổ sung sau.</p>
+        </div>
+      </div>
     </div>
   </div>
 
