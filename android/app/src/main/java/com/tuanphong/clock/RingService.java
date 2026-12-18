@@ -12,6 +12,8 @@ import org.json.JSONObject;
 
 public class RingService extends Service {
     static final String STOP = "stop", SNOOZE = "snooze";
+    static final String NOW_PLAYING = "com.tuanphong.clock.NOW_PLAYING";
+    static volatile JSONObject lastNowPlaying;
     private MediaPlayer player;
     private Vibrator vib;
     private PowerManager.WakeLock wake;
@@ -149,7 +151,11 @@ public class RingService extends Service {
             vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 600, 500}, 0),
                     new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
         }
-        if (player != null || "silent".equals(soundId)) return;
+        if (player != null) return;
+        if ("silent".equals(soundId)) {
+            emitNowPlaying(false, "Im lặng", "", "");
+            return;
+        }
         mpFade = fadeInSec;
         if (soundId != null && soundId.startsWith("custom_")) {
             String path = AlarmScheduler.getCustomSoundPath(this, soundId);
@@ -163,6 +169,7 @@ public class RingService extends Service {
                     p.prepare();
                     startWithFade(p, fadeInSec);
                     player = p;
+                    emitNowPlaying(false, customSoundName(soundId), "", "");
                     return;
                 } catch (Exception e) { p.release(); }
             }
@@ -178,6 +185,7 @@ public class RingService extends Service {
                 p.prepare();
                 startWithFade(p, fadeInSec);
                 player = p;
+                emitNowPlaying(false, stockSoundName(soundId), "", "");
                 return;
             } catch (Exception e) { p.release(); }
         }
@@ -202,6 +210,15 @@ public class RingService extends Service {
                 p.prepare();
                 startWithFade(p, fadeInSec);
                 player = p;
+                String title = "Chuông mặc định";
+                try {
+                    Ringtone rt = RingtoneManager.getRingtone(this, u);
+                    if (rt != null) {
+                        String t = rt.getTitle(this);
+                        if (t != null && !t.trim().isEmpty()) title = t.trim();
+                    }
+                } catch (Exception ignored) {}
+                emitNowPlaying(false, title, "", "");
                 return;
             } catch (Exception e) { p.release(); }
         }
@@ -210,10 +227,68 @@ public class RingService extends Service {
     // --- Nhạc từ Media Player (bài lẻ lặp lại; danh sách phát phát lần lượt rồi quay vòng). Lỗi ở đâu thì rơi về chuông mặc định. ---
     private java.util.List<String> mpQueue;
     private java.util.Map<String, String> mpArtists;
+    private java.util.Map<String, String[]> mpTrackMeta;
     private String mpLastPath;
     private int mpIdx;
     private int mpFade;
     private boolean mpShuffle;
+
+    private String customSoundName(String id) {
+        org.json.JSONArray list = AlarmScheduler.getCustomSounds(this);
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject o = list.optJSONObject(i);
+            if (o != null && id.equals(o.optString("id"))) {
+                String n = o.optString("name", "").trim();
+                if (!n.isEmpty()) return n;
+            }
+        }
+        return "Âm thanh tuỳ chỉnh";
+    }
+
+    private static String stockSoundName(String id) {
+        if ("stock_alarm_sunrise".equals(id)) return "Bình minh";
+        if ("stock_alarm_chime".equals(id)) return "Chuông gió";
+        if ("stock_alarm_marimba".equals(id)) return "Marimba";
+        if ("stock_alarm_digital".equals(id)) return "Điện tử";
+        if ("stock_erika_german_march".equals(id)) return "Erika";
+        if ("stock_timer_ding".equals(id)) return "Ting";
+        if ("stock_timer_kitchen".equals(id)) return "Nhà bếp";
+        if ("stock_timer_pop".equals(id)) return "Bong bóng";
+        if ("stock_timer_pulse".equals(id)) return "Nhịp";
+        return "Chuông báo";
+    }
+
+    private void emitNowPlaying(boolean isMp, String title, String artist, String coverPath) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("isMp", isMp);
+            o.put("title", title == null ? "" : title);
+            o.put("artist", artist == null ? "" : artist);
+            o.put("coverPath", coverPath == null ? "" : coverPath);
+            lastNowPlaying = o;
+            sendBroadcast(new Intent(NOW_PLAYING).setPackage(getPackageName()));
+        } catch (Exception ignored) {}
+    }
+
+    private void loadMpTrackMeta() {
+        java.util.Map<String, String[]> map = new java.util.HashMap<>();
+        try {
+            String lib = MediaLink.library(this);
+            if (lib != null) {
+                org.json.JSONArray tracks = new JSONObject(lib).optJSONArray("tracks");
+                for (int i = 0; tracks != null && i < tracks.length(); i++) {
+                    JSONObject t = tracks.optJSONObject(i);
+                    if (t == null) continue;
+                    String p = t.optString("p", "");
+                    String title = t.optString("t", "").trim();
+                    String artist = t.optString("a", "").trim();
+                    if ("unknown artist".equalsIgnoreCase(artist)) artist = "";
+                    if (!p.isEmpty()) map.put(p, new String[]{ title, artist });
+                }
+            }
+        } catch (Throwable ignored) {}
+        mpTrackMeta = map;
+    }
 
     private boolean startMedia(String soundId, int fadeInSec) {
         mpQueue = MediaLink.resolve(this, soundId);
@@ -221,6 +296,7 @@ public class RingService extends Service {
         mpIdx = 0;
         mpFade = fadeInSec;
         mpLastPath = null;
+        loadMpTrackMeta();
         JSONObject src = AlarmScheduler.getMpSource(this, soundId);
         mpShuffle = src != null && src.optBoolean("sh", false);
         if (mpShuffle) {
@@ -326,6 +402,16 @@ public class RingService extends Service {
                 }
                 player = p;
                 if (first) startWithFade(p, mpFade); else { p.setVolume(1f, 1f); p.start(); }
+                String[] meta = mpTrackMeta != null ? mpTrackMeta.get(path) : null;
+                String title = (meta != null && meta[0] != null && !meta[0].isEmpty()) ? meta[0] : "";
+                String artist = (meta != null && meta[1] != null) ? meta[1] : "";
+                if (title.isEmpty()) {
+                    int sl = path.lastIndexOf('/');
+                    String fname = sl >= 0 ? path.substring(sl + 1) : path;
+                    int dot = fname.lastIndexOf('.');
+                    title = dot > 0 ? fname.substring(0, dot) : fname;
+                }
+                emitNowPlaying(true, title, artist, path);
                 if (old != null) { try { old.release(); } catch (Exception ignored) {} }
                 return true;
             } catch (Exception e) {
@@ -361,6 +447,7 @@ public class RingService extends Service {
 
     @Override public void onDestroy() {
         h.removeCallbacksAndMessages(null);
+        lastNowPlaying = null;
         if (player != null) player.release();
         if (vib != null) vib.cancel();
         if (wake != null && wake.isHeld()) wake.release();
