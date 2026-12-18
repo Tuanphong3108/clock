@@ -317,7 +317,40 @@
     ov.hidden = false;
     ov.onclick = e => { if (e.target === ov) closeCustomDialog(); };
   }
-  function closeCustomDialog() { $('#c-dialog-overlay').hidden = true; }
+  // Đóng có animation: thêm class .closing rồi mới ẩn thật. kind: 'sheet' | 'page' | 'dialog'. Nếu bị mở lại giữa chừng thì huỷ.
+  const CLOSE_MS = { sheet: 290, page: 270, dialog: 210 };
+  const closingTimers = new WeakMap();
+  const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function hideAnimated(el, kind, done) {
+    if (!el || el.hidden) { if (done) done(); return; }
+    if (el.classList.contains('closing')) return;
+    if (reduceMotion()) { el.hidden = true; if (done) done(); return; }
+    el.classList.add('closing');
+    const t = setTimeout(() => {
+      closingTimers.delete(el);
+      el.classList.remove('closing');
+      el.hidden = true;
+      if (done) done();
+    }, CLOSE_MS[kind] || 250);
+    closingTimers.set(el, t);
+  }
+  // Mở lại khi đang đóng (đặt hidden=false kể cả khi phần tử chưa ẩn thật): huỷ đóng để timer không ẩn mất hộp thoại mới
+  function cancelClose(el) {
+    if (closingTimers.has(el)) { clearTimeout(closingTimers.get(el)); closingTimers.delete(el); }
+    el.classList.remove('closing');
+  }
+  ['#settings-page', '#sound-page', '#city-search-page', '#alarm-sheet', '#timer-sheet', '#time-picker-overlay', '#c-dialog-overlay'].forEach(sel => {
+    const el = $(sel);
+    if (!el) return;
+    Object.defineProperty(el, 'hidden', {
+      configurable: true,
+      get() { return this.hasAttribute('hidden'); },
+      set(v) { if (v) this.setAttribute('hidden', ''); else { cancelClose(this); this.removeAttribute('hidden'); } },
+    });
+  });
+
+
+  function closeCustomDialog() { hideAnimated($('#c-dialog-overlay'), 'dialog'); }
 
   function openRadioDialog(title, options, current, onPick) {
     const wrap = document.createElement('div');
@@ -736,7 +769,7 @@
   function closeCustomTimePicker() {
     tpDragActive = false;
     $('#tp-dial').classList.remove('dragging');
-    $('#time-picker-overlay').hidden = true;
+    hideAnimated($('#time-picker-overlay'), 'dialog');
   }
   $('#time-picker-overlay').onclick = e => { if (e.target === $('#time-picker-overlay')) closeCustomTimePicker(); };
   $('#tp-cancel').onclick = closeCustomTimePicker;
@@ -766,7 +799,7 @@
     renderSheetDays();
     $('#alarm-sheet').hidden = false;
   }
-  function closeAlarmSheet() { $('#alarm-sheet').hidden = true; }
+  function closeAlarmSheet() { hideAnimated($('#alarm-sheet'), 'sheet'); }
   $('#alarm-sheet').onclick = e => { if (e.target === $('#alarm-sheet')) closeAlarmSheet(); };
   $('#sheet-edit-time').onclick = () => {
     ClockBridge.haptic('tick');
@@ -1096,7 +1129,7 @@
   function closeCitySearchPage() {
     citySearchReqId++;
     clearTimeout(citySearchDebounce);
-    $('#city-search-page').hidden = true;
+    hideAnimated($('#city-search-page'), 'page');
     $('#city-search-input').blur();
   }
   $('#city-search-back').onclick = closeCitySearchPage;
@@ -1268,11 +1301,13 @@
     const inputView = $('#timer-input-view');
     const viewTimer = $('#view-timer');
     const runningView = $('#timer-running-view');
-    if (sheet) sheet.hidden = true;
-    if (inputView && viewTimer && inputView.parentElement !== viewTimer) {
-      viewTimer.insertBefore(inputView, runningView);
-    }
-    if (inputView) inputView.hidden = timers.length > 0;
+    const restore = () => {
+      if (inputView && viewTimer && inputView.parentElement !== viewTimer) {
+        viewTimer.insertBefore(inputView, runningView);
+      }
+      if (inputView) inputView.hidden = timers.length > 0;
+    };
+    if (sheet && !sheet.hidden) hideAnimated(sheet, 'sheet', restore); else restore();
   }
   $('#timer-sheet-close').onclick = closeTimerSheet;
   $('#timer-sheet').addEventListener('click', e => {
@@ -1990,7 +2025,7 @@
   function closeSoundPicker() {
     stopPreview();
     mpKillFrame();
-    $('#sound-page').hidden = true;
+    hideAnimated($('#sound-page'), 'page');
     if (returnToAlarmSheet) {
       returnToAlarmSheet = false;
       $('#sheet-sound-val').textContent = soundName(sheetSound);
@@ -2215,7 +2250,7 @@
     if (!$('#sound-page').hidden) { closeSoundPicker(); return true; }
     if (!$('#alarm-sheet').hidden) { closeAlarmSheet(); return true; }
     if (!$('#timer-sheet').hidden) { closeTimerSheet(); return true; }
-    if (!$('#settings-page').hidden) { $('#settings-page').hidden = true; return true; }
+    if (!$('#settings-page').hidden) { hideAnimated($('#settings-page'), 'page'); return true; }
     if (!$('#popup-menu').hidden) { $('#popup-menu').hidden = true; return true; }
     if (currentTab !== 'alarm') { switchTab('alarm'); return true; }
     return false;
@@ -2227,7 +2262,7 @@
     const sc = $('#settings-page .settings-scroll');
     if (sc) sc.scrollTop = 0;
   }
-  $('#settings-back').onclick = () => { $('#settings-page').hidden = true; };
+  $('#settings-back').onclick = () => hideAnimated($('#settings-page'), 'page');
 
   function updateSetting(patch) {
     settings = { ...settings, ...patch };

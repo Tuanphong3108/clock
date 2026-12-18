@@ -1,3 +1,3 @@
 # Phiên bản mới
 
-- Sửa nút bị chớp thành hình vuông sắc cạnh khi nhấn: bo góc giờ co lại mượt từ pill sang bo góc, không còn nảy qua mức 0.
+- Animation khi đóng: bottom sheet trượt xuống, màn hình Cài đặt / chọn chuông / tìm thành phố trượt sang phải, hộp thoại zoom-out.
