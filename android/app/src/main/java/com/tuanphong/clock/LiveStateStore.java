@@ -1,5 +1,6 @@
 package com.tuanphong.clock;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -23,12 +24,15 @@ final class LiveStateStore {
     static final String KEY_TIMERS = "timers_state";
     static final String KEY_STOPWATCH = "stopwatch_state";
     static final String KEY_ACTIVE_TIMER_NOTIFS = "active_timer_notif_ids";
+    static final String KEY_SCHEDULED_TIMER_ALARMS = "scheduled_timer_alarm_ids";
 
     static final String LIVE_CHANNEL_ID = "live_timers_v2";
     static final int NOTIF_ID_STOPWATCH = 100;
     static final int NOTIF_ID_TIMER = 101;
     static final int NOTIF_ID_TIMER_BASE = 2000;
     static final String ACTION_LIVE = "com.tuanphong.clock.LIVE_ACTION";
+    static final String ACTION_TIMER_EXPIRED = "com.tuanphong.clock.TIMER_EXPIRED";
+    private static final int TIMER_ALARM_REQ_BASE = 9000;
 
     private LiveStateStore() {}
 
@@ -47,7 +51,80 @@ final class LiveStateStore {
             JSONArray arr = new JSONArray(safe);
             prefs(c).edit().putString(KEY_TIMERS, arr.toString()).apply();
             syncTimerNotifications(c, arr);
+            syncTimerAlarms(c, arr);
         } catch (Exception ignored) {}
+    }
+
+    static synchronized void syncTimerAlarms(Context c, JSONArray arr) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (am == null) return;
+        SharedPreferences p = prefs(c);
+        Set<String> prev = new HashSet<>(p.getStringSet(KEY_SCHEDULED_TIMER_ALARMS, new HashSet<>()));
+        Set<String> next = new HashSet<>();
+        long now = System.currentTimeMillis();
+        PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject t = arr.optJSONObject(i);
+            if (t == null || t.optBoolean("expired", false) || !t.optBoolean("running", false)) continue;
+            int id = t.optInt("id", 0);
+            long endAt = t.optLong("endAt", 0L);
+            if (id <= 0 || endAt <= now) continue;
+            String label = t.optString("label", "Hết giờ hẹn!");
+            PendingIntent pi = timerAlarmPending(c, id, label, endAt);
+            try {
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(endAt, show), pi);
+                next.add(String.valueOf(id));
+            } catch (SecurityException e) {
+                android.util.Log.e("Clock", "timer exact alarm denied", e);
+            }
+        }
+        for (String oldIdStr : prev) {
+            if (next.contains(oldIdStr)) continue;
+            try {
+                int oldId = Integer.parseInt(oldIdStr);
+                am.cancel(timerAlarmPending(c, oldId, "", 0L));
+            } catch (Exception ignored) {}
+        }
+        p.edit().putStringSet(KEY_SCHEDULED_TIMER_ALARMS, next).apply();
+    }
+
+    static synchronized JSONObject markTimerExpired(Context c, int timerId) {
+        try {
+            JSONArray arr = new JSONArray(getTimersJson(c));
+            JSONObject matched = null;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject t = arr.optJSONObject(i);
+                if (t == null || t.optInt("id", 0) != timerId) continue;
+                if (!t.optBoolean("running", false) && !t.optBoolean("expired", false)) {
+                    // Đã bị tạm dừng/đặt lại -> bỏ qua báo trễ
+                    return null;
+                }
+                t.put("running", false);
+                t.put("expired", true);
+                arr.put(i, t);
+                matched = t;
+                break;
+            }
+            if (matched != null) {
+                prefs(c).edit().putString(KEY_TIMERS, arr.toString()).apply();
+                syncTimerNotifications(c, arr);
+                syncTimerAlarms(c, arr);
+            }
+            return matched;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static PendingIntent timerAlarmPending(Context c, int timerId, String label, long endAt) {
+        Intent i = new Intent(c, AlarmReceiver.class)
+                .setAction(ACTION_TIMER_EXPIRED)
+                .putExtra("timerId", timerId)
+                .putExtra("label", label == null ? "" : label)
+                .putExtra("endAt", endAt);
+        return PendingIntent.getBroadcast(c, TIMER_ALARM_REQ_BASE + timerId, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     static String getStopwatchJson(Context c) {
@@ -209,6 +286,7 @@ final class LiveStateStore {
 
             prefs(c).edit().putString(KEY_TIMERS, arr.toString()).apply();
             syncTimerNotifications(c, arr);
+            syncTimerAlarms(c, arr);
             return true;
         } catch (Exception e) {
             return false;
