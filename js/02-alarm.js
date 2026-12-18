@@ -1100,8 +1100,8 @@
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
         const ang = start0 + u * fgSpan;
-        const edgeFade = f >= 0.999 ? 1 : Math.min(1, u * 10, (1 - u) * 10);
-        const r = baseR + amp * edgeFade * Math.sin(waves * (u * fgSpan) - phase);
+        // Không bóp biên (edgeFade) để cả đầu và đuôi đều gợn sóng liên tục chuẩn MD3E
+        const r = baseR + amp * Math.sin(waves * (u * fgSpan) - phase);
         const x = cx + r * Math.cos(ang);
         const y = cy + r * Math.sin(ang);
         parts.push((i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + y.toFixed(2));
@@ -1127,30 +1127,62 @@
     return { fg, bg };
   }
 
+  const WAVY_MAX_AMP = 5.2;
+  const timerWaveAmp = new Map();
+  let wavyPhase = 0;
+  let wavyLastNow = 0;
   let wavyRafId = 0;
+  function getTimerWaveAmp(t) {
+    if (!timerWaveAmp.has(t.id)) timerWaveAmp.set(t.id, t.running ? WAVY_MAX_AMP : 0);
+    return timerWaveAmp.get(t.id);
+  }
   function tickWavyRings(now) {
     wavyRafId = 0;
-    if (currentTab !== 'timer') return;
-    const running = timers.filter(t => t.running && !t.expired);
-    if (!running.length) return;
-    const phase = (now / 1000) * 3.8;
-    running.forEach(t => {
-      const frac = Math.max(0, Math.min(1, t.remMs / Math.max(1, t.totalMs)));
-      const { fg, bg } = buildWavyRingPaths(frac, 5.2, phase);
-      const card = document.querySelector(`.timer-card[data-timer-id="${t.id}"]`);
-      if (!card) return;
-      const fgEl = card.querySelector('.timer-ring-fg');
-      const bgEl = card.querySelector('.timer-ring-bg');
-      if (fgEl) fgEl.setAttribute('d', fg);
-      if (bgEl) bgEl.setAttribute('d', bg);
+    if (currentTab !== 'timer') { wavyLastNow = 0; return; }
+    const dt = wavyLastNow ? Math.min(0.08, (now - wavyLastNow) / 1000) : 0.016;
+    wavyLastNow = now;
+    const aliveIds = new Set(timers.map(t => t.id));
+    for (const id of timerWaveAmp.keys()) { if (!aliveIds.has(id)) timerWaveAmp.delete(id); }
+
+    let anyMoving = false;
+    const anyRunning = timers.some(t => t.running && !t.expired);
+    if (anyRunning) wavyPhase += dt * 3.8;
+
+    timers.forEach(t => {
+      if (t.expired) return;
+      const target = t.running ? WAVY_MAX_AMP : 0;
+      let cur = getTimerWaveAmp(t);
+      const diff = target - cur;
+      if (Math.abs(diff) > 0.03) {
+        cur += diff * Math.min(1, dt * 8.5);
+        timerWaveAmp.set(t.id, cur);
+        anyMoving = true;
+      } else if (cur !== target) {
+        cur = target;
+        timerWaveAmp.set(t.id, cur);
+      }
+      if (t.running || anyMoving || cur > 0.01) {
+        const frac = Math.max(0, Math.min(1, t.remMs / Math.max(1, t.totalMs)));
+        const { fg, bg } = buildWavyRingPaths(frac, cur, wavyPhase);
+        const card = document.querySelector(`.timer-card[data-timer-id="${t.id}"]`);
+        if (card) {
+          const fgEl = card.querySelector('.timer-ring-fg');
+          const bgEl = card.querySelector('.timer-ring-bg');
+          if (fgEl) fgEl.setAttribute('d', fg);
+          if (bgEl) bgEl.setAttribute('d', bg);
+        }
+      }
     });
-    wavyRafId = requestAnimationFrame(tickWavyRings);
+    if (anyRunning || anyMoving) {
+      wavyRafId = requestAnimationFrame(tickWavyRings);
+    } else {
+      wavyLastNow = 0;
+    }
   }
   function ensureWavyLoop() {
     if (wavyRafId) return;
-    if (currentTab === 'timer' && timers.some(t => t.running && !t.expired)) {
-      wavyRafId = requestAnimationFrame(tickWavyRings);
-    }
+    const need = currentTab === 'timer' && timers.some(t => !t.expired && (t.running || Math.abs((t.running ? WAVY_MAX_AMP : 0) - getTimerWaveAmp(t)) > 0.03));
+    if (need) wavyRafId = requestAnimationFrame(tickWavyRings);
   }
 
   function fmtTimerInApp(totalSec) {
@@ -1172,7 +1204,6 @@
     if ($('#timer-sheet').hidden) $('#timer-input-view').hidden = true;
     $('#timer-running-view').hidden = false;
     if (currentTab === 'timer') $('#fab').hidden = false;
-    const nowPhase = (performance.now() / 1000) * 3.8;
     $('#timer-running-view').replaceChildren(...timers.map(t => {
       const card = document.createElement('div');
       card.className = 'timer-card' + (t.expired ? ' expired' : '');
@@ -1244,7 +1275,7 @@
 
       const leftSec = Math.max(0, Math.ceil(t.remMs / 1000));
       const frac = Math.max(0, Math.min(1, t.remMs / Math.max(1, t.totalMs)));
-      const { fg, bg } = buildWavyRingPaths(frac, t.running ? 5.2 : 0, nowPhase);
+      const { fg, bg } = buildWavyRingPaths(frac, getTimerWaveAmp(t), wavyPhase);
       const ring = document.createElement('div');
       ring.className = 'timer-ring';
       ring.innerHTML = `
