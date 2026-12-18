@@ -10,6 +10,7 @@
         <TextClock android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="27"
             android:gravity="center" android:format12Hour="d" android:format24Hour="d"
             android:textColor="@color/clk_on_num" android:fontFamily="@font/gsf_medium"
+            android:fontVariationSettings="'ROND' 100"
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="22sp" />
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="7" />
     </LinearLayout>
