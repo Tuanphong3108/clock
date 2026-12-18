@@ -27,7 +27,10 @@ public class RingService extends Service {
     @Override public int onStartCommand(Intent i, int flags, int startId) {
         String act = i == null ? null : i.getAction();
         if (STOP.equals(act) || SNOOZE.equals(act)) {
-            if (STOP.equals(act) && isTimer) {
+            boolean timerStop = isTimer || "timer".equals(i.getStringExtra("mode"));
+            if (STOP.equals(act) && timerStop) {
+                LiveStateStore.stopExpiredTimers(this);
+                MainActivity.notifyWebLiveSync();
                 sendBroadcast(new Intent(RingActivity.TIMER_STOP).setPackage(getPackageName()));
             }
             if (SNOOZE.equals(act) && id > 0) {
@@ -137,8 +140,11 @@ public class RingService extends Service {
     }
 
     private PendingIntent svc(String action) {
-        return PendingIntent.getService(this, action.hashCode(), new Intent(this, RingService.class).setAction(action),
-                PendingIntent.FLAG_IMMUTABLE);
+        Intent it = new Intent(this, RingService.class)
+                .setAction(action)
+                .putExtra("mode", isTimer ? "timer" : "alarm");
+        return PendingIntent.getService(this, action.hashCode() + (isTimer ? 10 : 0), it,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private void startRinging(boolean shouldVibrate, String soundId, int fadeInSec) {
