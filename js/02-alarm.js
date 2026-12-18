@@ -613,9 +613,21 @@
     }
     const weekdays = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
     $('#world-date').textContent = `${weekdays[now.getDay()]}, ${now.getDate()} thg ${now.getMonth() + 1}`;
-    const enabled = Alarms.list().filter(a => a.enabled).sort((a, b) => a.hour - b.hour || a.minute - b.minute);
-    $('#world-next-alarm').hidden = enabled.length === 0;
-    if (enabled.length) $('#world-next-alarm-text').textContent = fmtTime(enabled[0].hour, enabled[0].minute);
+    const nowMs = now.getTime();
+    const upcoming = Alarms.list()
+      .filter(a => a.enabled)
+      .map(a => {
+        const snooze = a.snoozeAt > nowMs ? a.snoozeAt : -1;
+        const sched = nextAlarmTriggerMs(a, nowMs);
+        return snooze > 0 && (sched < 0 || snooze < sched) ? snooze : sched;
+      })
+      .filter(ms => ms > nowMs)
+      .sort((a, b) => a - b);
+    $('#world-next-alarm').hidden = upcoming.length === 0;
+    if (upcoming.length) {
+      const nd = new Date(upcoming[0]);
+      $('#world-next-alarm-text').textContent = fmtTime(nd.getHours(), nd.getMinutes());
+    }
   }
 
   function renderWorld() {
