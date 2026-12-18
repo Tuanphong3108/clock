@@ -57,7 +57,7 @@
         showSeconds: true,
         autoHomeClock: false,
         homeTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh',
-        timerSound: 'default',
+        timerSound: 'stock_oz',
         timerFadeInSeconds: 0,
         timerVibrate: false,
       };
