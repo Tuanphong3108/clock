@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
     private BroadcastReceiver timerStopReceiver;
     private BroadcastReceiver alarmChangedReceiver;
     private MediaPlayer previewPlayer;
+    private String pendingTab;
+    private boolean pageReady;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -93,9 +95,11 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public void onPageFinished(WebView v, String url) {
+                pageReady = true;
                 pushDynamicColorsToWeb();
                 pushAlarmVolumeToWeb();
                 evalJs("window.__onNativeLiveSync && window.__onNativeLiveSync()");
+                flushPendingTab();
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) v.loadUrl(LOCAL_URL);
@@ -108,6 +112,7 @@ public class MainActivity extends Activity {
         web.setFitsSystemWindows(true);
         setContentView(web);
         web.loadUrl(APP_URL);
+        captureOpenTabIntent(getIntent());
         AlarmScheduler.rescheduleAll(this);
         // targetSdk 36+: predictive back bật mặc định, hệ thống không còn gọi onBackPressed()
         if (Build.VERSION.SDK_INT >= 33) {
@@ -163,6 +168,33 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.__handleBack ? window.__handleBack() : false", value -> {
             if (!"true".equals(value)) finish();
         });
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureOpenTabIntent(intent);
+        flushPendingTab();
+    }
+
+    private void captureOpenTabIntent(Intent intent) {
+        if (intent == null) return;
+        String tab = intent.getStringExtra("open_tab");
+        if (tab == null || tab.isEmpty()) {
+            String act = intent.getAction();
+            if ("android.intent.action.SHOW_TIMERS".equals(act)) tab = "timer";
+            else if ("android.intent.action.SHOW_ALARMS".equals(act)) tab = "alarm";
+        }
+        if (tab != null && tab.matches("alarm|world|timer|stopwatch")) {
+            pendingTab = tab;
+        }
+    }
+
+    private void flushPendingTab() {
+        if (!pageReady || pendingTab == null) return;
+        String tab = pendingTab;
+        pendingTab = null;
+        evalJs("window.__openTab && window.__openTab('" + tab + "')");
     }
 
     @Override protected void onResume() {
