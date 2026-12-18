@@ -439,19 +439,43 @@ public class MainActivity extends Activity {
             AlarmScheduler.saveCustomSounds(MainActivity.this, next);
         }
         @JavascriptInterface public boolean hasStockSounds() { return true; }
+        @JavascriptInterface public String getDefaultSoundTitle(String kind) {
+            try {
+                int type = "timer".equals(kind) ? android.media.RingtoneManager.TYPE_ALARM : android.media.RingtoneManager.TYPE_ALARM;
+                Uri uri = android.media.RingtoneManager.getActualDefaultRingtoneUri(MainActivity.this, type);
+                if (uri == null) uri = android.media.RingtoneManager.getDefaultUri(type);
+                if (uri == null) return "";
+                android.media.Ringtone rt = android.media.RingtoneManager.getRingtone(MainActivity.this, uri);
+                if (rt == null) return "";
+                String title = rt.getTitle(MainActivity.this);
+                return title == null ? "" : title.trim();
+            } catch (Exception e) {
+                return "";
+            }
+        }
         @JavascriptInterface public void previewCustomAudio(String id) {
             runOnUiThread(() -> {
                 stopPreviewPlayer();
+                boolean isDefault = "default".equals(id);
                 boolean stock = StockSounds.isStock(id);
-                String path = stock ? null : AlarmScheduler.getCustomSoundPath(MainActivity.this, id);
-                if (!stock && (path == null || !new File(path).exists())) return;
+                String path = (isDefault || stock) ? null : AlarmScheduler.getCustomSoundPath(MainActivity.this, id);
+                if (!isDefault && !stock && (path == null || !new File(path).exists())) return;
                 MediaPlayer p = new MediaPlayer();
                 try {
                     p.setAudioAttributes(new AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_ALARM)
                             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-                    if (stock) StockSounds.setSource(MainActivity.this, p, id);
-                    else p.setDataSource(path);
+                    if (isDefault) {
+                        Uri uri = android.media.RingtoneManager.getActualDefaultRingtoneUri(MainActivity.this, android.media.RingtoneManager.TYPE_ALARM);
+                        if (uri == null) uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM);
+                        if (uri == null) uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+                        if (uri == null) { p.release(); return; }
+                        p.setDataSource(MainActivity.this, uri);
+                    } else if (stock) {
+                        StockSounds.setSource(MainActivity.this, p, id);
+                    } else {
+                        p.setDataSource(path);
+                    }
                     p.prepare();
                     p.start();
                     previewPlayer = p;
