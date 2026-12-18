@@ -20,6 +20,7 @@
       { id: 'stock_erika_german_march', name: 'Erika' },
     ],
     timer: [
+      { id: 'stock_oz', name: 'Bộ hẹn giờ đã hết hạn' },
       { id: 'stock_timer_ding', name: 'Ting' },
       { id: 'stock_timer_kitchen', name: 'Nhà bếp' },
       { id: 'stock_timer_pop', name: 'Bong bóng' },
@@ -2053,7 +2054,15 @@
       };
       return row;
     };
-    const devList = [...DEVICE_SOUNDS, ...STOCK_SOUNDS[soundPickKind]].map(s => ({
+    const stockList = STOCK_SOUNDS[soundPickKind];
+    const timerOz = soundPickKind === 'timer' ? stockList.find(s => s.id === 'stock_oz') : null;
+    const restStock = timerOz ? stockList.filter(s => s.id !== 'stock_oz') : stockList;
+    const devList = [
+      DEVICE_SOUNDS[0],
+      ...(timerOz ? [timerOz] : []),
+      DEVICE_SOUNDS[1],
+      ...restStock,
+    ].map(s => ({
       ...s,
       name: s.id === 'default' ? defaultSoundDisplayName(soundPickKind) : s.name,
     }));
