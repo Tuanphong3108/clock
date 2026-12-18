@@ -31,6 +31,21 @@ public class AlarmReceiver extends BroadcastReceiver {
             if (ok) MainActivity.notifyWebLiveSync();
             return;
         }
+        if (LiveStateStore.ACTION_TIMER_EXPIRED.equals(action)) {
+            int timerId = i.getIntExtra("timerId", 0);
+            JSONObject expired = LiveStateStore.markTimerExpired(c, timerId);
+            if (expired == null) return;
+            String label = expired.optString("label", i.getStringExtra("label"));
+            if (label == null || label.isEmpty()) label = "Hết giờ hẹn!";
+            long endAt = expired.optLong("endAt", i.getLongExtra("endAt", System.currentTimeMillis()));
+            Intent svc = new Intent(c, RingService.class)
+                    .putExtra("mode", "timer")
+                    .putExtra("label", label)
+                    .putExtra("endAt", endAt);
+            ContextCompat.startForegroundService(c, svc);
+            MainActivity.notifyWebLiveSync();
+            return;
+        }
         if (AlarmScheduler.get(c, id) == null) return;
         ContextCompat.startForegroundService(c, new Intent(c, RingService.class).putExtra("id", id));
         AlarmScheduler.fired(c, id, i.getBooleanExtra("snooze", false));
