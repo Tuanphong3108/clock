@@ -276,6 +276,7 @@ public class RingService extends Service {
         if ("stock_alarm_marimba".equals(id)) return "Marimba";
         if ("stock_alarm_digital".equals(id)) return "Điện tử";
         if ("stock_erika_german_march".equals(id)) return "Erika";
+        if ("stock_oz".equals(id)) return "Bộ hẹn giờ đã hết hạn";
         if ("stock_timer_ding".equals(id)) return "Ting";
         if ("stock_timer_kitchen".equals(id)) return "Nhà bếp";
         if ("stock_timer_pop".equals(id)) return "Bong bóng";
