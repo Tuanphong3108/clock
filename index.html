@@ -204,80 +204,85 @@
     </header>
     <div class="settings-scroll">
       <div class="st-group-title">Chuông báo</div>
-      <button type="button" class="st-row" id="st-silence-btn">
-        <div><strong>Im lặng sau</strong><span id="st-silence-val">10 phút</span></div>
-      </button>
-      <button type="button" class="st-row" id="st-snooze-btn">
-        <div><strong>Thời lượng báo lại</strong><span id="st-snooze-val">10 phút</span></div>
-      </button>
-      <div class="st-volume-block">
-        <span class="material-symbols-rounded">alarm</span>
-        <div class="st-volume-inner">
-          <div class="st-volume-head">
-            <strong>Âm lượng chuông báo</strong>
-            <span id="st-volume-pct">80%</span>
-          </div>
-          <div class="m3e-slider-wrap" id="st-volume-wrap">
-            <div class="m3e-slider-active" id="st-volume-active"></div>
-            <div class="m3e-slider-inactive" id="st-volume-inactive">
-              <span class="m3e-slider-dot" id="st-volume-dot"></span>
+      <div class="m3e-group">
+        <button type="button" class="st-row" id="st-silence-btn">
+          <div><strong>Im lặng sau</strong><span id="st-silence-val">10 phút</span></div>
+        </button>
+        <button type="button" class="st-row" id="st-snooze-btn">
+          <div><strong>Thời lượng báo lại</strong><span id="st-snooze-val">10 phút</span></div>
+        </button>
+        <div class="st-volume-block">
+          <span class="material-symbols-rounded">alarm</span>
+          <div class="st-volume-inner">
+            <div class="st-volume-head">
+              <strong>Âm lượng chuông báo</strong>
+              <span id="st-volume-pct">80%</span>
             </div>
-            <div class="m3e-slider-thumb" id="st-volume-thumb"></div>
-            <input type="range" id="st-volume-slider" class="m3e-slider-native" min="0" max="100" value="80" aria-label="Âm lượng chuông báo">
+            <div class="m3e-slider-wrap" id="st-volume-wrap">
+              <div class="m3e-slider-active" id="st-volume-active"></div>
+              <div class="m3e-slider-inactive" id="st-volume-inactive">
+                <span class="m3e-slider-dot" id="st-volume-dot"></span>
+              </div>
+              <div class="m3e-slider-thumb" id="st-volume-thumb"></div>
+              <input type="range" id="st-volume-slider" class="m3e-slider-native" min="0" max="100" value="80" aria-label="Âm lượng chuông báo">
+            </div>
           </div>
         </div>
+        <button type="button" class="st-row" id="st-fade-btn">
+          <div><strong>Tăng dần âm lượng</strong><span id="st-fade-val">5 giây</span></div>
+        </button>
+        <button type="button" class="st-row" id="st-volbtn-btn">
+          <div><strong>Nút âm lượng khi chuông báo đang kêu</strong><span id="st-volbtn-val">Điều khiển âm lượng</span></div>
+        </button>
+        <button type="button" class="st-row" id="st-weekstart-btn">
+          <div><strong>Tuần bắt đầu vào</strong><span id="st-weekstart-val">Thứ hai</span></div>
+        </button>
       </div>
-      <button type="button" class="st-row" id="st-fade-btn">
-        <div><strong>Tăng dần âm lượng</strong><span id="st-fade-val">5 giây</span></div>
-      </button>
-      <button type="button" class="st-row" id="st-volbtn-btn">
-        <div><strong>Nút âm lượng khi chuông báo đang kêu</strong><span id="st-volbtn-val">Điều khiển âm lượng</span></div>
-      </button>
-      <button type="button" class="st-row" id="st-weekstart-btn">
-        <div><strong>Tuần bắt đầu vào</strong><span id="st-weekstart-val">Thứ hai</span></div>
-      </button>
 
-      <div class="st-divider"></div>
       <div class="st-group-title">Đồng hồ thế giới</div>
-      <button type="button" class="st-row" id="st-clockstyle-btn">
-        <div><strong>Kiểu</strong><span id="st-clockstyle-val">Đồng hồ số</span></div>
-      </button>
-      <div class="st-row static">
-        <div><strong>Hiển thị thời gian với số giây</strong></div>
-        <label class="c-switch"><input type="checkbox" id="st-show-seconds" aria-label="Hiển thị thời gian với số giây"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
+      <div class="m3e-group">
+        <button type="button" class="st-row" id="st-clockstyle-btn">
+          <div><strong>Kiểu</strong><span id="st-clockstyle-val">Đồng hồ số</span></div>
+        </button>
+        <div class="st-row static">
+          <div><strong>Hiển thị thời gian với số giây</strong></div>
+          <label class="c-switch"><input type="checkbox" id="st-show-seconds" aria-label="Hiển thị thời gian với số giây"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
+        </div>
+        <div class="st-row static">
+          <div><strong>Đồng hồ chính tự động</strong><span>Tự động thêm đồng hồ múi giờ chính</span></div>
+          <label class="c-switch"><input type="checkbox" id="st-auto-home" aria-label="Đồng hồ chính tự động"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
+        </div>
+        <button type="button" class="st-row" id="st-home-tz-btn">
+          <div><strong>Múi giờ cho nhà riêng</strong><span id="st-home-tz-val">Asia/Ho_Chi_Minh</span></div>
+        </button>
+        <button type="button" class="st-row" id="st-datetime-btn">
+          <div><strong>Thay đổi ngày và giờ</strong><span>Mở cài đặt hệ thống</span></div>
+        </button>
       </div>
-      <div class="st-row static">
-        <div><strong>Đồng hồ chính tự động</strong><span>Tự động thêm đồng hồ múi giờ chính</span></div>
-        <label class="c-switch"><input type="checkbox" id="st-auto-home" aria-label="Đồng hồ chính tự động"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
-      </div>
-      <button type="button" class="st-row" id="st-home-tz-btn">
-        <div><strong>Múi giờ cho nhà riêng</strong><span id="st-home-tz-val">Asia/Ho_Chi_Minh</span></div>
-      </button>
-      <button type="button" class="st-row" id="st-datetime-btn">
-        <div><strong>Thay đổi ngày và giờ</strong><span>Mở cài đặt hệ thống</span></div>
-      </button>
 
-      <div class="st-divider"></div>
       <div class="st-group-title">Bộ hẹn giờ</div>
-      <button type="button" class="st-row" id="st-timer-sound-btn">
-        <div><strong>Âm thanh hẹn giờ</strong><span id="st-timer-sound-val">Mặc định</span></div>
-      </button>
-      <button type="button" class="st-row" id="st-timer-fade-btn">
-        <div><strong>Tăng dần âm lượng</strong><span id="st-timer-fade-val">Không bao giờ</span></div>
-      </button>
-      <div class="st-row static">
-        <div><strong>Bộ hẹn giờ rung</strong></div>
-        <label class="c-switch"><input type="checkbox" id="st-timer-vibrate" aria-label="Bộ hẹn giờ rung"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
+      <div class="m3e-group">
+        <button type="button" class="st-row" id="st-timer-sound-btn">
+          <div><strong>Âm thanh hẹn giờ</strong><span id="st-timer-sound-val">Mặc định</span></div>
+        </button>
+        <button type="button" class="st-row" id="st-timer-fade-btn">
+          <div><strong>Tăng dần âm lượng</strong><span id="st-timer-fade-val">Không bao giờ</span></div>
+        </button>
+        <div class="st-row static">
+          <div><strong>Bộ hẹn giờ rung</strong></div>
+          <label class="c-switch"><input type="checkbox" id="st-timer-vibrate" aria-label="Bộ hẹn giờ rung"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
+        </div>
       </div>
 
-      <div class="st-divider"></div>
       <div class="st-group-title">Quyền & Ứng dụng</div>
-      <button type="button" class="st-row" id="st-perm-fullscreen">
-        <div><strong>Thông báo toàn màn hình khoá</strong><span id="st-perm-fs-val">Kiểm tra quyền</span></div>
-      </button>
-      <button type="button" class="st-row" id="st-check-update">
-        <div><strong>Kiểm tra cập nhật</strong><span id="st-version-val">Đang kiểm tra...</span></div>
-      </button>
+      <div class="m3e-group">
+        <button type="button" class="st-row" id="st-perm-fullscreen">
+          <div><strong>Thông báo toàn màn hình khoá</strong><span id="st-perm-fs-val">Kiểm tra quyền</span></div>
+        </button>
+        <button type="button" class="st-row" id="st-check-update">
+          <div><strong>Kiểm tra cập nhật</strong><span id="st-version-val">Đang kiểm tra...</span></div>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -300,15 +305,17 @@
 
       <div id="sound-tab-sound">
         <div class="st-group-title accent">Âm thanh của bạn</div>
-        <button type="button" class="sound-row" id="sound-add-btn">
-          <span class="sound-ico primary"><span class="material-symbols-rounded">add</span></span>
-          <span class="sound-name">Thêm âm thanh mới</span>
-        </button>
+        <div class="m3e-group">
+          <button type="button" class="sound-row" id="sound-add-btn">
+            <span class="sound-ico primary"><span class="material-symbols-rounded">add</span></span>
+            <span class="sound-name">Thêm âm thanh mới</span>
+          </button>
+        </div>
         <input type="file" id="sound-file-input" accept="audio/*" hidden>
-        <div id="sound-custom-list"></div>
+        <div id="sound-custom-list" class="m3e-group sound-list-gap"></div>
 
         <div class="st-group-title accent">Âm thanh hệ thống</div>
-        <div id="sound-device-list"></div>
+        <div id="sound-device-list" class="m3e-group"></div>
       </div>
 
       <div id="sound-tab-media" hidden>
