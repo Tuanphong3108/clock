@@ -93,6 +93,12 @@
     deleteCustomAudio: id => {
       if (A && typeof A.deleteCustomAudio === 'function') { try { A.deleteCustomAudio(String(id)); } catch {} }
     },
+    getDefaultSoundTitle: kind => {
+      if (A && typeof A.getDefaultSoundTitle === 'function') {
+        try { return String(A.getDefaultSoundTitle(String(kind || 'alarm')) || '').trim(); } catch {}
+      }
+      return '';
+    },
     previewCustomAudio: id => {
       if (A && typeof A.previewCustomAudio === 'function') { try { A.previewCustomAudio(String(id)); return true; } catch {} }
       return false;
