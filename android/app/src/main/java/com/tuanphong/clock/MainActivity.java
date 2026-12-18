@@ -525,8 +525,8 @@ public class MainActivity extends Activity {
             int rcBase = timerId > 0 ? (4200 + slot * 3) : 420;
             Notification.Builder nb = new Notification.Builder(MainActivity.this, LIVE_CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_clock)
-                    .setContentTitle(timeText)
-                    .setContentText(running ? title : (title + " · Tạm dừng"))
+                    .setContentTitle(running ? title : timeText)
+                    .setContentText(running ? "Đang đếm ngược" : (title + " · Tạm dừng"))
                     .setCategory(Notification.CATEGORY_ALARM)
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
@@ -540,7 +540,7 @@ public class MainActivity extends Activity {
             } else {
                 nb.setShowWhen(false).setUsesChronometer(false);
             }
-            applyPromotedOngoing(nb, timeText);
+            applyPromotedOngoing(nb, running ? title : timeText);
             try { notificationManager.notify(notifId, nb.build()); } catch (Exception ignored) {}
         }
 
