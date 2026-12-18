@@ -28,7 +28,14 @@ public class RingService extends Service {
             if (STOP.equals(act) && isTimer) {
                 sendBroadcast(new Intent(RingActivity.TIMER_STOP).setPackage(getPackageName()));
             }
-            if (SNOOZE.equals(act) && id > 0) AlarmScheduler.snooze(this, id);
+            if (SNOOZE.equals(act) && id > 0) {
+                int customMin = i.getIntExtra(android.provider.AlarmClock.EXTRA_ALARM_SNOOZE_DURATION, -1);
+                if (customMin >= 1 && customMin <= 60) {
+                    AlarmScheduler.snooze(this, id, customMin * 60_000L);
+                } else {
+                    AlarmScheduler.snooze(this, id);
+                }
+            }
             stopSelf();
             return START_NOT_STICKY;
         }
