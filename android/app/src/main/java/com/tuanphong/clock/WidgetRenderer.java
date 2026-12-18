@@ -149,11 +149,10 @@ final class WidgetRenderer {
 
     // ---------- digital / stacked ----------
     private static void digital(Canvas cv, Pal pal, Context c, boolean clear, boolean stacked, int w, int h, Calendar now, boolean is24) {
-        float sw, sh;
-        if (stacked) { sh = h; sw = Math.min(w, h * 0.72f); } else { sw = w; sh = Math.min(h, w * 0.74f); }
-        float left = (w - sw) / 2f, top = (h - sh) / 2f, cx = w / 2f;
+        // Luôn lấp đầy toàn bộ khung widget (không chừa lề theo tỉ lệ cố định); chữ co giãn theo cả hai chiều
+        float sw = w, sh = h, left = 0, top = 0, cx = w / 2f;
         if (!clear) {
-            float rad = stacked ? sw / 2f : sh * 0.5f;
+            float rad = Math.min(w, h) * (stacked ? 0.42f : 0.28f);
             cv.drawRoundRect(new RectF(left, top, left + sw, top + sh), rad, rad, fill(pal.bg));
         }
         int main = pal.text;
@@ -172,7 +171,7 @@ final class WidgetRenderer {
         if (!stacked) {
             fit(date, ds, sw * 0.8f, sh * 0.09f);
             center(cv, ds, cx, top + sh * (alarm != null ? 0.2f : 0.27f), date);
-            fit(time, ts, sw * 0.82f, sh * 0.36f);
+            fit(time, ts, sw * 0.82f, Math.min(sh * 0.36f, sw * 0.3f));
             center(cv, ts, cx, top + sh * (alarm != null ? 0.5f : 0.58f), time);
         } else {
             fit(date, ds, sw * 0.84f, sh * 0.05f);

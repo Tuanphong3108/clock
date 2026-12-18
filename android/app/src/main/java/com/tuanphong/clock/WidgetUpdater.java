@@ -25,8 +25,10 @@ final class WidgetUpdater {
     static int[] sizePx(Context c, AppWidgetManager m, int id, String kind) {
         Bundle o = m.getAppWidgetOptions(id);
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
-        int wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-        int hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+        // Màn hình ngang dùng (rộng tối đa x cao tối thiểu), dọc dùng (rộng tối thiểu x cao tối đa): đúng khung widget lúc này
+        boolean land = c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        int wDp = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        int hDp = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
         if (wDp <= 0) wDp = "world".equals(kind) ? 250 : 110;
         if (hDp <= 0) hDp = 110;
         float w = wDp * dm.density, h = hDp * dm.density;
