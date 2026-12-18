@@ -69,24 +69,34 @@ final class MediaLink {
 
     static boolean isPlaylist(Context c, String id) {
         JSONObject s = AlarmScheduler.getMpSource(c, id);
-        return s != null && "p".equals(s.optString("k"));
+        if (s == null) return false;
+        String k = s.optString("k");
+        return "p".equals(k) || "liked".equals(k) || "album".equals(k) || "artist".equals(k);
     }
 
-    /** Danh sách đường dẫn cần phát cho một id mp_*; danh sách phát lấy bản mới nhất từ Media Player, không có thì dùng bản chụp lúc chọn. */
+    /** Danh sách đường dẫn cần phát cho một id mp_*; playlist/liked/album/artist lấy bản mới nhất từ Media Player, không có thì dùng bản chụp lúc chọn. */
     static List<String> resolve(Context c, String id) {
         List<String> out = new ArrayList<>();
         try {
             JSONObject s = AlarmScheduler.getMpSource(c, id);
             if (s == null) return out;
             JSONArray snap = s.optJSONArray("p");
-            if ("p".equals(s.optString("k"))) {
+            String k = s.optString("k");
+            if ("p".equals(k) || "liked".equals(k) || "album".equals(k) || "artist".equals(k)) {
                 String lib = library(c);
                 if (lib != null) {
-                    JSONArray pls = new JSONObject(lib).optJSONArray("playlists");
-                    String plId = s.optString("pl");
-                    for (int i = 0; pls != null && i < pls.length(); i++) {
-                        JSONObject pl = pls.getJSONObject(i);
-                        if (plId.equals(pl.optString("id"))) { snap = pl.optJSONArray("p"); break; }
+                    JSONObject root = new JSONObject(lib);
+                    if ("liked".equals(k)) {
+                        JSONArray lk = root.optJSONArray("liked");
+                        if (lk != null) snap = lk;
+                    } else {
+                        String key = "album".equals(k) ? "albums" : ("artist".equals(k) ? "artists" : "playlists");
+                        JSONArray groups = root.optJSONArray(key);
+                        String plId = s.optString("pl");
+                        for (int i = 0; groups != null && i < groups.length(); i++) {
+                            JSONObject g = groups.getJSONObject(i);
+                            if (plId.equals(g.optString("id"))) { snap = g.optJSONArray("p"); break; }
+                        }
                     }
                 }
             }
