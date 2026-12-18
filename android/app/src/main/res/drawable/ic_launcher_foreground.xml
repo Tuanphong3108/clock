@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Mặt đồng hồ tròn nằm gọn trong safe zone 66dp (tâm 54,54) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28A26,26 0,1 1,53.99 28Z" />
+    <!-- 4 chấm mốc giờ 12 / 3 / 6 / 9 -->
+    <path
+        android:fillColor="#AECBFA"
+        android:pathData="M54,32.5A1.6,1.6 0,1 1,53.99 32.5Z
+                          M75.5,52.4A1.6,1.6 0,1 1,75.49 52.4Z
+                          M54,72.3A1.6,1.6 0,1 1,53.99 72.3Z
+                          M32.5,52.4A1.6,1.6 0,1 1,32.49 52.4Z" />
+    <!-- Kim giờ (hướng 10 giờ) -->
+    <path
+        android:pathData="M54,54L43.5,47.5"
+        android:strokeColor="#174EA6"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.4" />
+    <!-- Kim phút (hướng 2 giờ) -->
+    <path
+        android:pathData="M54,54L67.5,44.5"
+        android:strokeColor="#1A73E8"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.6" />
+    <!-- Tâm đồng hồ -->
+    <path
+        android:fillColor="#174EA6"
+        android:pathData="M54,50.8A3.2,3.2 0,1 1,53.99 50.8Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,52.6A1.4,1.4 0,1 1,53.99 52.6Z" />
+</vector>
