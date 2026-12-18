@@ -71,6 +71,8 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
                 if (u.startsWith(APP_URL) || u.startsWith(LOCAL_URL)) return false;
+                // Khung nhúng trang tải Media Player: chỉ cho điều hướng trong chính trang đó, link khác (vd. tệp APK) mở bằng trình duyệt ngoài
+                if (!r.isForMainFrame() && u.startsWith("https://tuanphong3108.github.io/music-player")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) {}
                 return true;
             }
@@ -333,6 +335,9 @@ public class MainActivity extends Activity {
             });
         }
         /** Thư viện Media Player đã chia sẻ (JSON) hoặc "" nếu chưa cài / chưa mở / lỗi. */
+        @JavascriptInterface public boolean mpInstalled() {
+            try { getPackageManager().getPackageInfo("com.tuanphong.mediaplayer", 0); return true; } catch (Exception e) { return false; }
+        }
         @JavascriptInterface public String mpLibrary() {
             String j = MediaLink.library(MainActivity.this);
             return j == null ? "" : j;

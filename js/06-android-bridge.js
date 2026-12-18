@@ -100,6 +100,10 @@
       }
       return null;
     },
+    mpInstalled: () => {
+      if (A && typeof A.mpInstalled === 'function') { try { return !!A.mpInstalled(); } catch {} }
+      return true;
+    },
     saveMpSource: (id, src) => {
       if (A && typeof A.saveMpSource === 'function') { try { A.saveMpSource(String(id), JSON.stringify(src)); return true; } catch {} }
       return false;

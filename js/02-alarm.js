@@ -1695,7 +1695,7 @@
     });
     $('#sound-tab-sound').hidden = isMedia;
     $('#sound-tab-media').hidden = !isMedia;
-    if (isMedia) { stopPreview(); renderMedia(true); }
+    if (isMedia) { stopPreview(); renderMedia(true); } else mpKillFrame();
     const sc = $('#sound-page .sound-scroll');
     if (sc) sc.scrollTop = 0;
   }
@@ -1709,6 +1709,28 @@
   const MP_MAX_ROWS = 150;
   const mpHash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); };
   const mpNorm = str => String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const MP_PAGE_URL = 'https://tuanphong3108.github.io/music-player/';
+  // Trang tải Media Player nhúng khi app chưa được cài; luôn gỡ hẳn iframe khi rời tab, back hoặc thoát app
+  function mpKillFrame() {
+    const w = $('#mp-frame-wrap');
+    if (!w) return;
+    const f = w.querySelector('iframe');
+    if (f) { try { f.src = 'about:blank'; } catch {} f.remove(); }
+    w.hidden = true;
+  }
+  function mpShowFrame() {
+    const w = $('#mp-frame-wrap');
+    if (w.querySelector('iframe')) { w.hidden = false; return; }
+    const f = document.createElement('iframe');
+    f.title = 'Tải Media Player';
+    f.loading = 'lazy';
+    f.referrerPolicy = 'no-referrer';
+    f.src = MP_PAGE_URL;
+    w.replaceChildren(f);
+    w.hidden = false;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mpKillFrame(); });
+  window.addEventListener('pagehide', mpKillFrame);
   function mpShowEmpty(title, text, canRetry) {
     $('#mp-content').hidden = true;
     $('#mp-empty').hidden = false;
@@ -1762,11 +1784,18 @@
     if (reload || mpLib === null) mpLib = ClockBridge.mpLibrary();
     const lib = mpLib;
     if (!lib || !Array.isArray(lib.tracks)) {
+      if (!ClockBridge.mpInstalled()) {
+        mpShowEmpty('Chưa cài Media Player', 'Tải Media Player bên dưới, cài xong mở app một lần rồi quay lại đây để chọn nhạc.', true);
+        mpShowFrame();
+        return;
+      }
+      mpKillFrame();
       mpShowEmpty('Chưa kết nối Media Player',
         'Cài Media Player bản mới nhất và mở app một lần để chia sẻ thư viện nhạc. Nếu Media Player lỗi hay mất tệp, chuông sẽ tự dùng âm thanh mặc định.', true);
       return;
     }
     $('#mp-empty').hidden = true;
+    mpKillFrame();
     $('#mp-content').hidden = false;
     const q = mpNorm(mpQuery.trim());
     const match = (...f) => !q || f.some(x => mpNorm(x).includes(q));
@@ -1775,7 +1804,7 @@
     $('#mp-pl-title').hidden = !pls.length;
     $('#mp-pl-list').replaceChildren(...pls.map(p => {
       const id = 'mp_p_' + mpHash(String(p.id));
-      return mpRow('queue_music', p.n || 'Danh sách phát', `${p.p.length} bài`, id,
+      return mpRow(p.k ? 'auto_awesome' : 'queue_music', p.n || 'Danh sách phát', `${p.k === 'smart' ? 'Thông minh · ' : (p.k === 'ai' ? 'AI · ' : '')}${p.p.length} bài`, id,
         () => mpPick(id, p.n || 'Danh sách phát', { k: 'p', n: p.n || '', pl: String(p.id), p: p.p }));
     }));
     $('#mp-tr-title').hidden = !trs.length;
@@ -1808,6 +1837,7 @@
   }
   function closeSoundPicker() {
     stopPreview();
+    mpKillFrame();
     $('#sound-page').hidden = true;
     if (returnToAlarmSheet) {
       returnToAlarmSheet = false;
