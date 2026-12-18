@@ -117,6 +117,61 @@ final class LiveStateStore {
         }
     }
 
+    static synchronized boolean stopExpiredTimers(Context c) {
+        try {
+            JSONArray arr = new JSONArray(getTimersJson(c));
+            boolean changed = false;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject t = arr.optJSONObject(i);
+                if (t == null || !t.optBoolean("expired", false)) continue;
+                long origMs = Math.max(0L, t.optLong("origMs", 0L));
+                t.put("expired", false);
+                t.put("running", false);
+                t.put("totalMs", origMs);
+                t.put("remMs", origMs);
+                t.put("endAt", 0L);
+                arr.put(i, t);
+                changed = true;
+            }
+            if (changed) {
+                prefs(c).edit().putString(KEY_TIMERS, arr.toString()).apply();
+                syncTimerNotifications(c, arr);
+                syncTimerAlarms(c, arr);
+            }
+            return changed;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static synchronized boolean addMinuteToExpiredTimer(Context c) {
+        try {
+            JSONArray arr = new JSONArray(getTimersJson(c));
+            boolean changed = false;
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject t = arr.optJSONObject(i);
+                if (t == null || !t.optBoolean("expired", false)) continue;
+                t.put("expired", false);
+                t.put("running", true);
+                t.put("totalMs", 60000L);
+                t.put("remMs", 60000L);
+                t.put("endAt", now + 60000L);
+                arr.put(i, t);
+                changed = true;
+                break;
+            }
+            if (changed) {
+                prefs(c).edit().putString(KEY_TIMERS, arr.toString()).apply();
+                syncTimerNotifications(c, arr);
+                syncTimerAlarms(c, arr);
+            }
+            return changed;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static PendingIntent timerAlarmPending(Context c, int timerId, String label, long endAt) {
         Intent i = new Intent(c, AlarmReceiver.class)
                 .setAction(ACTION_TIMER_EXPIRED)
