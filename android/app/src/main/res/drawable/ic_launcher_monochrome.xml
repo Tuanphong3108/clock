@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Mặt đồng hồ khoét kim chuẩn Android 13+ Material You themed icon -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M54,30A24,24 0,1 1,53.99 30Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="0"
+        android:fillAlpha="0" />
+    <path
+        android:pathData="M54,30A24,24 0,1 1,53.99 30Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M54,54L44.5,48"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:pathData="M54,54L66,45.5"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.6" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M54,50.8A3.2,3.2 0,1 1,53.99 50.8Z" />
+</vector>
