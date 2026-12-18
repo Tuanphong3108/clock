@@ -209,16 +209,21 @@
   }
 
   function makeSwitch(checked, label) {
-    const sw = document.createElement('md-switch');
-    sw.setAttribute('icons', '');
-    sw.setAttribute('aria-label', label);
-    sw.selected = !!checked;
-    const on = document.createElement('span');
-    on.className = 'material-symbols-rounded'; on.setAttribute('slot', 'on-icon'); on.textContent = 'check';
-    const off = document.createElement('span');
-    off.className = 'material-symbols-rounded'; off.setAttribute('slot', 'off-icon'); off.textContent = 'close';
-    sw.append(on, off);
-    return sw;
+    const wrap = document.createElement('label');
+    wrap.className = 'c-switch';
+    const inp = document.createElement('input');
+    inp.type = 'checkbox';
+    inp.checked = !!checked;
+    inp.setAttribute('aria-label', label);
+    const track = document.createElement('span');
+    track.className = 'c-switch-track';
+    track.innerHTML = '<span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span>';
+    wrap.append(inp, track);
+    Object.defineProperty(wrap, 'selected', {
+      get: () => inp.checked,
+      set: v => { inp.checked = !!v; },
+    });
+    return wrap;
   }
 
   function oneShotLabel(hour, minute) {
@@ -516,7 +521,7 @@
     $('#sheet-time-display').textContent = $('#time-input').value;
     $('#sheet-label-val').textContent = sheetLabel || 'Chuông báo';
     $('#sheet-sound-val').textContent = soundName(sheetSound);
-    $('#sheet-vibrate').selected = a?.vibrate ?? true;
+    $('#sheet-vibrate').checked = a?.vibrate ?? true;
     $('#sheet-del').hidden = !a;
     renderSheetDays();
     $('#alarm-sheet').hidden = false;
@@ -560,7 +565,7 @@
       days: sheetMask,
       label: sheetLabel,
       sound: sheetSound,
-      vibrate: $('#sheet-vibrate').selected,
+      vibrate: $('#sheet-vibrate').checked,
       isWakeup: !!editingAlarm?.isWakeup,
       enabled: true,
     });
@@ -1398,12 +1403,12 @@
     $('#st-volbtn-val').textContent = vbMap[settings.volumeButtonAction] || 'Điều khiển âm lượng';
     $('#st-weekstart-val').textContent = settings.weekStart === 0 ? 'Chủ nhật' : settings.weekStart === 6 ? 'Thứ bảy' : 'Thứ hai';
     $('#st-clockstyle-val').textContent = settings.clockStyle === 'analog' ? 'Đồng hồ kim' : 'Đồng hồ số';
-    $('#st-show-seconds').selected = !!settings.showSeconds;
-    $('#st-auto-home').selected = !!settings.autoHomeClock;
+    $('#st-show-seconds').checked = !!settings.showSeconds;
+    $('#st-auto-home').checked = !!settings.autoHomeClock;
     $('#st-home-tz-val').textContent = settings.homeTimezone;
     $('#st-timer-sound-val').textContent = soundName(settings.timerSound);
     $('#st-timer-fade-val').textContent = settings.timerFadeInSeconds ? `${settings.timerFadeInSeconds} giây` : 'Không bao giờ';
-    $('#st-timer-vibrate').selected = !!settings.timerVibrate;
+    $('#st-timer-vibrate').checked = !!settings.timerVibrate;
 
     $('#st-perm-fs-val').textContent = ClockBridge.hasFullScreenIntentPermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để mở';
     syncVolumeSliderFromAndroid();
@@ -1530,15 +1535,15 @@
   $('#st-clockstyle-btn').onclick = () => openRadioDialog('Kiểu đồng hồ', [
     { value: 'digital', label: 'Đồng hồ số' }, { value: 'analog', label: 'Đồng hồ kim' },
   ], settings.clockStyle, v => updateSetting({ clockStyle: v }));
-  $('#st-show-seconds').addEventListener('change', () => updateSetting({ showSeconds: $('#st-show-seconds').selected }));
-  $('#st-auto-home').addEventListener('change', () => updateSetting({ autoHomeClock: $('#st-auto-home').selected }));
+  $('#st-show-seconds').addEventListener('change', () => updateSetting({ showSeconds: $('#st-show-seconds').checked }));
+  $('#st-auto-home').addEventListener('change', () => updateSetting({ autoHomeClock: $('#st-auto-home').checked }));
   $('#st-home-tz-btn').onclick = () => openTimezonePickerPage();
   $('#st-datetime-btn').onclick = () => ClockBridge.openDateTimeSettings();
   $('#st-timer-sound-btn').onclick = () => openSoundPicker('Âm thanh hẹn giờ', settings.timerSound, id => updateSetting({ timerSound: id }), false);
   $('#st-timer-fade-btn').onclick = () => openRadioDialog('Tăng dần âm lượng (Hẹn giờ)', [
     { value: 0, label: 'Không bao giờ' }, { value: 5, label: '5 giây' }, { value: 10, label: '10 giây' },
   ], settings.timerFadeInSeconds, v => updateSetting({ timerFadeInSeconds: v }));
-  $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').selected }));
+  $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').checked }));
   $('#st-perm-fullscreen').onclick = () => ClockBridge.openFullScreenIntentSettings();
   $('#st-check-update').onclick = () => checkForUpdates(true);
 
