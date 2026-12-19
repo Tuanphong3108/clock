@@ -127,7 +127,7 @@ final class AlarmScheduler {
             try {
                 o.remove("snoozeAt");
                 if (o.optInt("days") == 0) {
-                    o.put("enabled", false);
+                    if (!hasDateRange(o) || nextTrigger(o, now + 1000L) <= 0L) o.put("enabled", false);
                     o.remove("skipUntil");
                 } else if (t > 0) {
                     o.put("skipUntil", t + 1000L);
@@ -162,10 +162,14 @@ final class AlarmScheduler {
             try {
                 if (snooze) {
                     o.remove("snoozeAt");
-                    if (o.optInt("days") == 0) o.put("enabled", false); // hoãn xong, báo thức 1 lần coi như đã reo
+                    if (o.optInt("days") == 0 && (!hasDateRange(o) || nextTrigger(o, System.currentTimeMillis() + 1000L) <= 0L)) {
+                        o.put("enabled", false); // hoãn xong, báo thức 1 lần (hoặc hết dải ngày) coi như đã reo
+                    }
                 } else {
                     o.remove("skipUntil");
-                    if (o.optInt("days") == 0) o.put("enabled", false);
+                    if (o.optInt("days") == 0 && (!hasDateRange(o) || nextTrigger(o, System.currentTimeMillis() + 1000L) <= 0L)) {
+                        o.put("enabled", false);
+                    }
                 }
             } catch (Exception ignored) {}
             store(c, a);
@@ -317,13 +321,25 @@ final class AlarmScheduler {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm != null) nm.cancel(2000 + id);
     }
-    /** days: bitmask, bit 0 = Thứ 2 .. bit 6 = Chủ nhật; 0 = kêu một lần. */
+    private static boolean hasDateRange(JSONObject o) {
+        if (o == null) return false;
+        String s = o.optString("startDate", "").trim();
+        String e = o.optString("endDate", "").trim();
+        return !s.isEmpty() || !e.isEmpty();
+    }
+    private static String dateKey(Calendar k) {
+        return String.format(java.util.Locale.US, "%04d-%02d-%02d",
+                k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DAY_OF_MONTH));
+    }
+    /** days: bitmask, bit 0 = Thứ 2 .. bit 6 = Chủ nhật; 0 = kêu một lần (hoặc mỗi ngày trong [startDate, endDate]). */
     static long nextTrigger(JSONObject o, long now) {
         int days = o.optInt("days");
-        // Báo thức 1 lần đang hoãn: chỉ còn lần hoãn, không hẹn lại ngày mai
-        if (days == 0 && o.optLong("snoozeAt", 0L) > now) return -1;
+        // Báo thức 1 lần không có dải ngày đang hoãn: chỉ còn lần hoãn, không hẹn lại ngày mai
+        if (days == 0 && !hasDateRange(o) && o.optLong("snoozeAt", 0L) > now) return -1;
         long skipUntil = o.optLong("skipUntil", 0L);
-        for (int off = 0; off < 400; off++) {
+        String startDate = o.optString("startDate", "").trim();
+        String endDate = o.optString("endDate", "").trim();
+        for (int off = 0; off < 800; off++) {
             Calendar k = Calendar.getInstance();
             k.setTimeInMillis(now);
             k.add(Calendar.DAY_OF_MONTH, off);
@@ -331,6 +347,9 @@ final class AlarmScheduler {
             k.set(Calendar.MINUTE, o.optInt("minute"));
             k.set(Calendar.SECOND, 0);
             k.set(Calendar.MILLISECOND, 0);
+            String dk = dateKey(k);
+            if (!startDate.isEmpty() && dk.compareTo(startDate) < 0) continue;
+            if (!endDate.isEmpty() && dk.compareTo(endDate) > 0) break;
             if (k.getTimeInMillis() <= now) continue;
             if (skipUntil > 0L && k.getTimeInMillis() < skipUntil) continue;
             if (days == 0) return k.getTimeInMillis();
