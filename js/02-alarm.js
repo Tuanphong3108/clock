@@ -644,7 +644,7 @@
     const alarms = Alarms.list().map(a => {
       const hasRange = !!(String(a.startDate || '').trim() || String(a.endDate || '').trim());
       if (a.enabled && hasRange && !(a.snoozeAt > nowMs) && nextAlarmTriggerMs(a, nowMs) < 0) {
-        const disabled = { ...a, enabled: false };
+        const disabled = { ...a, enabled: false, startDate: '', endDate: '' };
         Alarms.save(disabled);
         return disabled;
       }
