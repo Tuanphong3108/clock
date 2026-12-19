@@ -525,13 +525,25 @@ public class MainActivity extends Activity {
             return ClockI18n.getSystemLanguage();
         }
         @JavascriptInterface public void setLanguage(String lang) {
+            String norm = (lang == null || lang.trim().isEmpty()) ? "system" : lang.trim().toLowerCase(java.util.Locale.ROOT);
             try {
-                String norm = (lang == null || lang.trim().isEmpty()) ? "system" : lang.trim();
                 JSONObject st = AlarmScheduler.getSettings(MainActivity.this);
                 st.put("language", norm);
                 AlarmScheduler.saveSettings(MainActivity.this, st.toString());
             } catch (Exception ignored) {}
+            if (Build.VERSION.SDK_INT >= 33) {
+                try {
+                    android.app.LocaleManager lm = getSystemService(android.app.LocaleManager.class);
+                    if (lm != null) {
+                        android.os.LocaleList list = "system".equals(norm)
+                                ? android.os.LocaleList.getEmptyLocaleList()
+                                : android.os.LocaleList.forLanguageTags(norm);
+                        lm.setApplicationLocales(list);
+                    }
+                } catch (Exception ignored) {}
+            }
             ClockI18n.refreshAllNotifications(MainActivity.this);
+            WidgetUpdater.updateAll(MainActivity.this);
         }
 
         // Chọn, lưu (device-protected storage cho Direct Boot), phát thử & xoá âm thanh tuỳ chỉnh
