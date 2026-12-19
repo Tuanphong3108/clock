@@ -129,6 +129,9 @@ final class AlarmScheduler {
                 if (o.optInt("days") == 0) {
                     if (!hasDateRange(o) || nextTrigger(o, now + 1000L) <= 0L) o.put("enabled", false);
                     o.remove("skipUntil");
+                } else if (hasDateRange(o) && nextTrigger(o, now + 1000L) <= 0L) {
+                    o.put("enabled", false);
+                    o.remove("skipUntil");
                 } else if (t > 0) {
                     o.put("skipUntil", t + 1000L);
                 }
@@ -162,12 +165,16 @@ final class AlarmScheduler {
             try {
                 if (snooze) {
                     o.remove("snoozeAt");
-                    if (o.optInt("days") == 0 && (!hasDateRange(o) || nextTrigger(o, System.currentTimeMillis() + 1000L) <= 0L)) {
-                        o.put("enabled", false); // hoãn xong, báo thức 1 lần (hoặc hết dải ngày) coi như đã reo
+                    long nextAfter = nextTrigger(o, System.currentTimeMillis() + 1000L);
+                    if ((o.optInt("days") == 0 && (!hasDateRange(o) || nextAfter <= 0L))
+                            || (hasDateRange(o) && nextAfter <= 0L)) {
+                        o.put("enabled", false); // hoãn xong, báo thức 1 lần hoặc hết dải ngày -> tự tắt
                     }
                 } else {
                     o.remove("skipUntil");
-                    if (o.optInt("days") == 0 && (!hasDateRange(o) || nextTrigger(o, System.currentTimeMillis() + 1000L) <= 0L)) {
+                    long nextAfter = nextTrigger(o, System.currentTimeMillis() + 1000L);
+                    if ((o.optInt("days") == 0 && (!hasDateRange(o) || nextAfter <= 0L))
+                            || (hasDateRange(o) && nextAfter <= 0L)) {
                         o.put("enabled", false);
                     }
                 }
@@ -200,11 +207,20 @@ final class AlarmScheduler {
     }
     static synchronized void rescheduleAll(Context c) {
         JSONArray a = all(c);
+        long now = System.currentTimeMillis();
+        boolean changed = false;
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
+            if (o.optBoolean("enabled", true) && hasDateRange(o) && o.optLong("snoozeAt", 0L) <= now && nextTrigger(o, now) <= 0L) {
+                try { o.put("enabled", false); changed = true; } catch (Exception ignored) {}
+            }
             schedule(c, o);
             long s = o.optLong("snoozeAt");
-            if (s > 0) set(c, o.optInt("id"), true, Math.max(s, System.currentTimeMillis() + 2000));
+            if (s > 0) set(c, o.optInt("id"), true, Math.max(s, now + 2000));
+        }
+        if (changed) {
+            store(c, a);
+            c.sendBroadcast(new Intent(ACTION_CHANGED).setPackage(c.getPackageName()));
         }
     }
     private static void schedule(Context c, JSONObject o) {
