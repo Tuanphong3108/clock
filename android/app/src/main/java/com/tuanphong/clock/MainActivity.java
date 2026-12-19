@@ -543,9 +543,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean mpInstalled() {
             try { getPackageManager().getPackageInfo("com.tuanphong.mediaplayer", 0); return true; } catch (Exception e) { return false; }
         }
-        @JavascriptInterface public boolean spotifyInstalled() {
-            try { getPackageManager().getPackageInfo("com.spotify.music", 0); return true; } catch (Exception e) { return false; }
-        }
         @JavascriptInterface public String mpLibrary() {
             String j = MediaLink.library(MainActivity.this);
             return j == null ? "" : j;
