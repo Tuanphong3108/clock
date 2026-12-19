@@ -64,7 +64,7 @@ public class RingService extends Service {
         if (i != null) id = i.getIntExtra("id", 0);
 
         NotificationManager nm = getSystemService(NotificationManager.class);
-        NotificationChannel ch = new NotificationChannel("ring", "Báo thức", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel ch = new NotificationChannel("ring", ClockI18n.str(this, "ch_ring"), NotificationManager.IMPORTANCE_HIGH);
         ch.setSound(null, null);
         nm.createNotificationChannel(ch);
 
@@ -78,7 +78,7 @@ public class RingService extends Service {
         boolean shufflePref;
         if (isTimer) {
             label = i.getStringExtra("label");
-            if (label == null || label.isEmpty()) label = "Hết giờ hẹn!";
+            if (label == null || label.isEmpty()) label = ClockI18n.str(this, "timer_done");
             shouldVibrate = st.optBoolean("timerVibrate", true);
             soundId = st.optString("timerSound", "stock_oz");
             fadeInSec = st.optInt("timerFadeInSeconds", 0);
@@ -108,7 +108,7 @@ public class RingService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder nb = new NotificationCompat.Builder(this, "ring")
                 .setSmallIcon(R.drawable.ic_clock)
-                .setContentTitle(label.isEmpty() ? (isTimer ? "Hết giờ hẹn!" : "Báo thức") : label)
+                .setContentTitle(label.isEmpty() ? ClockI18n.str(this, isTimer ? "timer_done" : "alarm") : label)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -118,9 +118,9 @@ public class RingService extends Service {
                 .setContentIntent(full)
                 .setFullScreenIntent(full, true);
         if (isTimer) {
-            nb.addAction(0, "Dừng", svc(STOP));
+            nb.addAction(0, ClockI18n.str(this, "stop"), svc(STOP));
         } else {
-            nb.addAction(0, "Báo lại", svc(SNOOZE)).addAction(0, "Tắt", svc(STOP));
+            nb.addAction(0, ClockI18n.str(this, "snooze"), svc(SNOOZE)).addAction(0, ClockI18n.str(this, "dismiss"), svc(STOP));
         }
         Notification ringNotif = nb.build();
         ringNotif.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
@@ -142,16 +142,15 @@ public class RingService extends Service {
                     NotificationManager m = getSystemService(NotificationManager.class);
                     if (m != null) {
                         NotificationChannel missCh = new NotificationChannel(
-                                AlarmScheduler.UPCOMING_CHANNEL_ID, "Chuông báo sắp tới", NotificationManager.IMPORTANCE_DEFAULT);
+                                AlarmScheduler.UPCOMING_CHANNEL_ID, ClockI18n.str(this, "ch_upcoming"), NotificationManager.IMPORTANCE_DEFAULT);
                         m.createNotificationChannel(missCh);
                         PendingIntent openApp = PendingIntent.getActivity(this, 5000 + alarmId,
                                 new Intent(this, MainActivity.class),
                                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                        String body = "Đã bỏ qua chuông báo do kêu quá " + mins + " phút"
-                                + (alarmTitle != null && !alarmTitle.isEmpty() ? " (" + alarmTitle + ")" : "");
+                        String body = ClockI18n.missedBody(this, mins, alarmTitle);
                         NotificationCompat.Builder missNb = new NotificationCompat.Builder(this, AlarmScheduler.UPCOMING_CHANNEL_ID)
                                 .setSmallIcon(R.drawable.ic_clock)
-                                .setContentTitle("Đã bỏ qua chuông báo")
+                                .setContentTitle(ClockI18n.str(this, "missed_title"))
                                 .setContentText(body)
                                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                                 .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -187,7 +186,7 @@ public class RingService extends Service {
         }
         if (player != null) return;
         if ("silent".equals(soundId)) {
-            emitNowPlaying(false, "Im lặng", "", "");
+            emitNowPlaying(false, ClockI18n.str(this, "silent"), "", "");
             return;
         }
         mpFade = fadeInSec;
