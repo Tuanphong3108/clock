@@ -639,7 +639,17 @@
   let alarmRenderTimer = null;
   let suppressAlarmRenderUntil = 0;
   function renderAlarms() {
-    const alarms = Alarms.list().sort((a, b) => a.hour - b.hour || a.minute - b.minute);
+    const nowMs = Date.now();
+    const todayKey = dateKey(new Date(nowMs));
+    const alarms = Alarms.list().map(a => {
+      const hasRange = !!(String(a.startDate || '').trim() || String(a.endDate || '').trim());
+      if (a.enabled && hasRange && !(a.snoozeAt > nowMs) && nextAlarmTriggerMs(a, nowMs) < 0) {
+        const disabled = { ...a, enabled: false };
+        Alarms.save(disabled);
+        return disabled;
+      }
+      return a;
+    }).sort((a, b) => a.hour - b.hour || a.minute - b.minute);
     const wakeups = alarms.filter(a => a.isWakeup);
     const others = alarms.filter(a => !a.isWakeup);
     $('#wakeup-group').hidden = wakeups.length === 0;
@@ -648,7 +658,8 @@
 
     const buildCard = a => {
       const card = document.createElement('div');
-      card.className = 'alarm-card' + (a.enabled ? ' on' : '');
+      const isFutureRange = !!(a.enabled && a.startDate && String(a.startDate).trim() > todayKey);
+      card.className = 'alarm-card' + (a.enabled ? ' on' : '') + (isFutureRange ? ' future-range' : '');
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
       openBtn.className = 'alarm-open';
@@ -704,6 +715,7 @@
         const updated = { ...a, enabled: on };
         // Giữ nguyên node DOM để switch chạy hết animation spring overshoot 500ms
         card.classList.toggle('on', on);
+        card.classList.toggle('future-range', on && !!(updated.startDate && String(updated.startDate).trim() > todayKey));
         sub.textContent = alarmSubLabel(updated);
         suppressAlarmRenderUntil = Date.now() + 550;
         clearTimeout(alarmRenderTimer);
