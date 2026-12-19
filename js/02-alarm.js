@@ -310,19 +310,22 @@
   }
 
   function oneShotLabel(hour, minute) {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
     const now = new Date();
     const targetMin = hour * 60 + minute;
     const nowMin = now.getHours() * 60 + now.getMinutes();
-    return targetMin > nowMin ? 'Hôm nay' : 'Ngày mai';
+    return targetMin > nowMin ? tr('today') : tr('tomorrow');
   }
 
   function daysLabel(mask) {
-    if (mask === 0) return 'Chưa lên lịch';
-    if (mask === 127) return 'Hằng ngày';
-    if (mask === 31) return 'Thứ 2 - Thứ 6';
-    if (mask === 15) return 'Thứ 2 - Thứ 5';
-    if (mask === 112) return 'Thứ 6 - CN';
-    return DAYS.filter((_, i) => (mask >> i) & 1).join(' ');
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    const shortDays = (window.ClockI18n && Array.isArray(ClockI18n.t('daysShort'))) ? ClockI18n.t('daysShort') : DAYS;
+    if (mask === 0) return tr('notScheduled');
+    if (mask === 127) return tr('everyDay');
+    if (mask === 31) return tr('weekdaysMonFri');
+    if (mask === 15) return tr('weekdaysMonThu');
+    if (mask === 112) return tr('weekdaysFriSun');
+    return shortDays.filter((_, i) => (mask >> i) & 1).join(' ');
   }
 
   function dateKey(d) {
@@ -348,11 +351,12 @@
   }
 
   function alarmSubLabel(a) {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
     const rangeStr = formatDateRange(a.startDate, a.endDate);
     if (a.days === 0) {
-      if (a.enabled && a.snoozeAt > Date.now()) return 'Hôm nay';
+      if (a.enabled && a.snoozeAt > Date.now()) return tr('today');
       if (rangeStr) return rangeStr;
-      return a.enabled ? oneShotLabel(a.hour, a.minute) : 'Chưa lên lịch';
+      return a.enabled ? oneShotLabel(a.hour, a.minute) : tr('notScheduled');
     }
     return rangeStr ? `${daysLabel(a.days)} · ${rangeStr}` : daysLabel(a.days);
   }
@@ -383,16 +387,17 @@
 
   // Toast "Sẽ báo sau 1 ngày 22 giờ 5 phút" (bỏ phần bằng 0; dưới 1 phút thì ghi "dưới 1 phút")
   function toastAlarmEta(a) {
+    const tr = (k, v) => (window.ClockI18n ? ClockI18n.t(k, v) : k);
     const next = nextAlarmTriggerMs(a);
     if (next < 0) return;
     const totalMin = Math.floor((next - Date.now()) / 60000);
-    if (totalMin < 1) { toast('Sẽ báo sau dưới 1 phút'); return; }
+    if (totalMin < 1) { toast(tr('etaUnderMin')); return; }
     const d = Math.floor(totalMin / 1440), h = Math.floor((totalMin % 1440) / 60), m = totalMin % 60;
     const parts = [];
-    if (d) parts.push(`${d} ngày`);
-    if (h) parts.push(`${h} giờ`);
-    if (m) parts.push(`${m} phút`);
-    toast('Sẽ báo sau ' + parts.join(' '));
+    if (d) parts.push(tr('etaDay', { n: d }));
+    if (h) parts.push(tr('etaHour', { n: h }));
+    if (m) parts.push(tr('etaMin', { n: m }));
+    toast(tr('etaPrefix') + parts.join(' '));
   }
 
   // --- Custom MD3E Modal Dialog (NO md-dialog) ---
@@ -738,25 +743,32 @@
           const chip = document.createElement('span');
           chip.className = 'alarm-snooze-chip';
           chip.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">snooze</span><span></span>';
-          chip.lastElementChild.textContent = `Hoãn đến ${fmtTime(d.getHours(), d.getMinutes())}`;
+          chip.lastElementChild.textContent = window.ClockI18n
+            ? ClockI18n.t('snoozedUntil', { time: fmtTime(d.getHours(), d.getMinutes()) })
+            : `Hoãn đến ${fmtTime(d.getHours(), d.getMinutes())}`;
           skipRow.append(chip);
         }
         const skipBtn = document.createElement('button');
         skipBtn.type = 'button';
         skipBtn.className = 'alarm-skip-btn';
-        skipBtn.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">alarm_off</span><span>Bỏ qua</span>';
+        skipBtn.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">alarm_off</span><span></span>';
+        skipBtn.lastElementChild.textContent = window.ClockI18n ? ClockI18n.t('skip') : 'Bỏ qua';
         skipBtn.onclick = e => {
           e.stopPropagation();
           ClockBridge.haptic('tick');
           Alarms.skip(a.id, nextMs);
-          toast(snoozed ? 'Đã huỷ hoãn báo thức' : `Đã bỏ qua báo thức ${fmtTime(a.hour, a.minute)}`);
+          toast(window.ClockI18n
+            ? (snoozed ? ClockI18n.t('toastSnoozeCancelled') : ClockI18n.t('toastAlarmSkipped', { time: fmtTime(a.hour, a.minute) }))
+            : (snoozed ? 'Đã huỷ hoãn báo thức' : `Đã bỏ qua báo thức ${fmtTime(a.hour, a.minute)}`));
           renderAlarms();
         };
         skipRow.append(skipBtn);
         openBtn.append(skipRow);
       }
 
-      const sw = makeSwitch(a.enabled, `Bật hoặc tắt ${fmtTime(a.hour, a.minute)}`);
+      const sw = makeSwitch(a.enabled, window.ClockI18n
+        ? ClockI18n.t('toggleAlarmAria', { time: fmtTime(a.hour, a.minute) })
+        : `Bật hoặc tắt ${fmtTime(a.hour, a.minute)}`);
       sw.addEventListener('change', () => {
         const on = sw.selected;
         ClockBridge.haptic(on ? 'toggle_on' : 'toggle_off');
@@ -800,12 +812,13 @@
   }
 
   function renderSheetDays() {
+    const shortDays = (window.ClockI18n && Array.isArray(ClockI18n.t('daysShort'))) ? ClockI18n.t('daysShort') : DAYS;
     const container = $('#sheet-days');
     container.replaceChildren(...getOrderedDayIndices().map(i => {
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.dayIdx = String(i);
-      b.textContent = DAYS[i];
+      b.textContent = shortDays[i];
       b.onclick = () => {
         ClockBridge.haptic('tick');
         sheetMask ^= 1 << i;
@@ -852,7 +865,7 @@
     const rangeStr = formatDateRange(sheetStartDate, sheetEndDate);
     const dateBtn = $('#sheet-date-btn');
     const dateVal = $('#sheet-date-val');
-    if (dateVal) dateVal.textContent = rangeStr || 'Hẹn báo thức';
+    if (dateVal) dateVal.textContent = rangeStr || (window.ClockI18n ? ClockI18n.t('dateHint') : 'Hẹn báo thức');
     if (dateBtn) dateBtn.classList.toggle('has-range', !!rangeStr);
     if (eff === 0) {
       $('#sheet-status-text').textContent = rangeStr || oneShotLabel(sheetHour, sheetMinute);
@@ -882,23 +895,24 @@
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.className = 'icon-btn small';
-    prevBtn.setAttribute('aria-label', 'Tháng trước');
+    prevBtn.setAttribute('aria-label', window.ClockI18n ? ClockI18n.t('prevMonth') : 'Tháng trước');
     prevBtn.innerHTML = '<span class="material-symbols-rounded">chevron_left</span>';
     const monthLbl = document.createElement('span');
     monthLbl.className = 'drp-month-label';
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'icon-btn small';
-    nextBtn.setAttribute('aria-label', 'Tháng sau');
+    nextBtn.setAttribute('aria-label', window.ClockI18n ? ClockI18n.t('nextMonth') : 'Tháng sau');
     nextBtn.innerHTML = '<span class="material-symbols-rounded">chevron_right</span>';
     head.append(prevBtn, monthLbl, nextBtn);
 
     const weekdays = document.createElement('div');
     weekdays.className = 'drp-weekdays';
     const orderedIdx = getOrderedDayIndices();
+    const shortDays = (window.ClockI18n && Array.isArray(ClockI18n.t('daysShort'))) ? ClockI18n.t('daysShort') : DAYS;
     orderedIdx.forEach(i => {
       const s = document.createElement('span');
-      s.textContent = DAYS[i];
+      s.textContent = shortDays[i];
       weekdays.append(s);
     });
     const grid = document.createElement('div');
@@ -909,13 +923,18 @@
       const minY = today.getFullYear(), minM = today.getMonth();
       prevBtn.disabled = (viewY < minY || (viewY === minY && viewM <= minM));
       prevBtn.style.opacity = prevBtn.disabled ? '0.35' : '';
-      monthLbl.textContent = `Tháng ${viewM + 1}, ${viewY}`;
+      try {
+        const loc = window.ClockI18n ? ClockI18n.t('locale') : 'vi-VN';
+        monthLbl.textContent = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(new Date(viewY, viewM, 1));
+      } catch {
+        monthLbl.textContent = `Tháng ${viewM + 1}, ${viewY}`;
+      }
 
       if (!pickStart) {
-        summary.textContent = 'Chọn ngày bắt đầu';
+        summary.textContent = window.ClockI18n ? ClockI18n.t('pickStartDate') : 'Chọn ngày bắt đầu';
         summary.classList.remove('ready');
       } else if (!pickEnd) {
-        summary.textContent = `${formatDateRange(pickStart, '')} · Chọn ngày kết thúc`;
+        summary.textContent = `${formatDateRange(pickStart, '')} · ${window.ClockI18n ? ClockI18n.t('pickEndDate') : 'Chọn ngày kết thúc'}`;
         summary.classList.add('ready');
       } else {
         summary.textContent = formatDateRange(pickStart, pickEnd);
@@ -995,11 +1014,11 @@
 
     renderCal();
     openCustomDialog({
-      title: 'Hẹn báo thức',
+      title: window.ClockI18n ? ClockI18n.t('dateHint') : 'Hẹn báo thức',
       bodyEl: wrap,
       actions: [
         {
-          label: 'Xoá',
+          label: window.ClockI18n ? ClockI18n.t('del') : 'Xoá',
           variant: 'danger',
           onClick: () => {
             sheetStartDate = '';
@@ -1007,9 +1026,9 @@
             paintSheetDays();
           },
         },
-        { label: 'Huỷ', variant: 'tonal' },
+        { label: window.ClockI18n ? ClockI18n.t('cancel') : 'Huỷ', variant: 'tonal' },
         {
-          label: 'Xong',
+          label: window.ClockI18n ? ClockI18n.t('done') : 'Xong',
           variant: 'primary',
           onClick: () => {
             sheetStartDate = pickStart;
@@ -1232,7 +1251,7 @@
     sheetSound = a?.sound || 'default';
     sheetShuffle = !!a?.shuffle;
     $('#sheet-time-display').textContent = fmtTime(sheetHour, sheetMinute);
-    $('#sheet-label-val').textContent = sheetLabel || 'Chuông báo';
+    $('#sheet-label-val').textContent = sheetLabel || (window.ClockI18n ? ClockI18n.t('tabAlarm') : 'Chuông báo');
     $('#sheet-sound-val').textContent = soundName(sheetSound);
     $('#sheet-vibrate').checked = a?.vibrate ?? true;
     $('#sheet-del').hidden = !a;
@@ -1253,15 +1272,20 @@
     ClockBridge.haptic('tick');
     openDateRangeDialog();
   };
-  $('#sheet-label-row').onclick = () => openPromptDialog('Tên chuông báo', sheetLabel, 'Nhập tên...', val => {
-    sheetLabel = val;
-    $('#sheet-label-val').textContent = val || 'Chuông báo';
-  });
+  $('#sheet-label-row').onclick = () => openPromptDialog(
+    window.ClockI18n ? ClockI18n.t('alarmLabel') : 'Tên chuông báo',
+    sheetLabel,
+    window.ClockI18n ? ClockI18n.t('labelPlaceholder') : 'Nhập tên...',
+    val => {
+      sheetLabel = val;
+      $('#sheet-label-val').textContent = val || (window.ClockI18n ? ClockI18n.t('tabAlarm') : 'Chuông báo');
+    }
+  );
   $('#sheet-sound-row').onclick = () => {
     // Ẩn bottom sheet khi mở màn hình chọn âm thanh, chọn xong hoặc back sẽ tự hiện lại
     returnToAlarmSheet = true;
     $('#alarm-sheet').hidden = true;
-    openSoundPicker('Âm thanh chuông', sheetSound, id => {
+    openSoundPicker(window.ClockI18n ? ClockI18n.t('soundAlarmPicker') : 'Âm thanh chuông', sheetSound, id => {
       sheetSound = id;
       $('#sheet-sound-val').textContent = soundName(id);
     }, true);
@@ -1328,8 +1352,13 @@
         <circle cx="100" cy="100" r="5" fill="var(--md-sys-color-primary)"/>
       </svg>`;
     }
-    const weekdays = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-    $('#world-date').textContent = `${weekdays[now.getDay()]}, ${now.getDate()} thg ${now.getMonth() + 1}`;
+    try {
+      const loc = window.ClockI18n ? ClockI18n.t('locale') : 'vi-VN';
+      $('#world-date').textContent = new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short' }).format(now);
+    } catch {
+      const weekdays = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      $('#world-date').textContent = `${weekdays[now.getDay()]}, ${now.getDate()} thg ${now.getMonth() + 1}`;
+    }
     const nowMs = now.getTime();
     const upcoming = Alarms.list()
       .filter(a => a.enabled)
@@ -2891,6 +2920,7 @@
     const titleKey = { alarm: 'tabAlarm', world: 'tabWorldFull', timer: 'tabTimer', stopwatch: 'tabStopwatch' }[currentTab] || 'tabAlarm';
     const pt = $('#page-title');
     if (pt) pt.textContent = ClockI18n.t(titleKey);
+    renderAlarms();
     renderSwControls();
   }
 
