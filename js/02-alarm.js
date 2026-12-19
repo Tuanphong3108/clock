@@ -293,6 +293,20 @@
     return -1;
   }
 
+  // Toast "Sẽ báo sau 1 ngày 22 giờ 5 phút" (bỏ phần bằng 0; dưới 1 phút thì ghi "dưới 1 phút")
+  function toastAlarmEta(a) {
+    const next = nextAlarmTriggerMs(a);
+    if (next < 0) return;
+    const totalMin = Math.floor((next - Date.now()) / 60000);
+    if (totalMin < 1) { toast('Sẽ báo sau dưới 1 phút'); return; }
+    const d = Math.floor(totalMin / 1440), h = Math.floor((totalMin % 1440) / 60), m = totalMin % 60;
+    const parts = [];
+    if (d) parts.push(`${d} ngày`);
+    if (h) parts.push(`${h} giờ`);
+    if (m) parts.push(`${m} phút`);
+    toast('Sẽ báo sau ' + parts.join(' '));
+  }
+
   // --- Custom MD3E Modal Dialog (NO md-dialog) ---
   function openCustomDialog({ title, bodyEl, actions = [] }) {
     const ov = $('#c-dialog-overlay');
@@ -612,6 +626,7 @@
         suppressAlarmRenderUntil = Date.now() + 550;
         clearTimeout(alarmRenderTimer);
         Alarms.save(updated);
+        if (on) toastAlarmEta(updated);
         alarmRenderTimer = setTimeout(() => {
           suppressAlarmRenderUntil = 0;
           renderAlarms();
@@ -909,7 +924,7 @@
     renderAlarms();
   };
   $('#sheet-save').onclick = () => {
-    Alarms.save({
+    const toSave = {
       id: editingAlarm?.id ?? 0,
       hour: sheetHour,
       minute: sheetMinute,
@@ -919,7 +934,9 @@
       vibrate: $('#sheet-vibrate').checked,
       isWakeup: !!editingAlarm?.isWakeup,
       enabled: true,
-    });
+    };
+    Alarms.save(toSave);
+    toastAlarmEta(toSave);
     closeAlarmSheet();
     renderAlarms();
   };
