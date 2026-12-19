@@ -204,6 +204,7 @@
       }
     },
     getAlarmVolume: () => (A && typeof A.getAlarmVolume === 'function') ? A.getAlarmVolume() : webVol,
+    getAlarmMinVolume: () => (A && typeof A.getAlarmMinVolume === 'function') ? A.getAlarmMinVolume() : 0,
     getAlarmMaxVolume: () => (A && typeof A.getAlarmMaxVolume === 'function') ? Math.max(1, A.getAlarmMaxVolume()) : 100,
     setAlarmVolume: v => {
       if (A && typeof A.setAlarmVolume === 'function') { A.setAlarmVolume(v); }

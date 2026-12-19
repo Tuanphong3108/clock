@@ -2289,6 +2289,7 @@
     const max = ClockBridge.getAlarmMaxVolume();
     const cur = ClockBridge.getAlarmVolume();
     const slider = $('#st-volume-slider');
+    slider.min = String(ClockBridge.getAlarmMinVolume());
     slider.max = String(max);
     slider.value = String(cur);
     paintVolumeSlider(cur, max);
@@ -2305,6 +2306,7 @@
   window.__onAndroidAlarmVolume = (cur, max) => {
     const slider = $('#st-volume-slider');
     if (!slider) return;
+    slider.min = String(ClockBridge.getAlarmMinVolume());
     slider.max = String(Math.max(1, max));
     slider.value = String(cur);
     paintVolumeSlider(cur, max);

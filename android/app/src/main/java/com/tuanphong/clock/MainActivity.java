@@ -649,11 +649,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface public int getAlarmMaxVolume() {
             return audioManager == null ? 100 : Math.max(1, audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM));
         }
+        @JavascriptInterface public int getAlarmMinVolume() {
+            if (audioManager == null) return 0;
+            try { return Build.VERSION.SDK_INT >= 28 ? audioManager.getStreamMinVolume(AudioManager.STREAM_ALARM) : 0; } catch (Exception e) { return 0; }
+        }
         @JavascriptInterface public void setAlarmVolume(int value) {
             if (audioManager == null) return;
             int max = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-            int clamped = Math.max(0, Math.min(max, value));
+            int min = getAlarmMinVolume();
+            int clamped = Math.max(min, Math.min(max, value));
             try { audioManager.setStreamVolume(AudioManager.STREAM_ALARM, clamped, 0); } catch (Exception ignored) {}
+            // Máy có thể tự nâng lên mức tối thiểu của nó: đọc lại giá trị thật rồi đồng bộ lên giao diện
+            runOnUiThread(() -> pushAlarmVolumeToWeb());
         }
 
         // Haptic feedback
