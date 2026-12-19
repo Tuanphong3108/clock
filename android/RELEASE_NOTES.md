@@ -1,1 +1,1 @@
-- Thêm cầu nối `MediaLinkProvider` (chỉ cho phép gói `com.tuanphong.mediaplayer`) để Media Player đọc danh sách báo thức và đặt trực tiếp bài hát hoặc danh sách phát làm âm báo thức.
+- Bổ sung `getMpSourceName(id)` vào cầu nối `AndroidClock` để giao diện Đồng hồ đọc trực tiếp tên bài hát / danh sách phát đã lưu trong `mp_sources` (tránh hiển thị mặc định `"Media Player"` khi đặt từ Media Player).
