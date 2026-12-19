@@ -207,7 +207,7 @@ public class RingService extends Service {
                 } catch (Exception e) { p.release(); }
             }
         }
-        if (soundId != null && soundId.startsWith("mp_") && startMedia(soundId, fadeInSec)) return;
+        if (soundId != null && soundId.startsWith("mp_")) { startMediaAsync(soundId, fadeInSec); return; }
         if (StockSounds.isStock(soundId)) {
             MediaPlayer p = new MediaPlayer();
             try {
@@ -341,6 +341,25 @@ public class RingService extends Service {
         mpTrackMeta = map;
     }
 
+    // Nhạc từ Media Player: việc mở file có thể phải khởi động cả app Media Player (nguội) nên chạy ở luồng riêng,
+    // không để chuông kêu trễ. Quá 1,2 giây chưa sẵn sàng thì kêu chuông mặc định trước, nhạc xong sẽ thay vào.
+    private volatile int ringGen;
+    private volatile boolean destroyed;
+    private void startMediaAsync(final String soundId, final int fadeInSec) {
+        final int gen = ++ringGen;
+        mpFade = fadeInSec;
+        final Runnable fallback = () -> {
+            if (!destroyed && gen == ringGen && player == null) startDefaultRing();
+        };
+        h.postDelayed(fallback, 1200L);
+        new Thread(() -> {
+            boolean ok = false;
+            try { ok = startMedia(soundId, fadeInSec); } catch (Exception ignored) {}
+            h.removeCallbacks(fallback);
+            if (!ok) h.post(fallback);
+        }, "clock-mp-start").start();
+    }
+
     private boolean startMedia(String soundId, int fadeInSec) {
         mpQueue = MediaLink.resolve(this, soundId);
         if (mpQueue.isEmpty()) return false;
@@ -451,6 +470,9 @@ public class RingService extends Service {
                 if (mpShuffle && mpLastKey != null) {
                     AlarmScheduler.prefs(this).edit().putString(mpLastKey, path).apply();
                 }
+                synchronized (this) {
+                    if (destroyed) { p.release(); return true; }
+                }
                 final MediaPlayer old = player;
                 if (n == 1) {
                     p.setLooping(true);
@@ -511,10 +533,11 @@ public class RingService extends Service {
     }
 
     @Override public void onDestroy() {
+        destroyed = true;
         h.removeCallbacksAndMessages(null);
         lastNowPlaying = null;
         isRingingTimer = false;
-        if (player != null) player.release();
+        synchronized (this) { if (player != null) player.release(); }
         if (vib != null) vib.cancel();
         if (wake != null && wake.isHeld()) wake.release();
         sendBroadcast(new Intent(RingActivity.CLOSE).setPackage(getPackageName()));
