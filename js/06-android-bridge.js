@@ -46,7 +46,21 @@
 
   window.ClockBridge = {
     isAndroid: !!A,
+    getSystemTimezone: () => {
+      if (A && typeof A.getSystemTimezone === 'function') {
+        try {
+          const tz = String(A.getSystemTimezone() || '').trim();
+          if (tz) return tz;
+        } catch {}
+      }
+      try {
+        const tz = String(Intl.DateTimeFormat().resolvedOptions().timeZone || '').trim();
+        if (tz) return tz;
+      } catch {}
+      return 'Asia/Ho_Chi_Minh';
+    },
     getSettings: () => {
+      const sysTz = window.ClockBridge.getSystemTimezone();
       const def = {
         silenceAfterMinutes: 10,
         snoozeMinutes: 10,
@@ -56,16 +70,23 @@
         clockStyle: 'digital',
         showSeconds: true,
         autoHomeClock: false,
-        homeTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh',
+        homeTimezone: sysTz,
         timerSound: 'stock_oz',
         timerFadeInSeconds: 0,
         timerVibrate: false,
       };
       const local = readJson('clock-settings', {});
+      let native = {};
       if (A && typeof A.getSettings === 'function') {
-        try { return { ...def, ...local, ...JSON.parse(A.getSettings()) }; } catch {}
+        try { native = JSON.parse(A.getSettings()) || {}; } catch {}
       }
-      return { ...def, ...local };
+      const merged = { ...def, ...local, ...native };
+      const hasSavedTz = !!(String(local.homeTimezone || '').trim() || String(native.homeTimezone || '').trim());
+      if (!hasSavedTz) {
+        merged.homeTimezone = sysTz;
+        window.ClockBridge.saveSettings(merged);
+      }
+      return merged;
     },
     saveSettings: s => {
       writeJson('clock-settings', s);
