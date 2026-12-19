@@ -74,6 +74,7 @@
         timerSound: 'stock_oz',
         timerFadeInSeconds: 0,
         timerVibrate: false,
+        theme: 'system',
       };
       const local = readJson('clock-settings', {});
       let native = {};
@@ -99,6 +100,17 @@
         try { return JSON.parse(A.getDynamicColors()); } catch {}
       }
       return {};
+    },
+    getDynamicColorsForTheme: isDark => {
+      if (A && typeof A.getDynamicColorsForTheme === 'function') {
+        try { return JSON.parse(A.getDynamicColorsForTheme(!!isDark)); } catch {}
+      }
+      return {};
+    },
+    setTheme: mode => {
+      if (A && typeof A.setTheme === 'function') {
+        try { A.setTheme(String(mode || 'system')); } catch {}
+      }
     },
     // Âm thanh tuỳ chỉnh (Android native: ACTION_OPEN_DOCUMENT + device-protected storage)
     pickCustomAudio: () => {
