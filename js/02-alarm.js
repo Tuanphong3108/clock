@@ -87,8 +87,17 @@
   ];
 
   // Toàn bộ múi giờ thế giới (IANA) có sẵn trong trình duyệt/WebView — hoạt động 100% offline
+  function normTzId(tz) {
+    const t = String(tz || '').trim();
+    if (t === 'Asia/Saigon') return 'Asia/Ho_Chi_Minh';
+    return t;
+  }
+  function sameTz(a, b) {
+    return !!a && !!b && normTzId(a) === normTzId(b);
+  }
   function getAllTimezones() {
-    const extra = WORLD_CITIES.map(c => c.tz);
+    const sysTz = ClockBridge.getSystemTimezone ? ClockBridge.getSystemTimezone() : '';
+    const extra = [...WORLD_CITIES.map(c => c.tz), ...(sysTz ? [sysTz] : [])];
     try {
       if (typeof Intl.supportedValuesOf === 'function') {
         const list = Intl.supportedValuesOf('timeZone');
@@ -1099,7 +1108,7 @@
       const sub = document.createElement('span');
       if (isHomeTz) {
         const off = tzOffsetLabel(c.tz, now);
-        sub.textContent = [off, c.tz === settings.homeTimezone ? 'Đang chọn' : ''].filter(Boolean).join(' · ');
+        sub.textContent = [off, sameTz(c.tz, settings.homeTimezone) ? 'Đang chọn' : ''].filter(Boolean).join(' · ');
       } else {
         let diffLabel = '';
         try {
@@ -1184,13 +1193,17 @@
 
     if (searchPageMode === 'home-tz') {
       const tq = q.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-      const list = (tq ? ALL_TIMEZONES.filter(tz => {
+      const filtered = tq ? ALL_TIMEZONES.filter(tz => {
         const name = normSearch(tz.replace(/_/g, ' '));
         const off = normSearch(tzOffsetLabel(tz));
         return name.includes(tq) || off.includes(tq) ||
           ((tq.includes('ho chi minh') || tq.includes('saigon')) && (name.includes('ho chi minh') || name.includes('saigon')));
-      }) : ALL_TIMEZONES).map(tz => ({ tz }));
-      renderCityResultsList(list, true);
+      }) : [...ALL_TIMEZONES].sort((a, b) => {
+        const sa = sameTz(a, settings.homeTimezone) ? 0 : 1;
+        const sb = sameTz(b, settings.homeTimezone) ? 0 : 1;
+        return sa !== sb ? sa - sb : a.localeCompare(b);
+      });
+      renderCityResultsList(filtered.map(tz => ({ tz })), true);
       return;
     }
 
