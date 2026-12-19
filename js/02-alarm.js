@@ -51,7 +51,7 @@
     { name: 'Riyadh', country: 'Ả Rập Xê Út', tz: 'Asia/Riyadh' },
     { name: 'Istanbul', country: 'Thổ Nhĩ Kỳ', tz: 'Europe/Istanbul' },
     { name: 'Moskva', country: 'Nga', tz: 'Europe/Moscow' },
-    { name: 'London', country: 'Anh', tz: 'Europe/London' },
+    { name: 'London', country: 'Anh', tz: 'Europe/London', aliases: ['Luân Đôn'] },
     { name: 'Dublin', country: 'Ireland', tz: 'Europe/Dublin' },
     { name: 'Paris', country: 'Pháp', tz: 'Europe/Paris' },
     { name: 'Berlin', country: 'Đức', tz: 'Europe/Berlin' },
@@ -66,7 +66,7 @@
     { name: 'Athens', country: 'Hy Lạp', tz: 'Europe/Athens' },
     { name: 'Cairo', country: 'Ai Cập', tz: 'Africa/Cairo' },
     { name: 'Johannesburg', country: 'Nam Phi', tz: 'Africa/Johannesburg' },
-    { name: 'New York', country: 'Hoa Kỳ', tz: 'America/New_York' },
+    { name: 'New York', country: 'Hoa Kỳ', tz: 'America/New_York', aliases: ['Nữu Ước'] },
     { name: 'Washington D.C.', country: 'Hoa Kỳ', tz: 'America/New_York' },
     { name: 'Boston', country: 'Hoa Kỳ', tz: 'America/New_York' },
     { name: 'Miami', country: 'Hoa Kỳ', tz: 'America/New_York' },
@@ -115,6 +115,46 @@
         .formatToParts(now).find(p => p.type === 'timeZoneName');
       return part ? part.value : '';
     } catch { return ''; }
+  }
+  function tzOffsetMinutes(tz, now = new Date()) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+      }).formatToParts(now);
+      const get = type => Number(parts.find(p => p.type === type)?.value || 0);
+      const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+      const refUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds());
+      return Math.round((asUtc - refUtc) / 60000);
+    } catch {
+      return null;
+    }
+  }
+  function formatTzDiff(tz, now = new Date()) {
+    const targetMin = tzOffsetMinutes(tz, now);
+    if (targetMin == null) return '';
+    const localMin = -now.getTimezoneOffset();
+    const diffMin = targetMin - localMin;
+    if (diffMin === 0) return 'Cùng giờ';
+    const sign = diffMin > 0 ? '+' : '-';
+    const abs = Math.abs(diffMin);
+    const h = Math.floor(abs / 60);
+    const m = abs % 60;
+    return m ? `${sign}${h}g ${m}p` : `${sign}${h} giờ`;
+  }
+  function formatCityTime(tz, now = new Date()) {
+    return new Intl.DateTimeFormat('en-GB', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZone: tz,
+    }).format(now);
   }
 
   const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
@@ -1278,10 +1318,9 @@
         const homeTz = settings.homeTimezone;
         const cityMeta = WORLD_CITIES.find(x => x.tz === homeTz);
         const homeName = cityMeta ? `Nhà · ${cityMeta.name}` : `Nhà · ${homeTz}`;
-        const timeStr = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: homeTz }).format(now);
-        const homeDate = new Date(now.toLocaleString('en-US', { timeZone: homeTz }));
-        const diffHrs = Math.round((homeDate - new Date(now.toLocaleString('en-US'))) / 3600000);
-        const diffLabel = diffHrs === 0 ? 'Cùng giờ · Múi giờ nhà' : `${diffHrs > 0 ? '+' : ''}${diffHrs} giờ · Múi giờ nhà`;
+        const timeStr = formatCityTime(homeTz, now);
+        const diffText = formatTzDiff(homeTz, now);
+        const diffLabel = diffText ? `${diffText} · Múi giờ nhà` : 'Múi giờ nhà';
 
         const homeCard = document.createElement('div');
         homeCard.className = 'world-card';
@@ -1302,10 +1341,8 @@
     worldClocks.forEach((c, idx) => {
       const card = document.createElement('div');
       card.className = 'world-card';
-      const timeStr = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: c.tz }).format(now);
-      const cityDate = new Date(now.toLocaleString('en-US', { timeZone: c.tz }));
-      const diffHrs = Math.round((cityDate - new Date(now.toLocaleString('en-US'))) / 3600000);
-      const diffLabel = diffHrs === 0 ? 'Cùng giờ' : `${diffHrs > 0 ? '+' : ''}${diffHrs} giờ`;
+      const timeStr = formatCityTime(c.tz, now);
+      const diffLabel = formatTzDiff(c.tz, now);
 
       const left = document.createElement('div');
       left.className = 'world-city';
@@ -1366,7 +1403,7 @@
       btn.className = 'city-result-row';
       let timeStr = '';
       try {
-        timeStr = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: c.tz }).format(now);
+        timeStr = formatCityTime(c.tz, now);
       } catch {}
       const meta = document.createElement('div');
       meta.className = 'city-result-meta';
@@ -1377,13 +1414,9 @@
         const off = tzOffsetLabel(c.tz, now);
         sub.textContent = [off, sameTz(c.tz, settings.homeTimezone) ? 'Đang chọn' : ''].filter(Boolean).join(' · ');
       } else {
-        let diffLabel = '';
-        try {
-          const cityDate = new Date(now.toLocaleString('en-US', { timeZone: c.tz }));
-          const diffHrs = Math.round((cityDate - new Date(now.toLocaleString('en-US'))) / 3600000);
-          diffLabel = diffHrs === 0 ? 'Cùng giờ' : `${diffHrs > 0 ? '+' : ''}${diffHrs} giờ`;
-        } catch {}
-        sub.textContent = [c.country, c.admin1, diffLabel].filter(Boolean).join(' · ');
+        const off = tzOffsetLabel(c.tz, now);
+        const diffLabel = formatTzDiff(c.tz, now);
+        sub.textContent = [c.country, c.admin1, off, diffLabel].filter(Boolean).join(' · ');
       }
       meta.append(title, sub);
       const tm = document.createElement('span');
@@ -1419,7 +1452,8 @@
     return WORLD_CITIES.filter(c =>
       normSearch(c.name).includes(q) ||
       normSearch(c.country || '').includes(q) ||
-      normSearch(c.tz.replace(/_/g, ' ')).includes(q)
+      normSearch(c.tz.replace(/_/g, ' ')).includes(q) ||
+      (Array.isArray(c.aliases) && c.aliases.some(a => normSearch(a).includes(q)))
     );
   }
 
@@ -1430,8 +1464,15 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (reqId !== citySearchReqId || searchPageMode !== 'city') return;
+      const qNorm = normSearch(query);
       const items = (data.results || [])
         .filter(r => r && r.name && r.timezone)
+        .sort((a, b) => {
+          const aExact = normSearch(a.name) === qNorm ? 1 : 0;
+          const bExact = normSearch(b.name) === qNorm ? 1 : 0;
+          if (aExact !== bExact) return bExact - aExact;
+          return (b.population || 0) - (a.population || 0);
+        })
         .map(r => ({
           name: r.name,
           country: r.country || r.country_code || '',
