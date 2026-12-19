@@ -148,6 +148,10 @@
       pickEndDate: 'Chọn ngày kết thúc',
       labelPlaceholder: 'Nhập tên...',
       soundAlarmPicker: 'Âm thanh chuông',
+      searchTimezone: 'Tìm trong {n} múi giờ thế giới',
+      timerLabelSec: 'Bộ hẹn giờ {n} giây',
+      timerLabelMin: 'Bộ hẹn giờ {n} phút',
+      timerLabelHour: 'Hẹn giờ {n} giờ',
     },
     en: {
       appTitle: 'Clock',
@@ -294,6 +298,10 @@
       pickEndDate: 'Select end date',
       labelPlaceholder: 'Enter label...',
       soundAlarmPicker: 'Alarm sound',
+      searchTimezone: 'Search {n} world time zones',
+      timerLabelSec: '{n} second timer',
+      timerLabelMin: '{n} minute timer',
+      timerLabelHour: '{n} hour timer',
     },
     ja: {
       appTitle: '時計',
@@ -440,6 +448,10 @@
       pickEndDate: '終了日を選択',
       labelPlaceholder: 'ラベルを入力...',
       soundAlarmPicker: 'アラーム音',
+      searchTimezone: '世界の {n} 個のタイムゾーンから検索',
+      timerLabelSec: '{n}秒タイマー',
+      timerLabelMin: '{n}分タイマー',
+      timerLabelHour: '{n}時間タイマー',
     },
     zh: {
       appTitle: '时钟',
@@ -586,6 +598,10 @@
       pickEndDate: '选择结束日期',
       labelPlaceholder: '输入标签...',
       soundAlarmPicker: '闹钟铃声',
+      searchTimezone: '搜索全球 {n} 个时区',
+      timerLabelSec: '{n}秒计时器',
+      timerLabelMin: '{n}分钟计时器',
+      timerLabelHour: '{n}小时计时器',
     },
     ko: {
       appTitle: '시계',
@@ -732,6 +748,10 @@
       pickEndDate: '종료 날짜 선택',
       labelPlaceholder: '라벨 입력...',
       soundAlarmPicker: '알람 소리',
+      searchTimezone: '{n}개 세계 시간대 검색',
+      timerLabelSec: '{n}초 타이머',
+      timerLabelMin: '{n}분 타이머',
+      timerLabelHour: '{n}시간 타이머',
     },
   };
 
