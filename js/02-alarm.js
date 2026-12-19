@@ -2192,9 +2192,14 @@
   function renderLaps() {
     $('#sw-laps-section').hidden = swLaps.length === 0;
     const minDur = swLaps.reduce((m, l) => Math.min(m, l.lapMs), Infinity);
+    const maxDur = swLaps.reduce((m, l) => Math.max(m, l.lapMs), -Infinity);
+    const showExtremes = swLaps.length > 1 && minDur !== maxDur;
     $('#sw-laps-row').replaceChildren(...swLaps.map((l, i) => {
       const card = document.createElement('div');
-      card.className = 'lap-card' + (swLaps.length > 1 && l.lapMs === minDur ? ' fastest' : '');
+      const cls = showExtremes
+        ? (l.lapMs === minDur ? ' fastest' : (l.lapMs === maxDur ? ' slowest' : ''))
+        : '';
+      card.className = 'lap-card' + cls;
       card.innerHTML = `<span>${pad(i + 1)}</span><small>${fmtSw(l.lapMs)}</small><small>${fmtSw(l.totalMs)}</small>`;
       return card;
     }));
