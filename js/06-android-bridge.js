@@ -148,6 +148,10 @@
       if (A && typeof A.saveMpSource === 'function') { try { A.saveMpSource(String(id), JSON.stringify(src)); return true; } catch {} }
       return false;
     },
+    getMpSourceName: id => {
+      if (A && typeof A.getMpSourceName === 'function') { try { return String(A.getMpSourceName(String(id)) || '').trim(); } catch {} }
+      return '';
+    },
     mpCoverUrl: path => path ? 'https://appassets.androidplatform.net/__mpcover/?p=' + encodeURIComponent(String(path)) : '',
     getDefaultSoundTitle: kind => {
       if (A && typeof A.getDefaultSoundTitle === 'function') {
