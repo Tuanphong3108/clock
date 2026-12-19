@@ -258,9 +258,13 @@ html, body {
   box-shadow: 0 4px 18px color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
 }
 .alarm-card.on.future-range {
-  background: color-mix(in srgb, var(--md-sys-color-primary-container) 55%, var(--md-sys-color-surface-card));
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 36%, var(--md-sys-color-surface-card));
+  color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 62%, var(--md-sys-color-on-surface-variant));
   box-shadow: none;
 }
+.alarm-card.on.future-range .alarm-time { opacity: 0.62; }
+.alarm-card.on.future-range .alarm-sub,
+.alarm-card.on.future-range .alarm-label-line { opacity: 0.68; }
 .alarm-card.on.future-range .c-switch > input:checked + .c-switch-track {
   background: color-mix(in srgb, var(--md-sys-color-primary) 42%, var(--md-sys-color-surface-card));
   border-color: color-mix(in srgb, var(--md-sys-color-primary) 42%, var(--md-sys-color-surface-card));
