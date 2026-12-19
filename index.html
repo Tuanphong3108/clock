@@ -298,6 +298,9 @@
         <button type="button" class="st-row" id="st-theme-btn">
           <div><strong>Chủ đề</strong><span id="st-theme-val">Hệ thống</span></div>
         </button>
+        <button type="button" class="st-row" id="st-lang-btn">
+          <div><strong>Ngôn ngữ</strong><span id="st-lang-val">Theo hệ thống</span></div>
+        </button>
       </div>
 
       <div class="st-group-title">Quyền & Ứng dụng</div>
@@ -522,6 +525,7 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="js/06-android-bridge.js"></script>
+  <script src="js/01-i18n.js"></script>
   <script src="js/02-alarm.js"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
