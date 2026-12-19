@@ -457,10 +457,28 @@
     stopBtn.onpointerdown = () => { bg.style.clipPath = shape(0); };
     stopBtn.onpointerup = stopBtn.onpointercancel = () => { bg.style.clipPath = shape(1); };
 
+    const I18N = {
+      vi: { title: 'Hẹn giờ', badge: 'Hết giờ', defLabel: 'Hết giờ hẹn!', stopAria: 'Dừng hẹn giờ', stopHint: 'Chạm để dừng' },
+      en: { title: 'Timer', badge: "Time's up", defLabel: "Time's up!", stopAria: 'Stop timer', stopHint: 'Tap to stop' },
+      ja: { title: 'タイマー', badge: '時間終了', defLabel: '時間です！', stopAria: 'タイマーを停止', stopHint: 'タップして停止' },
+      zh: { title: '计时器', badge: '时间到', defLabel: '时间到！', stopAria: '停止计时器', stopHint: '点击停止' },
+      ko: { title: '타이머', badge: '시간 종료', defLabel: '시간 종료!', stopAria: '타이머 중지', stopHint: '탭하여 중지' },
+    };
     const params = new URLSearchParams(location.hash.slice(1));
+    const lc = String(params.get('lang') || '').toLowerCase();
+    const langCode = I18N[lc] ? lc : 'vi';
+    const L = I18N[langCode];
+    document.documentElement.lang = langCode;
+    document.title = L.title;
+    const badgeSpan = document.querySelector('.badge span');
+    if (badgeSpan) badgeSpan.textContent = L.badge;
+    stopBtn.setAttribute('aria-label', L.stopAria);
+    const stopHintEl = document.querySelector('.stop-hint');
+    if (stopHintEl) stopHintEl.textContent = L.stopHint;
+
     const lbl = params.get('label');
     const endAt = Number(params.get('endAt')) || Date.now();
-    if (lbl) document.getElementById('lbl').textContent = lbl;
+    document.getElementById('lbl').textContent = (lbl && lbl.trim()) ? lbl.trim() : L.defLabel;
     const pad = n => String(n).padStart(2, '0');
     const tick = () => {
       const diffSec = Math.max(0, Math.floor((Date.now() - endAt) / 1000));
