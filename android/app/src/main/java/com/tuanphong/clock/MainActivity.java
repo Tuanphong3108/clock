@@ -555,6 +555,11 @@ public class MainActivity extends Activity {
             if (id == null || !id.matches("mp_[a-z0-9_]+") || json == null) return;
             AlarmScheduler.putMpSource(MainActivity.this, id, json);
         }
+        @JavascriptInterface public String getMpSourceName(String id) {
+            if (id == null || !id.matches("mp_[a-z0-9_]+")) return "";
+            JSONObject o = AlarmScheduler.getMpSource(MainActivity.this, id);
+            return o == null ? "" : o.optString("n", "").trim();
+        }
         @JavascriptInterface public String listCustomAudios() {
             return AlarmScheduler.getCustomSounds(MainActivity.this).toString();
         }
