@@ -1198,6 +1198,11 @@
     renderAlarms();
   };
   $('#sheet-save').onclick = () => {
+    if ((sheetStartDate || sheetEndDate) && sheetMask === 0) {
+      ClockBridge.haptic('tick');
+      toast('Vui lòng chọn ít nhất một ngày báo trong tuần');
+      return;
+    }
     const toSave = {
       id: editingAlarm?.id ?? 0,
       hour: sheetHour,
