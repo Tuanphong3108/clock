@@ -2216,6 +2216,16 @@
     else { mpKillFrame(); if (isSpotify) stopPreview(); }
     const sc = $('#sound-page .sound-scroll');
     if (sc) sc.scrollTop = 0;
+    const tabsWrap = $('.sound-tabs');
+    const activeTab = tabsWrap && tabsWrap.querySelector(`.sound-tab[data-stab="${tab}"]`);
+    if (tabsWrap && activeTab && tabsWrap.scrollWidth > tabsWrap.clientWidth) {
+      const maxScroll = tabsWrap.scrollWidth - tabsWrap.clientWidth;
+      const target = activeTab.offsetLeft - (tabsWrap.clientWidth - activeTab.offsetWidth) / 2;
+      const clamped = Math.max(0, Math.min(maxScroll, target));
+      if (Math.abs(tabsWrap.scrollLeft - clamped) > 1) {
+        tabsWrap.scrollTo({ left: clamped, behavior: 'smooth' });
+      }
+    }
   }
   $$('.sound-tab').forEach(b => b.onclick = () => {
     ClockBridge.haptic('tick');
