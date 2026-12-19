@@ -21,7 +21,7 @@
         <provider android:authorities="com.tuanphong.mediaplayer.clocklink" />
     </queries>
 
-    <application android:label="Đồng hồ" android:icon="@mipmap/ic_launcher"
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
@@ -66,19 +66,19 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>
         <receiver android:name=".WidgetTickReceiver" android:exported="false" />
-        <receiver android:name=".AnalogWidget" android:exported="true" android:label="Đồng hồ kim">
+        <receiver android:name=".AnalogWidget" android:exported="true" android:label="@string/widget_analog_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_analog" />
         </receiver>
-        <receiver android:name=".DigitalWidget" android:exported="true" android:label="Kỹ thuật số">
+        <receiver android:name=".DigitalWidget" android:exported="true" android:label="@string/widget_digital_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_digital" />
         </receiver>
-        <receiver android:name=".StackedWidget" android:exported="true" android:label="Xếp chồng">
+        <receiver android:name=".StackedWidget" android:exported="true" android:label="@string/widget_stacked_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_stacked" />
         </receiver>
-        <receiver android:name=".WorldWidget" android:exported="true" android:label="Thế giới">
+        <receiver android:name=".WorldWidget" android:exported="true" android:label="@string/widget_world_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_world" />
         </receiver>
