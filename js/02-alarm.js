@@ -278,22 +278,51 @@
     return DAYS.filter((_, i) => (mask >> i) & 1).join(' ');
   }
 
+  function dateKey(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function parseDateKey(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+  }
+
+  function formatDateRange(startDate, endDate) {
+    const s = parseDateKey(startDate);
+    if (!s) return '';
+    const e = parseDateKey(endDate);
+    if (!e || endDate === startDate) {
+      const curY = new Date().getFullYear();
+      return s.y === curY ? `${s.d}/${s.m}` : `${s.d}/${s.m}/${s.y}`;
+    }
+    if (s.y === e.y) return `${s.d}/${s.m} - ${e.d}/${e.m}`;
+    return `${s.d}/${s.m} - ${e.d}/${e.m}/${e.y}`;
+  }
+
   function alarmSubLabel(a) {
+    const rangeStr = formatDateRange(a.startDate, a.endDate);
     if (a.days === 0) {
       if (a.enabled && a.snoozeAt > Date.now()) return 'Hôm nay';
+      if (rangeStr) return rangeStr;
       return a.enabled ? oneShotLabel(a.hour, a.minute) : 'Chưa lên lịch';
     }
-    return daysLabel(a.days);
+    return rangeStr ? `${daysLabel(a.days)} · ${rangeStr}` : daysLabel(a.days);
   }
 
   function nextAlarmTriggerMs(a, now = Date.now()) {
     if (!a || !a.enabled) return -1;
     const days = a.days || 0;
     const skipUntil = a.skipUntil || 0;
-    for (let off = 0; off < 400; off++) {
+    const startDate = String(a.startDate || '').trim();
+    const endDate = String(a.endDate || '').trim();
+    for (let off = 0; off < 800; off++) {
       const k = new Date(now);
       k.setDate(k.getDate() + off);
       k.setHours(a.hour, a.minute, 0, 0);
+      const dk = dateKey(k);
+      if (startDate && dk < startDate) continue;
+      if (endDate && dk > endDate) break;
       const t = k.getTime();
       if (t <= now) continue;
       if (skipUntil > 0 && t < skipUntil) continue;
@@ -697,6 +726,8 @@
   let sheetHour = 6;
   let sheetMinute = 0;
   let sheetMask = 0;
+  let sheetStartDate = '';
+  let sheetEndDate = '';
   let sheetLabel = '';
   let sheetSound = 'default';
   let sheetShuffle = false;
@@ -730,7 +761,177 @@
       const i = Number(b.dataset.dayIdx);
       b.setAttribute('aria-pressed', !!((sheetMask >> i) & 1));
     });
-    $('#sheet-status-text').textContent = sheetMask === 0 ? oneShotLabel(sheetHour, sheetMinute) : daysLabel(sheetMask);
+    const rangeStr = formatDateRange(sheetStartDate, sheetEndDate);
+    const dateBtn = $('#sheet-date-btn');
+    const dateVal = $('#sheet-date-val');
+    if (dateVal) dateVal.textContent = rangeStr || 'Hẹn báo thức';
+    if (dateBtn) dateBtn.classList.toggle('has-range', !!rangeStr);
+    if (sheetMask === 0) {
+      $('#sheet-status-text').textContent = rangeStr || oneShotLabel(sheetHour, sheetMinute);
+    } else {
+      $('#sheet-status-text').textContent = daysLabel(sheetMask);
+    }
+  }
+
+  function openDateRangeDialog() {
+    const today = new Date();
+    const todayKey = dateKey(today);
+    let pickStart = sheetStartDate && sheetStartDate >= todayKey ? sheetStartDate : '';
+    let pickEnd = sheetEndDate && sheetEndDate >= todayKey ? sheetEndDate : '';
+    if (pickStart && pickEnd && pickEnd < pickStart) {
+      const tmp = pickStart; pickStart = pickEnd; pickEnd = tmp;
+    }
+    const initParts = parseDateKey(pickStart);
+    let viewY = initParts ? initParts.y : today.getFullYear();
+    let viewM = initParts ? initParts.m - 1 : today.getMonth();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'drp-wrap';
+    const summary = document.createElement('div');
+    summary.className = 'drp-summary';
+    const head = document.createElement('div');
+    head.className = 'drp-head';
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'icon-btn small';
+    prevBtn.setAttribute('aria-label', 'Tháng trước');
+    prevBtn.innerHTML = '<span class="material-symbols-rounded">chevron_left</span>';
+    const monthLbl = document.createElement('span');
+    monthLbl.className = 'drp-month-label';
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'icon-btn small';
+    nextBtn.setAttribute('aria-label', 'Tháng sau');
+    nextBtn.innerHTML = '<span class="material-symbols-rounded">chevron_right</span>';
+    head.append(prevBtn, monthLbl, nextBtn);
+
+    const weekdays = document.createElement('div');
+    weekdays.className = 'drp-weekdays';
+    const orderedIdx = getOrderedDayIndices();
+    orderedIdx.forEach(i => {
+      const s = document.createElement('span');
+      s.textContent = DAYS[i];
+      weekdays.append(s);
+    });
+    const grid = document.createElement('div');
+    grid.className = 'drp-grid';
+    wrap.append(summary, head, weekdays, grid);
+
+    function renderCal() {
+      const minY = today.getFullYear(), minM = today.getMonth();
+      prevBtn.disabled = (viewY < minY || (viewY === minY && viewM <= minM));
+      prevBtn.style.opacity = prevBtn.disabled ? '0.35' : '';
+      monthLbl.textContent = `Tháng ${viewM + 1}, ${viewY}`;
+
+      if (!pickStart) {
+        summary.textContent = 'Chọn ngày bắt đầu';
+        summary.classList.remove('ready');
+      } else if (!pickEnd) {
+        summary.textContent = `${formatDateRange(pickStart, '')} · Chọn ngày kết thúc`;
+        summary.classList.add('ready');
+      } else {
+        summary.textContent = formatDateRange(pickStart, pickEnd);
+        summary.classList.add('ready');
+      }
+
+      const firstDay = new Date(viewY, viewM, 1);
+      const firstBit = (firstDay.getDay() + 6) % 7; // T2=0 .. CN=6
+      const leadEmpty = orderedIdx.indexOf(firstBit);
+      const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+
+      grid.replaceChildren();
+      for (let i = 0; i < Math.max(0, leadEmpty); i++) {
+        const sp = document.createElement('span');
+        sp.className = 'drp-empty';
+        grid.append(sp);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dk = `${viewY}-${pad(viewM + 1)}-${pad(d)}`;
+        const isPast = dk < todayKey;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'drp-cell';
+        if (isPast) {
+          btn.disabled = true;
+          btn.classList.add('past');
+        }
+        if (dk === todayKey) btn.classList.add('today');
+        const isStart = pickStart && dk === pickStart;
+        const isEnd = pickEnd && dk === pickEnd;
+        const hasBoth = !!(pickStart && pickEnd && pickStart !== pickEnd);
+        if (isStart) {
+          btn.classList.add('range-start');
+          if (hasBoth) btn.classList.add('has-end');
+        }
+        if (isEnd) {
+          btn.classList.add('range-end');
+          if (hasBoth) btn.classList.add('has-start');
+        }
+        if (hasBoth && dk > pickStart && dk < pickEnd) btn.classList.add('in-range');
+
+        const inner = document.createElement('span');
+        inner.textContent = String(d);
+        btn.append(inner);
+
+        if (!isPast) {
+          btn.onclick = () => {
+            ClockBridge.haptic('tick');
+            if (!pickStart || pickEnd) {
+              pickStart = dk;
+              pickEnd = '';
+            } else if (dk < pickStart) {
+              pickEnd = pickStart;
+              pickStart = dk;
+            } else {
+              pickEnd = dk;
+            }
+            renderCal();
+          };
+        }
+        grid.append(btn);
+      }
+    }
+
+    prevBtn.onclick = () => {
+      ClockBridge.haptic('tick');
+      viewM--;
+      if (viewM < 0) { viewM = 11; viewY--; }
+      renderCal();
+    };
+    nextBtn.onclick = () => {
+      ClockBridge.haptic('tick');
+      viewM++;
+      if (viewM > 11) { viewM = 0; viewY++; }
+      renderCal();
+    };
+
+    renderCal();
+    openCustomDialog({
+      title: 'Hẹn báo thức',
+      bodyEl: wrap,
+      actions: [
+        {
+          label: 'Xoá',
+          variant: 'danger',
+          onClick: () => {
+            sheetStartDate = '';
+            sheetEndDate = '';
+            paintSheetDays();
+          },
+        },
+        { label: 'Huỷ', variant: 'tonal' },
+        {
+          label: 'Xong',
+          variant: 'primary',
+          onClick: () => {
+            sheetStartDate = pickStart;
+            sheetEndDate = pickEnd || pickStart;
+            if (!sheetStartDate) sheetEndDate = '';
+            paintSheetDays();
+          },
+        },
+      ],
+    });
   }
 
   // --- Custom MD3 Expressive Time Picker (24h Clock Dial + Keyboard Mode) ---
@@ -937,6 +1138,8 @@
     sheetHour = a ? a.hour : dflt.getHours();
     sheetMinute = a ? a.minute : dflt.getMinutes();
     sheetMask = a ? a.days : 0;
+    sheetStartDate = a?.startDate || '';
+    sheetEndDate = a?.endDate || '';
     sheetLabel = a?.label || '';
     sheetSound = a?.sound || 'default';
     sheetShuffle = !!a?.shuffle;
@@ -957,6 +1160,10 @@
   $('#sheet-time-display').onclick = () => {
     ClockBridge.haptic('tick');
     openCustomTimePicker();
+  };
+  $('#sheet-date-btn').onclick = () => {
+    ClockBridge.haptic('tick');
+    openDateRangeDialog();
   };
   $('#sheet-label-row').onclick = () => openPromptDialog('Tên chuông báo', sheetLabel, 'Nhập tên...', val => {
     sheetLabel = val;
@@ -984,6 +1191,8 @@
       hour: sheetHour,
       minute: sheetMinute,
       days: sheetMask,
+      startDate: sheetStartDate || '',
+      endDate: sheetEndDate || '',
       label: sheetLabel,
       sound: sheetSound,
       shuffle: !!sheetShuffle,
