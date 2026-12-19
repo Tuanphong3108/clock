@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta id="theme-meta" name="theme-color" content="#121216">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-  <meta name="color-scheme" content="dark">
+  <meta id="color-scheme-meta" name="color-scheme" content="dark light">
   <title>Đồng hồ</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,13 @@
         if (isAndroidDev && (window.AndroidClock || new URLSearchParams(location.search).get('android') === 'true')) {
           document.documentElement.classList.add('is-android-app');
         }
+        var rawSt = localStorage.getItem('clock-settings');
+        var st = rawSt ? JSON.parse(rawSt) : null;
+        var mode = (st && (st.theme === 'light' || st.theme === 'dark')) ? st.theme : 'system';
+        var isDark = mode === 'dark' ? true : (mode === 'light' ? false : (window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)').matches : true));
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        var meta = document.getElementById('theme-meta');
+        if (meta) meta.setAttribute('content', isDark ? '#121216' : '#FBF8FD');
       } catch (e) {}
     })();
   </script>
@@ -284,6 +291,13 @@
           <div><strong>Bộ hẹn giờ rung</strong></div>
           <label class="c-switch"><input type="checkbox" id="st-timer-vibrate" aria-label="Bộ hẹn giờ rung"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
         </div>
+      </div>
+
+      <div class="st-group-title">Giao diện</div>
+      <div class="m3e-group">
+        <button type="button" class="st-row" id="st-theme-btn">
+          <div><strong>Chủ đề</strong><span id="st-theme-val">Hệ thống</span></div>
+        </button>
       </div>
 
       <div class="st-group-title">Quyền & Ứng dụng</div>
