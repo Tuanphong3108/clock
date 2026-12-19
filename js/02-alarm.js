@@ -440,7 +440,7 @@
     if (closingTimers.has(el)) { clearTimeout(closingTimers.get(el)); closingTimers.delete(el); }
     el.classList.remove('closing');
   }
-  ['#settings-page', '#sound-page', '#city-search-page', '#alarm-sheet', '#timer-sheet', '#time-picker-overlay', '#c-dialog-overlay'].forEach(sel => {
+  ['#settings-page', '#sound-page', '#city-search-page', '#alarm-sheet', '#timer-sheet', '#time-picker-overlay', '#c-dialog-overlay', '#sound-source-sheet'].forEach(sel => {
     const el = $(sel);
     if (!el) return;
     Object.defineProperty(el, 'hidden', {
@@ -2584,10 +2584,32 @@
     $('#sound-device-list').replaceChildren(...devList.map(s => mkRow(s.id, s.name, false)));
   }
   $('#sound-back').onclick = closeSoundPicker;
-  $('#sound-add-btn').onclick = () => {
+  function pickLocalSoundFile() {
     if (ClockBridge.isAndroid && ClockBridge.pickCustomAudio()) return;
     $('#sound-file-input').value = '';
     $('#sound-file-input').click();
+  }
+  function closeSoundSourceSheet() { hideAnimated($('#sound-source-sheet'), 'sheet'); }
+  // Cuộn tab Media Player xuống phần "Bài hát" (chừa chỗ cho thanh tìm kiếm dính ở trên)
+  function mpScrollToTracks() {
+    const sc = $('#sound-page .sound-scroll'), t = $('#mp-tr-title'), content = $('#mp-content');
+    if (!sc || !t || t.hidden || !content || content.hidden) return;
+    const stick = $('.mp-sticky');
+    const top = sc.scrollTop + t.getBoundingClientRect().top - sc.getBoundingClientRect().top - (stick ? stick.offsetHeight : 0);
+    sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+  $('#sound-add-btn').onclick = () => {
+    // Media Player khả dụng thì cho chọn nguồn; không thì mở chọn tệp luôn
+    if (!(ClockBridge.isAndroid && ClockBridge.mpInstalled())) { pickLocalSoundFile(); return; }
+    ClockBridge.haptic('tick');
+    $('#sound-source-sheet').hidden = false;
+  };
+  $('#sound-source-sheet').onclick = e => { if (e.target === $('#sound-source-sheet')) closeSoundSourceSheet(); };
+  $('#sound-source-file').onclick = () => { closeSoundSourceSheet(); pickLocalSoundFile(); };
+  $('#sound-source-mp').onclick = () => {
+    closeSoundSourceSheet();
+    switchSoundTab('media');
+    setTimeout(mpScrollToTracks, 120);
   };
   window.__onAndroidAudioPicked = item => {
     if (!item || !item.id) return;
@@ -2740,7 +2762,7 @@
   // ----- Dự đoán cử chỉ quay lại: lớp trên cùng co lại và dịch theo tay, thả tay thì đóng tiếp từ đúng trạng thái đó -----
   function backSurface() {
     const pick = (sel, kind, inner) => { const el = $(sel); return el && !el.hidden && !el.classList.contains('closing') ? { el, kind, tgt: inner ? el.querySelector(inner) : el } : null; };
-    return pick('#c-dialog-overlay', 'dialog', '.c-dialog') || pick('#time-picker-overlay', 'dialog', '.c-dialog')
+    return pick('#c-dialog-overlay', 'dialog', '.c-dialog') || pick('#sound-source-sheet', 'sheet', '.c-sheet') || pick('#time-picker-overlay', 'dialog', '.c-dialog')
       || pick('#city-search-page', 'page') || pick('#sound-page', 'page') || pick('#alarm-sheet', 'sheet', '.c-sheet')
       || pick('#timer-sheet', 'sheet', '.c-sheet') || pick('#settings-page', 'page');
   }
@@ -2821,6 +2843,7 @@
   setTimeout(syncBack, 0);
   window.__handleBack = () => {
     if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
+    if (!$('#sound-source-sheet').hidden) { closeSoundSourceSheet(); return true; }
     if (!$('#time-picker-overlay').hidden) { closeCustomTimePicker(); return true; }
     if (!$('#city-search-page').hidden) { closeCitySearchPage(); return true; }
     if (!$('#sound-page').hidden) { closeSoundPicker(); return true; }

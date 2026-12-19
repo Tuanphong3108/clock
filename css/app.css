@@ -1763,3 +1763,17 @@ html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
 
 /* Chọn thứ bị khoá do dải ngày (1 ngày, hoặc thứ không nằm trong dải dưới 7 ngày) */
 .days-row button.dim, .days-row button:disabled { opacity: 0.38; pointer-events: none; }
+
+/* Bottom sheet chọn nguồn âm thanh tùy chỉnh */
+.sound-source-title { margin: 4px 20px 12px; font: 500 var(--m3e-title-md, 1.125rem)/1.4 inherit; }
+#sound-source-sheet .c-sheet { padding-bottom: calc(16px + var(--safe-bottom)); }
+#sound-source-sheet .m3e-group { margin: 0 16px; }
+.sound-ico img { width: 24px; height: 24px; object-fit: contain; }
+.sound-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-left: auto; padding: 4px 10px 4px 8px; border-radius: 999px;
+  background: var(--md-sys-color-tertiary-container, var(--md-sys-color-primary-container));
+  color: var(--md-sys-color-on-tertiary-container, var(--md-sys-color-on-primary-container));
+  font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+}
+.sound-pill .material-symbols-rounded { font-size: 16px; }
