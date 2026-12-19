@@ -46,14 +46,36 @@ footer button:active{border-radius:16px;scale:.97}
 <footer id="foot" hidden><button id="cancel">Hủy</button><button id="ok">Xong</button></footer>
 <script>
 const $=s=>document.querySelector(s), I=JSON.parse(WidgetCfg.info()), K=I.kind;
+const LANG=['vi','en','ja','zh','ko'].includes(I.lang)?I.lang:'vi';
+document.documentElement.lang=LANG;
+const I18N={
+  vi:{cities:'Chọn thành phố',face:'Chọn mặt đồng hồ',style:'Chọn kiểu đồng hồ',cancel:'Huỷ',ok:'Xong',
+    faces:[['scallop','Vỏ sò'],['numbers','Con số'],['date','Ngày'],['clover','Cỏ ba lá']],
+    styles:[['solid','Nét liền'],['clear','Trong suốt']]},
+  en:{cities:'Select cities',face:'Select clock face',style:'Select clock style',cancel:'Cancel',ok:'Done',
+    faces:[['scallop','Scallop'],['numbers','Numbers'],['date','Date'],['clover','Clover']],
+    styles:[['solid','Solid'],['clear','Transparent']]},
+  ja:{cities:'都市を選択',face:'文字盤を選択',style:'スタイルを選択',cancel:'キャンセル',ok:'完了',
+    faces:[['scallop','スカラップ'],['numbers','数字'],['date','日付'],['clover','クローバー']],
+    styles:[['solid','塗りつぶし'],['clear','透明']]},
+  zh:{cities:'选择城市',face:'选择表盘',style:'选择时钟样式',cancel:'取消',ok:'完成',
+    faces:[['scallop','扇贝'],['numbers','数字'],['date','日期'],['clover','四叶草']],
+    styles:[['solid','实心'],['clear','透明']]},
+  ko:{cities:'도시 선택',face:'시계 모드 선택',style:'시계 스타일 선택',cancel:'취소',ok:'완료',
+    faces:[['scallop','스캘럽'],['numbers','숫자'],['date','날짜'],['clover','클로버']],
+    styles:[['solid','솔리드'],['clear','투명']]},
+};
+const T=I18N[LANG];
+$('#cancel').textContent=T.cancel;
+$('#ok').textContent=T.ok;
 for(const[k,v]of Object.entries({bg:'bg',text:'text',muted:'muted',accent:'accent',on:'onAccent'}))document.documentElement.style.setProperty('--'+k,I.colors[v]);
-const FACES=[['scallop','Vỏ sò'],['numbers','Con số'],['date','Ngày'],['clover','Cỏ ba lá']];
-const STYLES=[['solid','Nét liền'],['clear','Trong suốt']];
+const FACES=T.faces;
+const STYLES=T.styles;
 const CHECK='<svg viewBox="0 -960 960 960" width="16" height="16" fill="currentColor"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg>';
 const img=cfg=>WidgetCfg.preview(JSON.stringify(cfg));
 const main=$('#main');
 if(K==='world'){
-  $('#title').textContent='Chọn thành phố';
+  $('#title').textContent=T.cities;
   document.body.classList.add('world');
   let sel=(I.current.cities||[]).slice(0,3);
   main.innerHTML='<div class="preview"><img id="pv" alt=""></div><div class="cities" id="list"></div>';
@@ -79,7 +101,7 @@ if(K==='world'){
   $('#cancel').onclick=()=>WidgetCfg.cancel();
 }else{
   const faces=K==='analog',list=faces?FACES:STYLES,field=faces?'face':'style';
-  $('#title').textContent=faces?'Chọn mặt đồng hồ':'Chọn kiểu đồng hồ';
+  $('#title').textContent=faces?T.face:T.style;
   const cur=I.current[field];
   const g=document.createElement('div');g.className='grid';g.setAttribute('role','radiogroup');
   for(const[id,label]of list){
