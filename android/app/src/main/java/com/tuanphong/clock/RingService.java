@@ -268,7 +268,7 @@ public class RingService extends Service {
             } catch (Exception e) { p.release(); }
         }
         // Fallback cuối cùng: dùng âm thanh có sẵn trong APK nếu URI hệ thống bị lỗi/null
-        String fallbackId = isTimer ? "stock_oz" : "stock_alarm_sunrise";
+        String fallbackId = "stock_alarm_sunrise"; // Bình minh, cả báo thức lẫn hẹn giờ
         MediaPlayer p = new MediaPlayer();
         try {
             p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
