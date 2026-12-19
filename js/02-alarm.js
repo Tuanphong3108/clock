@@ -565,6 +565,41 @@
     if (meta && c.surface) meta.setAttribute('content', c.surface);
   };
 
+  // --- Theme (Hệ thống / Sáng / Tối, mặc định Hệ thống) ---
+  const THEME_LABELS = { system: 'Hệ thống', light: 'Sáng', dark: 'Tối' };
+  const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function resolveIsDark(mode) {
+    if (mode === 'light') return false;
+    if (mode === 'dark') return true;
+    return darkMq ? darkMq.matches : true;
+  }
+  function applyTheme(mode) {
+    const m = (mode === 'light' || mode === 'dark') ? mode : 'system';
+    const isDark = resolveIsDark(m);
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    const csMeta = $('#color-scheme-meta');
+    if (csMeta) csMeta.setAttribute('content', isDark ? 'dark' : 'light');
+    if (ClockBridge.setTheme) ClockBridge.setTheme(m);
+    const colors = ClockBridge.getDynamicColorsForTheme
+      ? ClockBridge.getDynamicColorsForTheme(isDark)
+      : (isDark ? ClockBridge.getDynamicColors() : {});
+    if (colors && Object.keys(colors).length) {
+      window.__applyDynamicColors(colors);
+    } else {
+      const rootStyle = document.documentElement.style;
+      for (const cssVar of Object.values(DYNAMIC_COLOR_MAP)) rootStyle.removeProperty(cssVar);
+      const meta = $('#theme-meta');
+      if (meta) meta.setAttribute('content', isDark ? '#121216' : '#FBF8FD');
+    }
+  }
+  if (darkMq) {
+    const onSchemeChange = () => {
+      if (!settings.theme || settings.theme === 'system') applyTheme('system');
+    };
+    if (typeof darkMq.addEventListener === 'function') darkMq.addEventListener('change', onSchemeChange);
+    else if (typeof darkMq.addListener === 'function') darkMq.addListener(onSchemeChange);
+  }
+
   // --- TAB 1: ALARMS ---
   let alarmRenderTimer = null;
   let suppressAlarmRenderUntil = 0;
@@ -2282,6 +2317,8 @@
     $('#st-timer-fade-val').textContent = settings.timerFadeInSeconds ? `${settings.timerFadeInSeconds} giây` : 'Không bao giờ';
     $('#st-timer-vibrate').checked = !!settings.timerVibrate;
 
+    const themeVal = $('#st-theme-val');
+    if (themeVal) themeVal.textContent = THEME_LABELS[settings.theme] || 'Hệ thống';
     $('#st-perm-fs-val').textContent = ClockBridge.hasFullScreenIntentPermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để mở';
     syncVolumeSliderFromAndroid();
   }
@@ -2363,7 +2400,7 @@
     syncLowVolumeCard();
   };
   window.__onAppResume = () => {
-    window.__applyDynamicColors(ClockBridge.getDynamicColors());
+    applyTheme(settings.theme);
     pullNativeLiveState();
     renderAlarms();
     syncSettingsUI();
@@ -2478,6 +2515,7 @@
   function updateSetting(patch) {
     settings = { ...settings, ...patch };
     ClockBridge.saveSettings(settings);
+    if (Object.prototype.hasOwnProperty.call(patch, 'theme')) applyTheme(settings.theme);
     syncSettingsUI();
     renderSheetDays();
     renderWorld();
@@ -2511,6 +2549,12 @@
     { value: 0, label: 'Không bao giờ' }, { value: 5, label: '5 giây' }, { value: 10, label: '10 giây' },
   ], settings.timerFadeInSeconds, v => updateSetting({ timerFadeInSeconds: v }));
   $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').checked }));
+  const stThemeBtn = $('#st-theme-btn');
+  if (stThemeBtn) stThemeBtn.onclick = () => openRadioDialog('Chủ đề', [
+    { value: 'system', label: 'Hệ thống' },
+    { value: 'light', label: 'Sáng' },
+    { value: 'dark', label: 'Tối' },
+  ], settings.theme || 'system', v => updateSetting({ theme: v }));
   $('#st-perm-fullscreen').onclick = () => ClockBridge.openFullScreenIntentSettings();
   $('#st-check-update').onclick = () => checkForUpdates(true);
 
@@ -2582,7 +2626,7 @@
   }, 500);
 
   // Init
-  window.__applyDynamicColors(ClockBridge.getDynamicColors());
+  applyTheme(settings.theme);
   renderAlarms();
   syncLowVolumeCard();
   renderWorld();
