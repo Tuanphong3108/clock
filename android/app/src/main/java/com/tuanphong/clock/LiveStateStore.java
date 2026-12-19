@@ -89,6 +89,29 @@ final class LiveStateStore {
         p.edit().putStringSet(KEY_SCHEDULED_TIMER_ALARMS, next).apply();
     }
 
+    // --- Chẩn đoán độ trễ hẹn giờ: giờ hẹn (end), lúc receiver nhận (recv), lúc chuông bắt đầu kêu (ring) ---
+    static void diagTimer(Context c, String field, long value) {
+        try { prefs(c).edit().putLong("diag_timer_" + field, value).apply(); } catch (Exception ignored) {}
+    }
+    static String diagTimerJson(Context c) {
+        SharedPreferences p = prefs(c);
+        return "{\"end\":" + p.getLong("diag_timer_end", 0L) + ",\"recv\":" + p.getLong("diag_timer_recv", 0L)
+                + ",\"ring\":" + p.getLong("diag_timer_ring", 0L) + "}";
+    }
+
+    // Chỉ đọc: hẹn giờ này còn hợp lệ để kêu không (không ghi gì, không dựng thông báo)
+    static boolean timerStillValid(Context c, int timerId) {
+        try {
+            JSONArray arr = new JSONArray(getTimersJson(c));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject t = arr.optJSONObject(i);
+                if (t == null || t.optInt("id", 0) != timerId) continue;
+                return t.optBoolean("running", false) || t.optBoolean("expired", false);
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     static synchronized JSONObject markTimerExpired(Context c, int timerId) {
         try {
             JSONArray arr = new JSONArray(getTimersJson(c));

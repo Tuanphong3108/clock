@@ -127,6 +127,7 @@ public class RingService extends Service {
         lastRingNotif = ringNotif;
         ServiceCompat.startForeground(this, 1, ringNotif,
                 Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED : 0);
+        if (isTimer) LiveStateStore.diagTimer(this, "ring", System.currentTimeMillis());
         h.removeCallbacksAndMessages(null);
         fadeRunnable = null;
         startRinging(shouldVibrate, soundId, fadeInSec);

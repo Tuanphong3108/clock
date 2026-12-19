@@ -656,6 +656,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void saveTimersState(String json) {
             LiveStateStore.saveTimersJson(MainActivity.this, json);
         }
+        @JavascriptInterface public String getTimerDiag() { return LiveStateStore.diagTimerJson(MainActivity.this); }
         @JavascriptInterface public String getStopwatchState() {
             return LiveStateStore.getStopwatchJson(MainActivity.this);
         }

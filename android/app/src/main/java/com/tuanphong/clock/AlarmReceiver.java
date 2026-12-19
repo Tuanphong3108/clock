@@ -43,17 +43,21 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
         if (LiveStateStore.ACTION_TIMER_EXPIRED.equals(action)) {
             int timerId = i.getIntExtra("timerId", 0);
-            JSONObject expired = LiveStateStore.markTimerExpired(c, timerId);
-            if (expired == null) return;
-            String label = expired.optString("label", i.getStringExtra("label"));
+            long recvAt = System.currentTimeMillis();
+            LiveStateStore.diagTimer(c, "end", i.getLongExtra("endAt", 0L));
+            LiveStateStore.diagTimer(c, "recv", recvAt);
+            if (!LiveStateStore.timerStillValid(c, timerId)) return;
+            String label = i.getStringExtra("label");
             if (label == null || label.isEmpty()) label = "Hết giờ hẹn!";
-            long endAt = expired.optLong("endAt", i.getLongExtra("endAt", System.currentTimeMillis()));
+            long endAt = i.getLongExtra("endAt", recvAt);
+            // Cho chuông kêu trước; việc ghi trạng thái và dựng lại thông báo làm sau để không làm trễ
             Intent svc = new Intent(c, RingService.class)
                     .putExtra("mode", "timer")
                     .putExtra("label", label)
                     .putExtra("endAt", endAt);
             holdWakeBriefly(c);
             ContextCompat.startForegroundService(c, svc);
+            LiveStateStore.markTimerExpired(c, timerId);
             MainActivity.notifyWebLiveSync();
             return;
         }

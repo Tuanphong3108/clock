@@ -176,6 +176,10 @@
       }
       return false;
     },
+    getTimerDiag: () => {
+      if (A && typeof A.getTimerDiag === 'function') { try { return JSON.parse(A.getTimerDiag()); } catch {} }
+      return null;
+    },
     getStopwatchState: () => {
       if (A && typeof A.getStopwatchState === 'function') {
         try { return JSON.parse(A.getStopwatchState()); } catch { return null; }

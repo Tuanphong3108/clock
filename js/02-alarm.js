@@ -2319,6 +2319,14 @@
 
     const themeVal = $('#st-theme-val');
     if (themeVal) themeVal.textContent = THEME_LABELS[settings.theme] || 'Hệ thống';
+    const dg = ClockBridge.getTimerDiag && ClockBridge.getTimerDiag();
+    const dgEl = $('#st-timer-diag-val');
+    if (dgEl) {
+      if (dg && dg.end > 0 && dg.recv > 0) {
+        const f = ms => (Math.round(ms / 100) / 10).toFixed(1) + ' giây';
+        dgEl.textContent = `Hệ thống báo trễ ${f(dg.recv - dg.end)}` + (dg.ring >= dg.recv ? `, chuông kêu thêm ${f(dg.ring - dg.recv)}` : '');
+      } else dgEl.textContent = 'Chưa có dữ liệu';
+    }
     $('#st-perm-fs-val').textContent = ClockBridge.hasFullScreenIntentPermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để mở';
     syncVolumeSliderFromAndroid();
   }
