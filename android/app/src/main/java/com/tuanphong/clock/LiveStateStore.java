@@ -485,7 +485,9 @@ final class LiveStateStore {
             nb.setShowWhen(false).setUsesChronometer(false);
         }
         applyPromotedOngoing(nb, running ? null : timeText);
-        try { nm.notify(notifId, nb.build()); } catch (Exception ignored) {}
+        Notification n = nb.build();
+        n.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
+        try { nm.notify(notifId, n); } catch (Exception ignored) {}
     }
 
     static void syncTimerNotifications(Context c, JSONArray arr) {
