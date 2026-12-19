@@ -257,6 +257,18 @@ html, body {
   color: var(--md-sys-color-on-primary-container);
   box-shadow: 0 4px 18px color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
 }
+.alarm-card.on.future-range {
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 55%, var(--md-sys-color-surface-card));
+  box-shadow: none;
+}
+.alarm-card.on.future-range .c-switch > input:checked + .c-switch-track {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 42%, var(--md-sys-color-surface-card));
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 42%, var(--md-sys-color-surface-card));
+}
+.alarm-card.on.future-range .c-switch > input:checked + .c-switch-track .c-switch-thumb {
+  background: color-mix(in srgb, var(--md-sys-color-on-primary) 82%, transparent);
+  color: color-mix(in srgb, var(--md-sys-color-primary) 60%, transparent);
+}
 .alarm-list > .alarm-card.on:first-child { margin-top: 0; }
 .alarm-list > .alarm-card.on:last-child { margin-bottom: 0; }
 .alarm-card:has(.alarm-open:active) { border-radius: 18px; transform: scale(0.982); }
