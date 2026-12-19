@@ -277,7 +277,7 @@ final class AlarmScheduler {
         int id = o.optInt("id");
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        nm.createNotificationChannel(new NotificationChannel(UPCOMING_CHANNEL_ID, "Chuông báo sắp tới", NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel(UPCOMING_CHANNEL_ID, ClockI18n.str(c, "ch_upcoming"), NotificationManager.IMPORTANCE_DEFAULT));
         Calendar k = Calendar.getInstance();
         k.setTimeInMillis(at);
         String until = String.format(java.util.Locale.getDefault(), "%02d:%02d", k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE));
@@ -290,7 +290,7 @@ final class AlarmScheduler {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder nb = new NotificationCompat.Builder(c, UPCOMING_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_clock)
-                .setContentTitle("Hoãn đến " + until)
+                .setContentTitle(ClockI18n.snoozedUntil(c, until))
                 .setContentText(label.isEmpty() ? orig : orig + " · " + label)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -298,7 +298,7 @@ final class AlarmScheduler {
                 .setSilent(true)
                 .setContentIntent(openApp)
                 .setAutoCancel(false)
-                .addAction(0, "Bỏ qua", skipPi);
+                .addAction(0, ClockI18n.str(c, "skip"), skipPi);
         try { nm.notify(2000 + id, nb.build()); } catch (SecurityException ignored) {}
     }
     private static android.service.notification.StatusBarNotification findActiveNotification(NotificationManager nm, int notifId) {
@@ -313,6 +313,9 @@ final class AlarmScheduler {
         return null;
     }
     static void showUpcomingNotification(Context c, JSONObject o) {
+        showUpcomingNotification(c, o, false);
+    }
+    static void showUpcomingNotification(Context c, JSONObject o, boolean force) {
         if (o == null || !o.optBoolean("enabled", true)) return;
         int id = o.optInt("id");
         int notifId = 2000 + id;
@@ -321,15 +324,17 @@ final class AlarmScheduler {
         String timeStr = String.format(java.util.Locale.getDefault(), "%02d:%02d", o.optInt("hour"), o.optInt("minute"));
         String label = o.optString("label", "");
         String text = label.isEmpty() ? timeStr : timeStr + " · " + label;
-        android.service.notification.StatusBarNotification active = findActiveNotification(nm, notifId);
-        if (active != null && active.getNotification() != null && active.getNotification().extras != null) {
-            android.os.Bundle ex = active.getNotification().extras;
-            if (ex.getBoolean("is_upcoming", false) && text.equals(ex.getString("upcoming_text", ""))) {
-                // Thông báo vẫn đang hiện trên thanh trạng thái với đúng nội dung -> không báo lại
-                return;
+        if (!force) {
+            android.service.notification.StatusBarNotification active = findActiveNotification(nm, notifId);
+            if (active != null && active.getNotification() != null && active.getNotification().extras != null) {
+                android.os.Bundle ex = active.getNotification().extras;
+                if (ex.getBoolean("is_upcoming", false) && text.equals(ex.getString("upcoming_text", ""))) {
+                    // Thông báo vẫn đang hiện trên thanh trạng thái với đúng nội dung -> không báo lại
+                    return;
+                }
             }
         }
-        NotificationChannel ch = new NotificationChannel(UPCOMING_CHANNEL_ID, "Chuông báo sắp tới", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel ch = new NotificationChannel(UPCOMING_CHANNEL_ID, ClockI18n.str(c, "ch_upcoming"), NotificationManager.IMPORTANCE_DEFAULT);
         nm.createNotificationChannel(ch);
         PendingIntent openApp = PendingIntent.getActivity(c, notifId, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -341,15 +346,16 @@ final class AlarmScheduler {
         extras.putString("upcoming_text", text);
         NotificationCompat.Builder nb = new NotificationCompat.Builder(c, UPCOMING_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_clock)
-                .setContentTitle("Chuông báo sắp tới")
+                .setContentTitle(ClockI18n.str(c, "upcoming_title"))
                 .setContentText(text)
                 .setExtras(extras)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setOnlyAlertOnce(true)
+                .setSilent(force)
                 .setContentIntent(openApp)
                 .setAutoCancel(false)
-                .addAction(0, "Bỏ qua", skipPi);
+                .addAction(0, ClockI18n.str(c, "skip"), skipPi);
         try { nm.notify(notifId, nb.build()); } catch (SecurityException ignored) {}
     }
     static void cancelUpcomingNotification(Context c, int id) {
