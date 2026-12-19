@@ -269,7 +269,13 @@
   const fmtTime = (h, m) => `${pad(h)}:${pad(m)}`;
   const soundName = (id, kind = 'alarm') => {
     if (!id || id === 'default') return defaultSoundDisplayName(kind);
-    if (/^mp_/.test(id)) return readJson('clock-mp-names', {})[id] || 'Media Player';
+    if (/^mp_/.test(id)) {
+      const local = readJson('clock-mp-names', {})[id];
+      if (local) return local;
+      const nativeName = ClockBridge.getMpSourceName && ClockBridge.getMpSourceName(id);
+      if (nativeName) return nativeName;
+      return 'Media Player';
+    }
     const c = customSounds.find(x => x.id === id);
     if (c) return c.name;
     const d = [...DEVICE_SOUNDS, ...STOCK_SOUNDS.alarm, ...STOCK_SOUNDS.timer].find(x => x.id === id);
