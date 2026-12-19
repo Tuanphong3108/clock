@@ -706,6 +706,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openDateTimeSettings() {
             try { startActivity(new Intent(Settings.ACTION_DATE_SETTINGS)); } catch (Exception ignored) {}
         }
+        // Múi giờ hiện tại của hệ thống Android (IANA ID)
+        @JavascriptInterface public String getSystemTimezone() {
+            try {
+                String id = java.util.TimeZone.getDefault().getID();
+                return id == null ? "" : id.trim();
+            } catch (Exception e) {
+                return "";
+            }
+        }
 
         // Thông tin phiên bản app để tự kiểm tra cập nhật GitHub Releases
         @JavascriptInterface public String getAppVersion() {
