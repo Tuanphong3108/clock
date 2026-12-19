@@ -685,10 +685,17 @@ html, body {
   gap: 6px;
 }
 .lap-card.fastest {
+  color: var(--md-sys-color-primary);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 16%, var(--md-sys-color-surface-card));
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
+}
+.lap-card.slowest {
   color: var(--md-sys-color-stop);
   background: color-mix(in srgb, var(--md-sys-color-stop) 12%, var(--md-sys-color-surface-card));
   border-color: color-mix(in srgb, var(--md-sys-color-stop) 28%, transparent);
 }
+.lap-card.fastest small,
+.lap-card.slowest small { opacity: 0.9; }
 .lap-card span { font-size: 0.92rem; font-weight: 600; }
 .lap-card small { font-size: 0.85rem; opacity: 0.76; }
 
