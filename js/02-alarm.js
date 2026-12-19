@@ -1531,7 +1531,8 @@
 
   async function searchCitiesOnline(query, reqId) {
     try {
-      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=20&language=vi&format=json`;
+      const apiLang = window.ClockI18n ? ClockI18n.getLang() : 'vi';
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=20&language=${encodeURIComponent(apiLang)}&format=json`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
@@ -1590,7 +1591,7 @@
     if (!q) {
       citySearchReqId++;
       clearTimeout(citySearchDebounce);
-      emptyText.textContent = 'Tìm kiếm thành phố';
+      emptyText.textContent = window.ClockI18n ? ClockI18n.t('searchCity') : 'Tìm kiếm thành phố';
       emptyEl.querySelector('.material-symbols-rounded').textContent = 'search';
       emptyEl.hidden = false;
       resultsEl.hidden = true;
@@ -1610,7 +1611,7 @@
     searchPageMode = 'city';
     const page = $('#city-search-page');
     const input = $('#city-search-input');
-    input.placeholder = 'Tìm kiếm thành phố';
+    input.placeholder = window.ClockI18n ? ClockI18n.t('searchCity') : 'Tìm kiếm thành phố';
     input.value = '';
     renderCitySearch('');
     page.hidden = false;
@@ -1620,7 +1621,9 @@
     searchPageMode = 'home-tz';
     const page = $('#city-search-page');
     const input = $('#city-search-input');
-    input.placeholder = `Tìm trong ${ALL_TIMEZONES.length} múi giờ thế giới`;
+    input.placeholder = window.ClockI18n
+      ? ClockI18n.t('searchTimezone', { n: ALL_TIMEZONES.length })
+      : `Tìm trong ${ALL_TIMEZONES.length} múi giờ thế giới`;
     input.value = '';
     renderCitySearch('');
     page.hidden = false;
@@ -1653,17 +1656,18 @@
         const totalMs = Math.max(origMs, Number(t.totalMs) || origMs);
         const endAt = Number(t.endAt) || 0;
         let remMs = Number.isFinite(Number(t.remMs)) ? Number(t.remMs) : origMs;
+        const defTimerLbl = window.ClockI18n ? ClockI18n.t('tabTimer') : 'Bộ hẹn giờ';
         if (t.expired && endAt > 0) {
-          return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs: endAt - now, running: false, expired: true, endAt };
+          return { id: Number(t.id) || (idx + 1), label: String(t.label || defTimerLbl), origMs, totalMs, remMs: endAt - now, running: false, expired: true, endAt };
         }
         if (t.running && endAt > 0) {
           remMs = endAt - now;
           if (remMs <= 0) {
-            return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs, running: false, expired: true, endAt };
+            return { id: Number(t.id) || (idx + 1), label: String(t.label || defTimerLbl), origMs, totalMs, remMs, running: false, expired: true, endAt };
           }
-          return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs, running: true, expired: false, endAt };
+          return { id: Number(t.id) || (idx + 1), label: String(t.label || defTimerLbl), origMs, totalMs, remMs, running: true, expired: false, endAt };
         }
-        return { id: Number(t.id) || (idx + 1), label: String(t.label || 'Bộ hẹn giờ'), origMs, totalMs, remMs: Math.max(0, remMs), running: false, expired: false, endAt: 0 };
+        return { id: Number(t.id) || (idx + 1), label: String(t.label || defTimerLbl), origMs, totalMs, remMs: Math.max(0, remMs), running: false, expired: false, endAt: 0 };
       });
   }
   function saveTimers() {
@@ -1816,11 +1820,12 @@
 
   function startTimer(totalSec) {
     const newId = timerNextId++;
+    const tr = (k, v) => (window.ClockI18n ? ClockI18n.t(k, v) : k);
     const label = totalSec < 60
-      ? `Bộ hẹn giờ ${totalSec} giây`
+      ? tr('timerLabelSec', { n: totalSec })
       : totalSec >= 3600
-        ? `Hẹn giờ ${Math.round(totalSec / 3600)} giờ`
-        : `Bộ hẹn giờ ${Math.round(totalSec / 60)} phút`;
+        ? tr('timerLabelHour', { n: Math.round(totalSec / 3600) })
+        : tr('timerLabelMin', { n: Math.round(totalSec / 60) });
     timers.push({ id: newId, label, origMs: totalSec * 1000, totalMs: totalSec * 1000, remMs: totalSec * 1000, running: true, endAt: Date.now() + totalSec * 1000 });
     saveTimers();
     closeTimerSheet();
