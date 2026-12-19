@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">時計</string>
+    <string name="widget_analog_label">アナログ</string>
+    <string name="widget_digital_label">デジタル</string>
+    <string name="widget_stacked_label">縦表示</string>
+    <string name="widget_world_label">世界時計</string>
+    <string name="widget_analog_desc">文字盤を選べるアナログ時計</string>
+    <string name="widget_digital_desc">日付と次のアラーム付きのデジタル時計</string>
+    <string name="widget_stacked_desc">時と分を縦に並べたデジタル時計</string>
+    <string name="widget_world_desc">複数都市の現在時刻</string>
+</resources>
