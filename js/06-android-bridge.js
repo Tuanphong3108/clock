@@ -75,6 +75,7 @@
         timerFadeInSeconds: 0,
         timerVibrate: false,
         theme: 'system',
+        language: 'system',
       };
       const local = readJson('clock-settings', {});
       let native = {};
@@ -110,6 +111,20 @@
     setTheme: mode => {
       if (A && typeof A.setTheme === 'function') {
         try { A.setTheme(String(mode || 'system')); } catch {}
+      }
+    },
+    getSystemLanguage: () => {
+      if (A && typeof A.getSystemLanguage === 'function') {
+        try {
+          const lang = String(A.getSystemLanguage() || '').trim();
+          if (lang) return lang;
+        } catch {}
+      }
+      return String(navigator.language || 'en').slice(0, 2);
+    },
+    setLanguage: lang => {
+      if (A && typeof A.setLanguage === 'function') {
+        try { A.setLanguage(String(lang || 'system')); } catch {}
       }
     },
     // Âm thanh tuỳ chỉnh (Android native: ACTION_OPEN_DOCUMENT + device-protected storage)
