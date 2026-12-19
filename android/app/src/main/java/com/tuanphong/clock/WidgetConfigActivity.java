@@ -97,6 +97,7 @@ public class WidgetConfigActivity extends Activity {
                 JSONArray cities = new JSONArray();
                 for (int i = 0; i < WidgetStore.CITIES.length; i++) cities.put(WidgetStore.cityJson(i));
                 return new JSONObject().put("kind", kind)
+                        .put("lang", ClockI18n.resolveLang(WidgetConfigActivity.this))
                         .put("current", WidgetStore.get(WidgetConfigActivity.this, widgetId, kind))
                         .put("cities", cities)
                         .put("colors", new JSONObject().put("bg", hex(p.bg)).put("text", hex(p.text))
