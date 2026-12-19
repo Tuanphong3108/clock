@@ -467,7 +467,36 @@
     }).join() + ')';
     i.style.clipPath = shape(1);
 
-    const dateFmt = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'short' });
+    const I18N = {
+      vi: { locale: 'vi-VN', title: 'Báo thức', hold: 'Giữ để tắt', holdAria: 'Giữ để tắt báo thức', stopping: 'Đang tắt…', snooze: 'Báo lại', snoozeMin: n => `Báo lại (${n} phút)` },
+      en: { locale: 'en-US', title: 'Alarm', hold: 'Hold to dismiss', holdAria: 'Hold to dismiss alarm', stopping: 'Dismissing…', snooze: 'Snooze', snoozeMin: n => `Snooze (${n} min)` },
+      ja: { locale: 'ja-JP', title: 'アラーム', hold: '長押しで停止', holdAria: '長押ししてアラームを停止', stopping: '停止中…', snooze: 'スヌーズ', snoozeMin: n => `スヌーズ (${n}分)` },
+      zh: { locale: 'zh-CN', title: '闹钟', hold: '长按关闭', holdAria: '长按关闭闹钟', stopping: '正在关闭…', snooze: '稍后提醒', snoozeMin: n => `稍后提醒（${n} 分钟）` },
+      ko: { locale: 'ko-KR', title: '알람', hold: '길게 눌러 해제', holdAria: '길게 눌러 알람 해제', stopping: '해제 중…', snooze: '다시 알림', snoozeMin: n => `다시 알림 (${n}분)` },
+    };
+    let langCode = 'vi';
+    let parsedSnooze = 0;
+    try {
+      const raw = location.hash.slice(1);
+      if (raw.includes('label=') || raw.includes('snooze=') || raw.includes('lang=')) {
+        const params = new URLSearchParams(raw);
+        const lc = String(params.get('lang') || '').toLowerCase();
+        if (I18N[lc]) langCode = lc;
+        $('#l').textContent = (params.get('label') || '').trim();
+        const sn = parseInt(params.get('snooze') || '', 10);
+        if (sn > 0) parsedSnooze = sn;
+      } else {
+        $('#l').textContent = decodeURIComponent(raw).trim();
+      }
+    } catch {}
+    const L = I18N[langCode] || I18N.en;
+    document.documentElement.lang = langCode;
+    document.title = L.title;
+    b.setAttribute('aria-label', L.holdAria);
+    holdText.textContent = L.hold;
+    $('#sn').textContent = parsedSnooze > 0 ? L.snoozeMin(parsedSnooze) : L.snooze;
+
+    const dateFmt = new Intl.DateTimeFormat(L.locale, { weekday: 'long', day: 'numeric', month: 'short' });
     const tick = () => {
       const d = new Date();
       $('#t').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -476,32 +505,20 @@
     tick();
     setInterval(tick, 1000);
 
-    try {
-      const raw = location.hash.slice(1);
-      if (raw.includes('label=') || raw.includes('snooze=')) {
-        const params = new URLSearchParams(raw);
-        $('#l').textContent = (params.get('label') || '').trim();
-        const sn = parseInt(params.get('snooze') || '', 10);
-        if (sn > 0) $('#sn').textContent = `Báo lại (${sn} phút)`;
-      } else {
-        $('#l').textContent = decodeURIComponent(raw).trim();
-      }
-    } catch {}
-
     let tm;
     const resetHold = () => {
       clearTimeout(tm);
       wrap.classList.remove('holding');
       i.style.clipPath = shape(1);
       i.style.scale = 1;
-      holdText.textContent = 'Giữ để tắt';
+      holdText.textContent = L.hold;
     };
     b.onpointerdown = e => {
       b.setPointerCapture(e.pointerId);
       wrap.classList.add('holding');
       i.style.clipPath = shape(0);
       i.style.scale = 1.08;
-      holdText.textContent = 'Đang tắt…';
+      holdText.textContent = L.stopping;
       tm = setTimeout(() => window.Ring?.stop(), 900);
     };
     b.onpointerup = b.onpointercancel = resetHold;
