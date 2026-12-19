@@ -340,16 +340,120 @@
     const $ = s => document.querySelector(s);
     const wrap = $('#hold-wrap'), b = $('#hold'), i = $('#hold i');
     const holdText = $('#hold-text');
+    const ACCENT_KEYS = [
+      ['primary', '--md-sys-color-primary'],
+      ['onPrimary', '--md-sys-color-on-primary'],
+      ['primaryContainer', '--md-sys-color-primary-container'],
+      ['onPrimaryContainer', '--md-sys-color-on-primary-container'],
+      ['secondaryContainer', '--md-sys-color-secondary-container'],
+      ['onSecondaryContainer', '--md-sys-color-on-secondary-container'],
+    ];
+    let sysColors = {};
+    let hasCoverAccent = false;
+
+    const applyAccentTokens = c => {
+      const r = document.documentElement.style;
+      ACCENT_KEYS.forEach(([k, cssVar]) => {
+        if (c && c[k]) r.setProperty(cssVar, c[k]);
+        else r.removeProperty(cssVar);
+      });
+    };
+
+    const rgbToHsl = (r, g, b) => {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+          case g: h = ((b - r) / d + 2) / 6; break;
+          default: h = ((r - g) / d + 4) / 6; break;
+        }
+      }
+      return [h * 360, s, l];
+    };
+
+    const hslHex = (h, s, l) => {
+      h = ((h % 360) + 360) % 360;
+      s = Math.max(0, Math.min(1, s));
+      l = Math.max(0, Math.min(1, l));
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      const h2 = v => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+      return `#${h2(r)}${h2(g)}${h2(b)}`;
+    };
+
+    const extractCoverPalette = img => {
+      try {
+        const sz = 32;
+        const cv = document.createElement('canvas');
+        cv.width = sz; cv.height = sz;
+        const ctx = cv.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return null;
+        ctx.drawImage(img, 0, 0, sz, sz);
+        const data = ctx.getImageData(0, 0, sz, sz).data;
+        const buckets = Array.from({ length: 24 }, () => ({ w: 0, hSin: 0, hCos: 0, s: 0 }));
+        let totR = 0, totG = 0, totB = 0, totN = 0;
+        for (let idx = 0; idx < data.length; idx += 4) {
+          const a = data[idx + 3];
+          if (a < 128) continue;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          totR += r; totG += g; totB += b; totN++;
+          const [h, s, l] = rgbToHsl(r, g, b);
+          if (l < 0.08 || l > 0.94 || s < 0.14) continue;
+          const bi = Math.floor(h / 15) % 24;
+          const w = (0.3 + s * 1.8) * (1 - Math.abs(l - 0.52) * 1.15);
+          if (w <= 0) continue;
+          const rad = h * Math.PI / 180;
+          buckets[bi].w += w;
+          buckets[bi].hSin += Math.sin(rad) * w;
+          buckets[bi].hCos += Math.cos(rad) * w;
+          buckets[bi].s += s * w;
+        }
+        let best = null;
+        for (const bk of buckets) {
+          if (bk.w > 0 && (!best || bk.w > best.w)) best = bk;
+        }
+        let h, s;
+        if (best && best.w > 0.5) {
+          h = Math.atan2(best.hSin / best.w, best.hCos / best.w) * 180 / Math.PI;
+          s = Math.min(0.85, Math.max(0.42, best.s / best.w));
+        } else if (totN > 0) {
+          const [ah, as] = rgbToHsl(totR / totN, totG / totN, totB / totN);
+          h = ah;
+          s = as < 0.08 ? 0.08 : Math.min(0.55, Math.max(0.24, as));
+        } else {
+          return null;
+        }
+        return {
+          primary: hslHex(h, s * 0.92, 0.81),
+          onPrimary: hslHex(h, s * 0.65, 0.18),
+          primaryContainer: hslHex(h, s * 0.55, 0.28),
+          onPrimaryContainer: hslHex(h, s * 0.80, 0.91),
+          secondaryContainer: hslHex(h, s * 0.36, 0.21),
+          onSecondaryContainer: hslHex(h, s * 0.34, 0.90),
+        };
+      } catch {
+        return null;
+      }
+    };
 
     window.__applyDynamicColors = c => {
       if (!c || typeof c !== 'object') return;
+      sysColors = { ...sysColors, ...c };
       const r = document.documentElement.style;
-      if (c.primary) r.setProperty('--md-sys-color-primary', c.primary);
-      if (c.onPrimary) r.setProperty('--md-sys-color-on-primary', c.onPrimary);
-      if (c.primaryContainer) r.setProperty('--md-sys-color-primary-container', c.primaryContainer);
-      if (c.onPrimaryContainer) r.setProperty('--md-sys-color-on-primary-container', c.onPrimaryContainer);
-      if (c.secondaryContainer) r.setProperty('--md-sys-color-secondary-container', c.secondaryContainer);
-      if (c.onSecondaryContainer) r.setProperty('--md-sys-color-on-secondary-container', c.onSecondaryContainer);
+      if (!hasCoverAccent) applyAccentTokens(sysColors);
       if (c.surface) r.setProperty('--md-sys-color-surface', c.surface);
       if (c.surfaceHigh) r.setProperty('--md-sys-color-surface-high', c.surfaceHigh);
       if (c.onSurface) r.setProperty('--md-sys-color-on-surface', c.onSurface);
@@ -426,20 +530,33 @@
       if (isMp && coverPath) {
         const url = 'https://clock-ring.local/__cover/?p=' + encodeURIComponent(coverPath);
         const img = new Image();
+        img.crossOrigin = 'anonymous';
         img.onload = () => {
           if (reqId !== coverReqId) return;
           coverBg.style.backgroundImage = `url("${url}")`;
           coverBg.classList.add('visible');
+          const pal = extractCoverPalette(img);
+          if (pal) {
+            hasCoverAccent = true;
+            applyAccentTokens(pal);
+          } else {
+            hasCoverAccent = false;
+            applyAccentTokens(sysColors);
+          }
         };
         img.onerror = () => {
           if (reqId !== coverReqId) return;
           coverBg.classList.remove('visible');
           coverBg.style.backgroundImage = '';
+          hasCoverAccent = false;
+          applyAccentTokens(sysColors);
         };
         img.src = url;
       } else {
         coverBg.classList.remove('visible');
         coverBg.style.backgroundImage = '';
+        hasCoverAccent = false;
+        applyAccentTokens(sysColors);
       }
     };
 
