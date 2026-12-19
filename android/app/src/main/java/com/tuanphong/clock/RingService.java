@@ -226,7 +226,17 @@ public class RingService extends Service {
         startDefaultRing();
     }
 
+    // Chuông mặc định "kêu tạm" chạy ở luồng chính có thể xong SAU khi nhạc Media Player đã vào: lúc đó phải nhường, không ghi đè player
+    private volatile boolean fallbackRunning;
+    private volatile boolean mpTookOver;
+    private synchronized boolean adoptPlayer(MediaPlayer p) {
+        if (fallbackRunning && mpTookOver) { try { p.release(); } catch (Exception ignored) {} return false; }
+        player = p;
+        return true;
+    }
+
     private void startDefaultRing() {
+        if (fallbackRunning && mpTookOver) return;
         int fadeInSec = mpFade;
         MediaPlayer gone = player;
         player = null;
@@ -244,7 +254,7 @@ public class RingService extends Service {
                 p.setLooping(true);
                 p.prepare();
                 startWithFade(p, fadeInSec);
-                player = p;
+                if (!adoptPlayer(p)) return;
                 String title = "Chuông mặc định";
                 try {
                     Ringtone rt = RingtoneManager.getRingtone(this, u);
@@ -267,7 +277,7 @@ public class RingService extends Service {
             p.setLooping(true);
             p.prepare();
             startWithFade(p, fadeInSec);
-            player = p;
+            if (!adoptPlayer(p)) return;
             emitNowPlaying(false, stockSoundName(fallbackId), "", "");
         } catch (Exception e) { p.release(); }
     }
@@ -348,9 +358,12 @@ public class RingService extends Service {
     private volatile boolean destroyed;
     private void startMediaAsync(final String soundId, final int fadeInSec) {
         final int gen = ++ringGen;
+        mpTookOver = false;
         mpFade = fadeInSec;
         final Runnable fallback = () -> {
-            if (!destroyed && gen == ringGen && player == null) startDefaultRing();
+            if (destroyed || gen != ringGen || player != null || mpTookOver) return;
+            fallbackRunning = true;
+            try { startDefaultRing(); } finally { fallbackRunning = false; }
         };
         h.postDelayed(fallback, 1200L);
         new Thread(() -> {
@@ -473,6 +486,7 @@ public class RingService extends Service {
                 }
                 synchronized (this) {
                     if (destroyed) { p.release(); return true; }
+                    mpTookOver = true;
                 }
                 final MediaPlayer old = player;
                 if (n == 1) {
