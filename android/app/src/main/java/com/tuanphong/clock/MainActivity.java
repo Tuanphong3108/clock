@@ -521,6 +521,18 @@ public class MainActivity extends Activity {
             boolean isDark = "light".equals(mode) ? false : ("dark".equals(mode) ? true : resolveSystemIsDark());
             runOnUiThread(() -> applySystemBarsColor(isDark));
         }
+        @JavascriptInterface public String getSystemLanguage() {
+            return ClockI18n.getSystemLanguage();
+        }
+        @JavascriptInterface public void setLanguage(String lang) {
+            try {
+                String norm = (lang == null || lang.trim().isEmpty()) ? "system" : lang.trim();
+                JSONObject st = AlarmScheduler.getSettings(MainActivity.this);
+                st.put("language", norm);
+                AlarmScheduler.saveSettings(MainActivity.this, st.toString());
+            } catch (Exception ignored) {}
+            ClockI18n.refreshAllNotifications(MainActivity.this);
+        }
 
         // Chọn, lưu (device-protected storage cho Direct Boot), phát thử & xoá âm thanh tuỳ chỉnh
         @JavascriptInterface public void pickCustomAudio() {
