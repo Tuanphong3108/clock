@@ -2276,8 +2276,11 @@
   };
 
   function paintVolumeSlider(cur, max) {
-    const safeMax = Math.max(1, max);
-    const pct = Math.max(0, Math.min(1, cur / safeMax));
+    // Vị trí núm trượt của input là (giá trị - min) / (max - min); vẽ theo đúng công thức đó để núm không bị nhảy
+    const slider = $('#st-volume-slider');
+    const mn = slider ? Number(slider.min) || 0 : 0;
+    const span = Math.max(1, max - mn);
+    const pct = Math.max(0, Math.min(1, (cur - mn) / span));
     const wrap = $('#st-volume-wrap');
     if (wrap) wrap.style.setProperty('--pct', String(pct));
     const dot = $('#st-volume-dot');

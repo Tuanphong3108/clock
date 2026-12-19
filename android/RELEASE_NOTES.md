@@ -1,3 +1,3 @@
 # Phiên bản mới
 
-- Thanh âm lượng báo thức: tôn trọng mức tối thiểu của hệ thống và đọc lại giá trị thật sau khi chỉnh, để số % trong app khớp với Cài đặt.
+- Sửa thanh âm lượng báo thức bị nhảy khi chạm: vị trí núm và số % tính đúng theo mức tối thiểu của hệ thống.
