@@ -127,10 +127,18 @@ final class AlarmScheduler {
             try {
                 o.remove("snoozeAt");
                 if (o.optInt("days") == 0) {
-                    if (!hasDateRange(o) || nextTrigger(o, now + 1000L) <= 0L) o.put("enabled", false);
+                    if (!hasDateRange(o)) {
+                        o.put("enabled", false);
+                    } else if (nextTrigger(o, now + 1000L) <= 0L) {
+                        o.put("enabled", false);
+                        o.remove("startDate");
+                        o.remove("endDate");
+                    }
                     o.remove("skipUntil");
                 } else if (hasDateRange(o) && nextTrigger(o, now + 1000L) <= 0L) {
                     o.put("enabled", false);
+                    o.remove("startDate");
+                    o.remove("endDate");
                     o.remove("skipUntil");
                 } else if (t > 0) {
                     o.put("skipUntil", t + 1000L);
@@ -166,15 +174,21 @@ final class AlarmScheduler {
                 if (snooze) {
                     o.remove("snoozeAt");
                     long nextAfter = nextTrigger(o, System.currentTimeMillis() + 1000L);
-                    if ((o.optInt("days") == 0 && (!hasDateRange(o) || nextAfter <= 0L))
-                            || (hasDateRange(o) && nextAfter <= 0L)) {
-                        o.put("enabled", false); // hoãn xong, báo thức 1 lần hoặc hết dải ngày -> tự tắt
+                    if (hasDateRange(o) && nextAfter <= 0L) {
+                        o.put("enabled", false);
+                        o.remove("startDate");
+                        o.remove("endDate");
+                    } else if (o.optInt("days") == 0 && !hasDateRange(o)) {
+                        o.put("enabled", false); // hoãn xong, báo thức 1 lần coi như đã reo
                     }
                 } else {
                     o.remove("skipUntil");
                     long nextAfter = nextTrigger(o, System.currentTimeMillis() + 1000L);
-                    if ((o.optInt("days") == 0 && (!hasDateRange(o) || nextAfter <= 0L))
-                            || (hasDateRange(o) && nextAfter <= 0L)) {
+                    if (hasDateRange(o) && nextAfter <= 0L) {
+                        o.put("enabled", false);
+                        o.remove("startDate");
+                        o.remove("endDate");
+                    } else if (o.optInt("days") == 0 && !hasDateRange(o)) {
                         o.put("enabled", false);
                     }
                 }
@@ -212,7 +226,12 @@ final class AlarmScheduler {
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
             if (o.optBoolean("enabled", true) && hasDateRange(o) && o.optLong("snoozeAt", 0L) <= now && nextTrigger(o, now) <= 0L) {
-                try { o.put("enabled", false); changed = true; } catch (Exception ignored) {}
+                try {
+                    o.put("enabled", false);
+                    o.remove("startDate");
+                    o.remove("endDate");
+                    changed = true;
+                } catch (Exception ignored) {}
             }
             schedule(c, o);
             long s = o.optLong("snoozeAt");
