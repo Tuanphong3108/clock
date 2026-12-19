@@ -377,10 +377,10 @@ final class LiveStateStore {
         try { nm.deleteNotificationChannel("live_timers"); } catch (Exception ignored) {}
         NotificationChannel ch = new NotificationChannel(
                 LIVE_CHANNEL_ID,
-                "Cảnh báo trực tiếp (Hẹn giờ & Bấm giờ)",
+                ClockI18n.str(c, "ch_live"),
                 NotificationManager.IMPORTANCE_DEFAULT
         );
-        ch.setDescription("Hiển thị trực tiếp bộ đếm giờ và bấm giờ đang chạy");
+        ch.setDescription(ClockI18n.str(c, "ch_live_desc"));
         ch.setSound(null, null);
         ch.enableVibration(false);
         ch.setShowBadge(false);
@@ -455,17 +455,18 @@ final class LiveStateStore {
         if (nm == null) return;
         ensureLiveChannel(c);
         String timeText = formatDuration(elapsedMs);
+        String swTitle = ClockI18n.str(c, "stopwatch");
         Notification.Builder nb = new Notification.Builder(c, LIVE_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_clock)
-                .setContentTitle(running ? "Bấm giờ" : timeText)
-                .setContentText(running ? "Đang chạy" : "Bấm giờ · Tạm dừng")
+                .setContentTitle(running ? swTitle : timeText)
+                .setContentText(running ? ClockI18n.str(c, "running") : (swTitle + " · " + ClockI18n.str(c, "paused")))
                 .setCategory(Notification.CATEGORY_STOPWATCH)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(openAppIntent(c, NOTIF_ID_STOPWATCH))
-                .addAction(0, running ? "Tạm dừng" : "Tiếp tục", liveActionIntent(c, "stopwatch", "toggle", 0, 410))
-                .addAction(0, "Đặt lại", liveActionIntent(c, "stopwatch", "reset", 0, 411));
+                .addAction(0, ClockI18n.str(c, running ? "pause" : "resume"), liveActionIntent(c, "stopwatch", "toggle", 0, 410))
+                .addAction(0, ClockI18n.str(c, "reset"), liveActionIntent(c, "stopwatch", "reset", 0, 411));
         if (running) {
             nb.setWhen(baseEpochMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(false);
         } else {
@@ -485,23 +486,24 @@ final class LiveStateStore {
     static void postTimerNotif(Context c, int notifId, int timerId, boolean running, long endEpochMs, String label, long remainingMs) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        String title = (label == null || label.isEmpty()) ? "Hẹn giờ" : label;
+        String defaultTimer = ClockI18n.str(c, "timer");
+        String title = (label == null || label.isEmpty() || "Hẹn giờ".equals(label)) ? defaultTimer : label;
         String timeText = formatDuration(remainingMs);
         int slot = Math.abs(timerId) % 500;
         int rcBase = timerId > 0 ? (4200 + slot * 3) : 420;
         Notification.Builder nb = new Notification.Builder(c, LIVE_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_clock)
                 .setContentTitle(running ? title : timeText)
-                .setContentText(running ? "Đang đếm ngược" : (title + " · Tạm dừng"))
-                .setSubText(running ? "Hẹn giờ" : null)
+                .setContentText(running ? ClockI18n.str(c, "counting_down") : (title + " · " + ClockI18n.str(c, "paused")))
+                .setSubText(running ? defaultTimer : null)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(openAppIntent(c, notifId))
                 .addAction(0, "+1:00", liveActionIntent(c, "timer", "add", timerId, rcBase))
-                .addAction(0, running ? "Tạm dừng" : "Tiếp tục", liveActionIntent(c, "timer", "toggle", timerId, rcBase + 1))
-                .addAction(0, "Đặt lại", liveActionIntent(c, "timer", "reset", timerId, rcBase + 2));
+                .addAction(0, ClockI18n.str(c, running ? "pause" : "resume"), liveActionIntent(c, "timer", "toggle", timerId, rcBase + 1))
+                .addAction(0, ClockI18n.str(c, "reset"), liveActionIntent(c, "timer", "reset", timerId, rcBase + 2));
         if (running) {
             nb.setWhen(endEpochMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true);
         } else {
