@@ -1278,7 +1278,7 @@
     const saveMask = effectiveSheetMask();
     if (dayState.mode === 'range' && saveMask === 0) {
       ClockBridge.haptic('tick');
-      toast('Vui lòng chọn ít nhất một ngày báo trong tuần');
+      toast(window.ClockI18n ? ClockI18n.t('toastRangeNeedDay') : 'Vui lòng chọn ít nhất một ngày báo trong tuần');
       return;
     }
     const toSave = {
@@ -1429,7 +1429,9 @@
     const emptyText = $('#city-search-empty-text');
     const resultsEl = $('#city-search-results');
     if (!matches.length) {
-      emptyText.textContent = isHomeTz ? 'Không tìm thấy múi giờ phù hợp' : 'Không tìm thấy thành phố phù hợp';
+      emptyText.textContent = window.ClockI18n
+        ? ClockI18n.t(isHomeTz ? 'tzEmptyNone' : 'cityEmptyNone')
+        : (isHomeTz ? 'Không tìm thấy múi giờ phù hợp' : 'Không tìm thấy thành phố phù hợp');
       emptyEl.querySelector('.material-symbols-rounded').textContent = 'search_off';
       emptyEl.hidden = false;
       resultsEl.hidden = true;
@@ -1452,7 +1454,7 @@
       const sub = document.createElement('span');
       if (isHomeTz) {
         const off = tzOffsetLabel(c.tz, now);
-        sub.textContent = [off, sameTz(c.tz, settings.homeTimezone) ? 'Đang chọn' : ''].filter(Boolean).join(' · ');
+        sub.textContent = [off, sameTz(c.tz, settings.homeTimezone) ? (window.ClockI18n ? ClockI18n.t('tzSelected') : 'Đang chọn') : ''].filter(Boolean).join(' · ');
       } else {
         const off = tzOffsetLabel(c.tz, now);
         const diffLabel = formatTzDiff(c.tz, now);
@@ -1467,16 +1469,17 @@
         ClockBridge.haptic('tick');
         if (isHomeTz) {
           updateSetting({ homeTimezone: c.tz });
-          toast(`Đã đặt múi giờ nhà: ${c.tz}`);
+          toast(window.ClockI18n ? ClockI18n.t('toastHomeTzSet', { tz: c.tz }) : `Đã đặt múi giờ nhà: ${c.tz}`);
           closeCitySearchPage();
         } else {
           // Lưu tên thành phố + múi giờ vào localStorage để offline vẫn dùng được
           if (!worldClocks.some(x => x.name === c.name && x.tz === c.tz)) {
             worldClocks.push({ name: c.name, country: c.country || '', tz: c.tz });
             writeJson('clock-world-cities', worldClocks);
-            toast(`Đã thêm ${c.name} (${tzOffsetLabel(c.tz, now) || c.tz})`);
+            const tzLbl = tzOffsetLabel(c.tz, now) || c.tz;
+            toast(window.ClockI18n ? ClockI18n.t('toastCityAdded', { name: c.name, tz: tzLbl }) : `Đã thêm ${c.name} (${tzLbl})`);
           } else {
-            toast(`${c.name} đã có trong danh sách`);
+            toast(window.ClockI18n ? ClockI18n.t('toastCityExists', { name: c.name }) : `${c.name} đã có trong danh sách`);
           }
           closeCitySearchPage();
           renderWorld();
@@ -2081,12 +2084,12 @@
 
   function beepTimerDone(silentToast = false) {
     if (settings.timerSound === 'silent') {
-      if (!silentToast) toast('Đã hết giờ hẹn!');
+      if (!silentToast) toast(window.ClockI18n ? ClockI18n.t('toastTimerDone') : 'Đã hết giờ hẹn!');
       return;
     }
     if (settings.timerSound && /^(custom|stock|mp)_/.test(settings.timerSound)) {
       if (!silentToast) playSoundById(settings.timerSound, 6000);
-      if (!silentToast) toast('Đã hết giờ hẹn!');
+      if (!silentToast) toast(window.ClockI18n ? ClockI18n.t('toastTimerDone') : 'Đã hết giờ hẹn!');
       return;
     }
     try {
@@ -2098,7 +2101,7 @@
       osc.connect(g); g.connect(ctx.destination);
       osc.start(); osc.stop(ctx.currentTime + 0.6);
     } catch {}
-    if (!silentToast) toast('Đã hết giờ hẹn!');
+    if (!silentToast) toast(window.ClockI18n ? ClockI18n.t('toastTimerDone') : 'Đã hết giờ hẹn!');
   }
 
   window.__onTimerAddMinute = () => {
@@ -2630,9 +2633,9 @@
     if (soundPickCb) soundPickCb(item.id);
     renderSounds();
     playSoundById(item.id, 3000);
-    toast('Đã thêm âm thanh: ' + (item.name || 'Âm thanh tuỳ chỉnh'));
+    toast(window.ClockI18n ? ClockI18n.t('toastAudioAdded', { name: item.name || '' }) : ('Đã thêm âm thanh: ' + (item.name || 'Âm thanh tuỳ chỉnh')));
   };
-  window.__onAndroidAudioError = () => toast('Không lưu được file âm thanh này');
+  window.__onAndroidAudioError = () => toast(window.ClockI18n ? ClockI18n.t('toastAudioError') : 'Không lưu được file âm thanh này');
   $('#sound-file-input').onchange = async e => {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -2646,9 +2649,9 @@
       if (soundPickCb) soundPickCb(id);
       renderSounds();
       playSoundById(id, 3000);
-      toast('Đã thêm âm thanh: ' + name);
+      toast(window.ClockI18n ? ClockI18n.t('toastAudioAdded', { name }) : ('Đã thêm âm thanh: ' + name));
     } catch {
-      toast('Không lưu được file âm thanh này');
+      toast(window.ClockI18n ? ClockI18n.t('toastAudioError') : 'Không lưu được file âm thanh này');
     }
   };
 
@@ -2678,11 +2681,13 @@
     const dgEl = $('#st-timer-diag-val');
     if (dgEl) {
       if (dg && dg.end > 0 && dg.recv > 0) {
-        const f = ms => (Math.round(ms / 100) / 10).toFixed(1) + ' giây';
-        dgEl.textContent = `Hệ thống báo trễ ${f(dg.recv - dg.end)}` + (dg.ring >= dg.recv ? `, chuông kêu thêm ${f(dg.ring - dg.recv)}` : '');
-      } else dgEl.textContent = 'Chưa có dữ liệu';
+        const f = ms => (Math.round(ms / 100) / 10).toFixed(1) + ' ' + tr('unitSec');
+        dgEl.textContent = dg.ring >= dg.recv
+          ? (window.ClockI18n ? ClockI18n.t('diagLatency', { recv: f(dg.recv - dg.end), ring: f(dg.ring - dg.recv) }) : `Hệ thống báo trễ ${f(dg.recv - dg.end)}, chuông kêu thêm ${f(dg.ring - dg.recv)}`)
+          : (window.ClockI18n ? ClockI18n.t('diagLatencyRecv', { recv: f(dg.recv - dg.end) }) : `Hệ thống báo trễ ${f(dg.recv - dg.end)}`);
+      } else dgEl.textContent = tr('diagNoData');
     }
-    $('#st-perm-fs-val').textContent = ClockBridge.hasFullScreenIntentPermission() ? 'Đã cấp quyền' : 'Chưa cấp — nhấn để mở';
+    $('#st-perm-fs-val').textContent = ClockBridge.hasFullScreenIntentPermission() ? tr('permGranted') : tr('permMissing');
     syncVolumeSliderFromAndroid();
   }
 
@@ -2710,7 +2715,7 @@
   if (lowVolHide) lowVolHide.onclick = () => {
     try { localStorage.setItem('clock-hide-low-vol', '1'); } catch {}
     $('#low-vol-card').hidden = true;
-    toast('Đã ẩn cảnh báo âm lượng nhỏ');
+    toast(window.ClockI18n ? ClockI18n.t('toastLowVolHidden') : 'Đã ẩn cảnh báo âm lượng nhỏ');
   };
   const lowVolBoost = $('#low-vol-boost');
   if (lowVolBoost) lowVolBoost.onclick = () => {
@@ -2719,7 +2724,8 @@
     ClockBridge.setAlarmVolume(target);
     syncVolumeSliderFromAndroid();
     $('#low-vol-card').hidden = true;
-    toast(`Đã tăng âm lượng báo thức lên ${Math.round((target / max) * 100)}%`);
+    const pct = Math.round((target / max) * 100);
+    toast(window.ClockI18n ? ClockI18n.t('toastLowVolBoosted', { pct }) : `Đã tăng âm lượng báo thức lên ${pct}%`);
   };
 
   function paintVolumeSlider(cur, max) {
@@ -2983,8 +2989,9 @@
     return 0;
   }
   async function checkForUpdates(manual = false) {
+    const tr = (k, v) => (window.ClockI18n ? ClockI18n.t(k, v) : k);
     const curVer = ClockBridge.getAppVersion();
-    $('#st-version-val').textContent = `Hiện tại: v${curVer}` + (manual ? ' (đang kiểm tra...)' : '');
+    $('#st-version-val').textContent = tr('updCurrent', { ver: curVer }) + (manual ? tr('updChecking') : '');
     try {
       const res = await fetch('https://api.github.com/repos/Tuanphong3108/clock/releases/latest', { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2995,20 +3002,20 @@
       if (latestTag && compareVer(latestTag, curVer) > 0) {
         $('#update-dot').hidden = false;
         $('#update-banner').hidden = false;
-        $('#update-banner-title').textContent = `Có bản mới ${latestTag}`;
-        $('#update-banner-desc').textContent = `Phiên bản hiện tại: v${curVer}`;
+        $('#update-banner-title').textContent = tr('updFoundTitle', { tag: latestTag });
+        $('#update-banner-desc').textContent = tr('updCurrent', { ver: curVer });
         $('#update-download-btn').onclick = () => ClockBridge.openExternalUrl(dlUrl);
-        $('#st-version-val').textContent = `Hiện tại: v${curVer} · Có bản mới ${latestTag}`;
-        if (manual) toast(`Đã tìm thấy bản cập nhật ${latestTag}!`);
+        $('#st-version-val').textContent = tr('updFoundVal', { ver: curVer, tag: latestTag });
+        if (manual) toast(tr('updFoundToast', { tag: latestTag }));
       } else {
         $('#update-dot').hidden = true;
         $('#update-banner').hidden = true;
-        $('#st-version-val').textContent = `v${curVer} · Mới nhất`;
-        if (manual) toast('Bạn đang dùng phiên bản mới nhất!');
+        $('#st-version-val').textContent = tr('updLatestVal', { ver: curVer });
+        if (manual) toast(tr('updLatestToast'));
       }
     } catch {
-      $('#st-version-val').textContent = `v${curVer} · Không kiểm tra được`;
-      if (manual) toast('Không kiểm tra được cập nhật lúc này');
+      $('#st-version-val').textContent = tr('updFailVal', { ver: curVer });
+      if (manual) toast(tr('updFailToast'));
     }
   }
 
