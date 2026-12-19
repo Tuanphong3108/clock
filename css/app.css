@@ -1496,7 +1496,7 @@ html, body { height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavio
 .app-shell > .tab-views {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
   overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  margin: 0 -16px; padding: 8px 16px calc(112px + var(--safe-bottom));
+  margin: 0 -16px; padding: 8px 16px calc(200px + var(--safe-bottom)); /* chừa chỗ cho nút + để kéo lên khỏi bị che */
   scrollbar-width: none;
 }
 .app-shell > .tab-views::-webkit-scrollbar { display: none; }

@@ -1,3 +1,4 @@
 # Phiên bản mới
 
-- Sửa rung: dùng Vibrator trực tiếp, rung khi chọn chữ trong ô nhập liệu và khi nhấn giữ thanh điều hướng dưới.
+- Chừa thêm khoảng trống dưới cùng để kéo lên khỏi bị nút + che.
+- Chuyển tab thì tự cuộn về đầu.

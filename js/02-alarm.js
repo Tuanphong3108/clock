@@ -406,6 +406,7 @@
     $('#page-title').textContent = TAB_TITLES[tab];
     $$('.tab-view').forEach(v => { v.hidden = v.id !== 'view-' + tab; });
     $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+    const tv = document.querySelector('.tab-views'); if (tv) tv.scrollTop = 0;
     $('#fab').hidden = (tab === 'stopwatch' || (tab === 'timer' && timers.length === 0));
     if (tab === 'world') renderWorld();
     if (tab === 'timer') { renderTimers(); ensureWavyLoop(); }
