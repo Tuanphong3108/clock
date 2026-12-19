@@ -257,10 +257,13 @@ final class AlarmScheduler {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
+                .setOngoing(true)
                 .setContentIntent(openApp)
                 .setAutoCancel(false)
                 .addAction(0, "Bỏ qua", skipPi);
-        try { nm.notify(2000 + id, nb.build()); } catch (SecurityException ignored) {}
+        android.app.Notification n = nb.build();
+        n.flags |= android.app.Notification.FLAG_ONGOING_EVENT | android.app.Notification.FLAG_NO_CLEAR;
+        try { nm.notify(2000 + id, n); } catch (SecurityException ignored) {}
     }
     private static android.service.notification.StatusBarNotification findActiveNotification(NotificationManager nm, int notifId) {
         if (nm == null) return null;
@@ -308,10 +311,13 @@ final class AlarmScheduler {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setOnlyAlertOnce(true)
+                .setOngoing(true)
                 .setContentIntent(openApp)
                 .setAutoCancel(false)
                 .addAction(0, "Bỏ qua", skipPi);
-        try { nm.notify(notifId, nb.build()); } catch (SecurityException ignored) {}
+        android.app.Notification n = nb.build();
+        n.flags |= android.app.Notification.FLAG_ONGOING_EVENT | android.app.Notification.FLAG_NO_CLEAR;
+        try { nm.notify(notifId, n); } catch (SecurityException ignored) {}
     }
     static void cancelUpcomingNotification(Context c, int id) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
