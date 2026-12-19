@@ -2219,8 +2219,9 @@
     }
   }
   function renderSwControls() {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
     const main = $('#sw-main-btn');
-    main.textContent = swRunning ? 'Dừng' : (swElapsed > 0 ? 'Tiếp tục' : 'Bắt đầu');
+    main.textContent = swRunning ? tr('stop') : (swElapsed > 0 ? tr('resume') : tr('start'));
     main.className = 'sw-pill ' + (swRunning ? 'stop' : 'primary');
     $('#sw-reset-btn').hidden = swElapsed === 0 && !swRunning;
     $('#sw-lap-btn').hidden = !swRunning;
@@ -2755,6 +2756,7 @@
   };
   window.__onAppResume = () => {
     applyTheme(settings.theme);
+    if (window.ClockI18n) ClockI18n.applyDom(settings.language || 'system');
     pullNativeLiveState();
     renderAlarms();
     syncSettingsUI();
@@ -2869,10 +2871,23 @@
   }
   $('#settings-back').onclick = () => hideAnimated($('#settings-page'), 'page');
 
+  function applyLanguage(mode) {
+    if (!window.ClockI18n) return;
+    ClockI18n.applyDom(mode || 'system');
+    const titleKey = { alarm: 'tabAlarm', world: 'tabWorldFull', timer: 'tabTimer', stopwatch: 'tabStopwatch' }[currentTab] || 'tabAlarm';
+    const pt = $('#page-title');
+    if (pt) pt.textContent = ClockI18n.t(titleKey);
+    renderSwControls();
+  }
+
   function updateSetting(patch) {
     settings = { ...settings, ...patch };
     ClockBridge.saveSettings(settings);
     if (Object.prototype.hasOwnProperty.call(patch, 'theme')) applyTheme(settings.theme);
+    if (Object.prototype.hasOwnProperty.call(patch, 'language')) {
+      ClockBridge.setLanguage(settings.language);
+      applyLanguage(settings.language);
+    }
     syncSettingsUI();
     renderSheetDays();
     renderWorld();
@@ -2907,11 +2922,25 @@
   ], settings.timerFadeInSeconds, v => updateSetting({ timerFadeInSeconds: v }));
   $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').checked }));
   const stThemeBtn = $('#st-theme-btn');
-  if (stThemeBtn) stThemeBtn.onclick = () => openRadioDialog('Chủ đề', [
-    { value: 'system', label: 'Hệ thống' },
-    { value: 'light', label: 'Sáng' },
-    { value: 'dark', label: 'Tối' },
+  if (stThemeBtn) stThemeBtn.onclick = () => openRadioDialog(window.ClockI18n ? ClockI18n.t('stTheme') : 'Chủ đề', [
+    { value: 'system', label: window.ClockI18n ? ClockI18n.t('themeSystem') : 'Hệ thống' },
+    { value: 'light', label: window.ClockI18n ? ClockI18n.t('themeLight') : 'Sáng' },
+    { value: 'dark', label: window.ClockI18n ? ClockI18n.t('themeDark') : 'Tối' },
   ], settings.theme || 'system', v => updateSetting({ theme: v }));
+  const stLangBtn = $('#st-lang-btn');
+  if (stLangBtn) stLangBtn.onclick = () => {
+    const opts = window.ClockI18n
+      ? ClockI18n.options().map(o => ({ value: o.id, label: o.label }))
+      : [
+          { value: 'system', label: 'Theo hệ thống' },
+          { value: 'vi', label: 'Tiếng Việt' },
+          { value: 'en', label: 'English' },
+          { value: 'ja', label: '日本語' },
+          { value: 'zh', label: '中文' },
+          { value: 'ko', label: '한국어' },
+        ];
+    openRadioDialog(window.ClockI18n ? ClockI18n.t('stLanguage') : 'Ngôn ngữ', opts, settings.language || 'system', v => updateSetting({ language: v }));
+  };
   $('#st-perm-fullscreen').onclick = () => ClockBridge.openFullScreenIntentSettings();
   $('#st-check-update').onclick = () => checkForUpdates(true);
 
@@ -2984,6 +3013,7 @@
 
   // Init
   applyTheme(settings.theme);
+  applyLanguage(settings.language || 'system');
   renderAlarms();
   syncLowVolumeCard();
   renderWorld();
