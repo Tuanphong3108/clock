@@ -141,12 +141,13 @@
     if (targetMin == null) return '';
     const localMin = -now.getTimezoneOffset();
     const diffMin = targetMin - localMin;
-    if (diffMin === 0) return 'Cùng giờ';
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    if (diffMin === 0) return tr('sameTime');
     const sign = diffMin > 0 ? '+' : '-';
     const abs = Math.abs(diffMin);
     const h = Math.floor(abs / 60);
     const m = abs % 60;
-    return m ? `${sign}${h}g ${m}p` : `${sign}${h} giờ`;
+    return m ? `${sign}${h}:${String(m).padStart(2, '0')}` : `${sign}${h} ${tr('unitHourShort')}`;
   }
   function formatCityTime(tz, now = new Date()) {
     return new Intl.DateTimeFormat('en-GB', {
@@ -510,7 +511,8 @@
     currentTab = tab;
     if (window.__syncBack) setTimeout(window.__syncBack, 0);
     ClockBridge.haptic('tick');
-    $('#page-title').textContent = TAB_TITLES[tab];
+    const titleKeyMap = { alarm: 'tabAlarm', world: 'tabWorldFull', timer: 'tabTimer', stopwatch: 'tabStopwatch' };
+    $('#page-title').textContent = window.ClockI18n ? ClockI18n.t(titleKeyMap[tab] || 'tabAlarm') : TAB_TITLES[tab];
     $$('.tab-view').forEach(v => { v.hidden = v.id !== 'view-' + tab; });
     $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
     const tv = document.querySelector('.tab-views'); if (tv) tv.scrollTop = 0;
@@ -1353,10 +1355,12 @@
       try {
         const homeTz = settings.homeTimezone;
         const cityMeta = WORLD_CITIES.find(x => x.tz === homeTz);
-        const homeName = cityMeta ? `Nhà · ${cityMeta.name}` : `Nhà · ${homeTz}`;
+        const homePrefix = window.ClockI18n ? ClockI18n.t('homePrefix') : 'Nhà';
+        const homeTzTag = window.ClockI18n ? ClockI18n.t('homeTzTag') : 'Múi giờ nhà';
+        const homeName = cityMeta ? `${homePrefix} · ${cityMeta.name}` : `${homePrefix} · ${homeTz}`;
         const timeStr = formatCityTime(homeTz, now);
         const diffText = formatTzDiff(homeTz, now);
-        const diffLabel = diffText ? `${diffText} · Múi giờ nhà` : 'Múi giờ nhà';
+        const diffLabel = diffText ? `${diffText} · ${homeTzTag}` : homeTzTag;
 
         const homeCard = document.createElement('div');
         homeCard.className = 'world-card';
@@ -2650,22 +2654,26 @@
 
   // --- SETTINGS ---
   function syncSettingsUI() {
-    $('#st-silence-val').textContent = settings.silenceAfterMinutes ? `${settings.silenceAfterMinutes} phút` : 'Không bao giờ';
-    $('#st-snooze-val').textContent = `${settings.snoozeMinutes} phút`;
-    $('#st-fade-val').textContent = settings.fadeInSeconds ? `${settings.fadeInSeconds} giây` : 'Không bao giờ';
-    const vbMap = { volume: 'Điều khiển âm lượng', snooze: 'Báo lại', dismiss: 'Dừng' };
-    $('#st-volbtn-val').textContent = vbMap[settings.volumeButtonAction] || 'Điều khiển âm lượng';
-    $('#st-weekstart-val').textContent = settings.weekStart === 0 ? 'Chủ nhật' : settings.weekStart === 6 ? 'Thứ bảy' : 'Thứ hai';
-    $('#st-clockstyle-val').textContent = settings.clockStyle === 'analog' ? 'Đồng hồ kim' : 'Đồng hồ số';
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    $('#st-silence-val').textContent = settings.silenceAfterMinutes ? `${settings.silenceAfterMinutes} ${tr('unitMin')}` : tr('never');
+    $('#st-snooze-val').textContent = `${settings.snoozeMinutes} ${tr('unitMin')}`;
+    $('#st-fade-val').textContent = settings.fadeInSeconds ? `${settings.fadeInSeconds} ${tr('unitSec')}` : tr('never');
+    const vbMap = { volume: tr('volActionVolume'), snooze: tr('volActionSnooze'), dismiss: tr('volActionDismiss') };
+    $('#st-volbtn-val').textContent = vbMap[settings.volumeButtonAction] || tr('volActionVolume');
+    $('#st-weekstart-val').textContent = settings.weekStart === 0 ? tr('weekSun') : settings.weekStart === 6 ? tr('weekSat') : tr('weekMon');
+    $('#st-clockstyle-val').textContent = settings.clockStyle === 'analog' ? tr('styleAnalog') : tr('styleDigital');
     $('#st-show-seconds').checked = !!settings.showSeconds;
     $('#st-auto-home').checked = !!settings.autoHomeClock;
     $('#st-home-tz-val').textContent = settings.homeTimezone;
     $('#st-timer-sound-val').textContent = soundName(settings.timerSound);
-    $('#st-timer-fade-val').textContent = settings.timerFadeInSeconds ? `${settings.timerFadeInSeconds} giây` : 'Không bao giờ';
+    $('#st-timer-fade-val').textContent = settings.timerFadeInSeconds ? `${settings.timerFadeInSeconds} ${tr('unitSec')}` : tr('never');
     $('#st-timer-vibrate').checked = !!settings.timerVibrate;
 
     const themeVal = $('#st-theme-val');
-    if (themeVal) themeVal.textContent = THEME_LABELS[settings.theme] || 'Hệ thống';
+    if (themeVal) {
+      const thKey = settings.theme === 'light' ? 'themeLight' : settings.theme === 'dark' ? 'themeDark' : 'themeSystem';
+      themeVal.textContent = tr(thKey);
+    }
     const dg = ClockBridge.getTimerDiag && ClockBridge.getTimerDiag();
     const dgEl = $('#st-timer-diag-val');
     if (dgEl) {
@@ -2893,33 +2901,54 @@
     renderWorld();
   }
 
-  $('#st-silence-btn').onclick = () => openRadioDialog('Im lặng sau', [
-    ...[1, 5, 10, 15, 20, 25].map(v => ({ value: v, label: `${v} phút` })),
-    { value: 0, label: 'Không bao giờ' },
-  ], settings.silenceAfterMinutes, v => updateSetting({ silenceAfterMinutes: v }));
-  $('#st-snooze-btn').onclick = () => openRadioDialog('Thời lượng báo lại',
-    Array.from({ length: 20 }, (_, i) => ({ value: i + 1, label: `${i + 1} phút` })),
-    settings.snoozeMinutes, v => updateSetting({ snoozeMinutes: v }));
-  $('#st-fade-btn').onclick = () => openRadioDialog('Tăng dần âm lượng', [
-    { value: 0, label: 'Không bao giờ' }, { value: 5, label: '5 giây' }, { value: 10, label: '10 giây' }, { value: 30, label: '30 giây' },
-  ], settings.fadeInSeconds, v => updateSetting({ fadeInSeconds: v }));
-  $('#st-volbtn-btn').onclick = () => openRadioDialog('Nút âm lượng khi kêu', [
-    { value: 'volume', label: 'Điều khiển âm lượng' }, { value: 'snooze', label: 'Báo lại' }, { value: 'dismiss', label: 'Dừng' },
-  ], settings.volumeButtonAction, v => updateSetting({ volumeButtonAction: v }));
-  $('#st-weekstart-btn').onclick = () => openRadioDialog('Tuần bắt đầu vào', [
-    { value: 1, label: 'Thứ hai' }, { value: 6, label: 'Thứ bảy' }, { value: 0, label: 'Chủ nhật' },
-  ], settings.weekStart, v => updateSetting({ weekStart: v }));
-  $('#st-clockstyle-btn').onclick = () => openRadioDialog('Kiểu đồng hồ', [
-    { value: 'digital', label: 'Đồng hồ số' }, { value: 'analog', label: 'Đồng hồ kim' },
-  ], settings.clockStyle, v => updateSetting({ clockStyle: v }));
+  $('#st-silence-btn').onclick = () => {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    openRadioDialog(tr('stSilence'), [
+      ...[1, 5, 10, 15, 20, 25].map(v => ({ value: v, label: `${v} ${tr('unitMin')}` })),
+      { value: 0, label: tr('never') },
+    ], settings.silenceAfterMinutes, v => updateSetting({ silenceAfterMinutes: v }));
+  };
+  $('#st-snooze-btn').onclick = () => {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    openRadioDialog(tr('stSnooze'),
+      Array.from({ length: 20 }, (_, i) => ({ value: i + 1, label: `${i + 1} ${tr('unitMin')}` })),
+      settings.snoozeMinutes, v => updateSetting({ snoozeMinutes: v }));
+  };
+  $('#st-fade-btn').onclick = () => {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    openRadioDialog(tr('stFade'), [
+      { value: 0, label: tr('never') }, { value: 5, label: `5 ${tr('unitSec')}` }, { value: 10, label: `10 ${tr('unitSec')}` }, { value: 30, label: `30 ${tr('unitSec')}` },
+    ], settings.fadeInSeconds, v => updateSetting({ fadeInSeconds: v }));
+  };
+  $('#st-volbtn-btn').onclick = () => {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    openRadioDialog(tr('stVolBtn'), [
+      { value: 'volume', label: tr('volActionVolume') }, { value: 'snooze', label: tr('volActionSnooze') }, { value: 'dismiss', label: tr('volActionDismiss') },
+    ], settings.volumeButtonAction, v => updateSetting({ volumeButtonAction: v }));
+  };
+  $('#st-weekstart-btn').onclick = () => {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    openRadioDialog(tr('stWeekStart'), [
+      { value: 1, label: tr('weekMon') }, { value: 6, label: tr('weekSat') }, { value: 0, label: tr('weekSun') },
+    ], settings.weekStart, v => updateSetting({ weekStart: v }));
+  };
+  $('#st-clockstyle-btn').onclick = () => {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    openRadioDialog(tr('stClockStyle'), [
+      { value: 'digital', label: tr('styleDigital') }, { value: 'analog', label: tr('styleAnalog') },
+    ], settings.clockStyle, v => updateSetting({ clockStyle: v }));
+  };
   $('#st-show-seconds').addEventListener('change', () => updateSetting({ showSeconds: $('#st-show-seconds').checked }));
   $('#st-auto-home').addEventListener('change', () => updateSetting({ autoHomeClock: $('#st-auto-home').checked }));
   $('#st-home-tz-btn').onclick = () => openTimezonePickerPage();
   $('#st-datetime-btn').onclick = () => ClockBridge.openDateTimeSettings();
-  $('#st-timer-sound-btn').onclick = () => openSoundPicker('Âm thanh hẹn giờ', settings.timerSound, id => updateSetting({ timerSound: id }), false);
-  $('#st-timer-fade-btn').onclick = () => openRadioDialog('Tăng dần âm lượng (Hẹn giờ)', [
-    { value: 0, label: 'Không bao giờ' }, { value: 5, label: '5 giây' }, { value: 10, label: '10 giây' },
-  ], settings.timerFadeInSeconds, v => updateSetting({ timerFadeInSeconds: v }));
+  $('#st-timer-sound-btn').onclick = () => openSoundPicker(window.ClockI18n ? ClockI18n.t('stTimerSound') : 'Âm thanh hẹn giờ', settings.timerSound, id => updateSetting({ timerSound: id }), false);
+  $('#st-timer-fade-btn').onclick = () => {
+    const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+    openRadioDialog(`${tr('stFade')} (${tr('tabTimer')})`, [
+      { value: 0, label: tr('never') }, { value: 5, label: `5 ${tr('unitSec')}` }, { value: 10, label: `10 ${tr('unitSec')}` },
+    ], settings.timerFadeInSeconds, v => updateSetting({ timerFadeInSeconds: v }));
+  };
   $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').checked }));
   const stThemeBtn = $('#st-theme-btn');
   if (stThemeBtn) stThemeBtn.onclick = () => openRadioDialog(window.ClockI18n ? ClockI18n.t('stTheme') : 'Chủ đề', [
