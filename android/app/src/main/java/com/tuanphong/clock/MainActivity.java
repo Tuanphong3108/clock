@@ -61,7 +61,8 @@ public class MainActivity extends Activity {
         LiveStateStore.ensureLiveChannel(this);
 
         web = new WebView(this);
-        web.setBackgroundColor(getSystemColorInt("system_neutral1_900", 0xFF121216));
+        int initBg = resolveIsDark() ? getSystemColorInt("system_neutral1_900", 0xFF121216) : getSystemColorInt("system_neutral1_10", 0xFFFBF8FD);
+        web.setBackgroundColor(initBg);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -113,7 +114,7 @@ public class MainActivity extends Activity {
         });
         applySystemBarsColor();
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
-        root.setBackgroundColor(getSystemColorInt("system_neutral1_900", 0xFF121216));
+        root.setBackgroundColor(initBg);
         root.addView(web, new android.widget.FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT));
@@ -359,8 +360,26 @@ public class MainActivity extends Activity {
         return String.format("#%06X", (0xFFFFFF & color));
     }
 
+    private boolean resolveSystemIsDark() {
+        int mask = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return mask == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private boolean resolveIsDark() {
+        String mode = AlarmScheduler.getSettings(this).optString("theme", "system");
+        if ("light".equals(mode)) return false;
+        if ("dark".equals(mode)) return true;
+        return resolveSystemIsDark();
+    }
+
     private void applySystemBarsColor() {
-        int bg = getSystemColorInt("system_neutral1_900", 0xFF121216);
+        applySystemBarsColor(resolveIsDark());
+    }
+
+    private void applySystemBarsColor(boolean isDark) {
+        int bg = isDark
+                ? getSystemColorInt("system_neutral1_900", 0xFF121216)
+                : getSystemColorInt("system_neutral1_10", 0xFFFBF8FD);
         try {
             if (Build.VERSION.SDK_INT >= 30) {
                 getWindow().setDecorFitsSystemWindows(false);
@@ -370,8 +389,31 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 29) {
                 getWindow().setNavigationBarContrastEnforced(false);
             }
-            getWindow().getDecorView().setBackgroundColor(bg);
-            if (web != null) web.setBackgroundColor(bg);
+            android.view.View decor = getWindow().getDecorView();
+            decor.setBackgroundColor(bg);
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.view.WindowInsetsController ctrl = decor.getWindowInsetsController();
+                if (ctrl != null) {
+                    int lightMask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    ctrl.setSystemBarsAppearance(isDark ? 0 : lightMask, lightMask);
+                }
+            } else if (Build.VERSION.SDK_INT >= 23) {
+                int flags = decor.getSystemUiVisibility();
+                if (isDark) flags &= ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                else flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (Build.VERSION.SDK_INT >= 26) {
+                    if (isDark) flags &= ~android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    else flags |= android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+                decor.setSystemUiVisibility(flags);
+            }
+            if (web != null) {
+                web.setBackgroundColor(bg);
+                if (web.getParent() instanceof android.view.View) {
+                    ((android.view.View) web.getParent()).setBackgroundColor(bg);
+                }
+            }
         } catch (Exception ignored) {}
     }
 
@@ -388,25 +430,48 @@ public class MainActivity extends Activity {
     }
 
     private JSONObject buildDynamicColors() {
+        return buildDynamicColors(resolveIsDark());
+    }
+
+    private JSONObject buildDynamicColors(boolean isDark) {
         JSONObject o = new JSONObject();
         if (Build.VERSION.SDK_INT < 31) return o;
         try {
-            o.put("primary", toHex(getSystemColorInt("system_accent1_200", 0xFFC4CFFF)));
-            o.put("onPrimary", toHex(getSystemColorInt("system_accent1_800", 0xFF1F2F60)));
-            o.put("primaryContainer", toHex(getSystemColorInt("system_accent1_700", 0xFF3F4C6E)));
-            o.put("onPrimaryContainer", toHex(getSystemColorInt("system_accent1_100", 0xFFE5E8FF)));
-            o.put("fab", toHex(getSystemColorInt("system_accent3_200", 0xFFE8D0FF)));
-            o.put("onFab", toHex(getSystemColorInt("system_accent3_800", 0xFF3B1E5E)));
-            o.put("secondaryContainer", toHex(getSystemColorInt("system_accent2_700", 0xFF2B2E38)));
-            o.put("onSecondaryContainer", toHex(getSystemColorInt("system_accent2_100", 0xFFE4E2EC)));
-            o.put("surface", toHex(getSystemColorInt("system_neutral1_900", 0xFF121216)));
-            o.put("surfaceCard", toHex(getSystemColorInt("system_neutral2_900", 0xFF1A1B20)));
-            o.put("surfaceHigh", toHex(getSystemColorInt("system_neutral2_800", 0xFF23242B)));
-            o.put("nav", toHex(getSystemColorInt("system_neutral2_900", 0xFF191A20)));
-            o.put("onSurface", toHex(getSystemColorInt("system_neutral1_100", 0xFFECEBF0)));
-            o.put("onSurfaceVariant", toHex(getSystemColorInt("system_neutral2_200", 0xFFB8B7C2)));
-            o.put("outline", toHex(getSystemColorInt("system_neutral2_400", 0xFF7D7C88)));
-            o.put("accentGlow", toHex(getSystemColorInt("system_accent1_900", 0xFF1F2438)));
+            if (isDark) {
+                o.put("primary", toHex(getSystemColorInt("system_accent1_200", 0xFFC4CFFF)));
+                o.put("onPrimary", toHex(getSystemColorInt("system_accent1_800", 0xFF1F2F60)));
+                o.put("primaryContainer", toHex(getSystemColorInt("system_accent1_700", 0xFF3F4C6E)));
+                o.put("onPrimaryContainer", toHex(getSystemColorInt("system_accent1_100", 0xFFE5E8FF)));
+                o.put("fab", toHex(getSystemColorInt("system_accent3_200", 0xFFE8D0FF)));
+                o.put("onFab", toHex(getSystemColorInt("system_accent3_800", 0xFF3B1E5E)));
+                o.put("secondaryContainer", toHex(getSystemColorInt("system_accent2_700", 0xFF2B2E38)));
+                o.put("onSecondaryContainer", toHex(getSystemColorInt("system_accent2_100", 0xFFE4E2EC)));
+                o.put("surface", toHex(getSystemColorInt("system_neutral1_900", 0xFF121216)));
+                o.put("surfaceCard", toHex(getSystemColorInt("system_neutral2_900", 0xFF1A1B20)));
+                o.put("surfaceHigh", toHex(getSystemColorInt("system_neutral2_800", 0xFF23242B)));
+                o.put("nav", toHex(getSystemColorInt("system_neutral2_900", 0xFF191A20)));
+                o.put("onSurface", toHex(getSystemColorInt("system_neutral1_100", 0xFFECEBF0)));
+                o.put("onSurfaceVariant", toHex(getSystemColorInt("system_neutral2_200", 0xFFB8B7C2)));
+                o.put("outline", toHex(getSystemColorInt("system_neutral2_400", 0xFF7D7C88)));
+                o.put("accentGlow", toHex(getSystemColorInt("system_accent1_900", 0xFF1F2438)));
+            } else {
+                o.put("primary", toHex(getSystemColorInt("system_accent1_600", 0xFF3F51B5)));
+                o.put("onPrimary", toHex(getSystemColorInt("system_neutral1_0", 0xFFFFFFFF)));
+                o.put("primaryContainer", toHex(getSystemColorInt("system_accent1_100", 0xFFE0E4FF)));
+                o.put("onPrimaryContainer", toHex(getSystemColorInt("system_accent1_900", 0xFF141E4A)));
+                o.put("fab", toHex(getSystemColorInt("system_accent3_100", 0xFFEDD6FF)));
+                o.put("onFab", toHex(getSystemColorInt("system_accent3_900", 0xFF2D1050)));
+                o.put("secondaryContainer", toHex(getSystemColorInt("system_accent2_100", 0xFFE7E6F0)));
+                o.put("onSecondaryContainer", toHex(getSystemColorInt("system_accent2_900", 0xFF1C1B22)));
+                o.put("surface", toHex(getSystemColorInt("system_neutral1_10", 0xFFFBF8FD)));
+                o.put("surfaceCard", toHex(getSystemColorInt("system_neutral1_0", 0xFFFFFFFF)));
+                o.put("surfaceHigh", toHex(getSystemColorInt("system_neutral2_100", 0xFFEFEDF4)));
+                o.put("nav", toHex(getSystemColorInt("system_neutral2_50", 0xFFF4F2F8)));
+                o.put("onSurface", toHex(getSystemColorInt("system_neutral1_900", 0xFF1A1B20)));
+                o.put("onSurfaceVariant", toHex(getSystemColorInt("system_neutral2_700", 0xFF4B4A55)));
+                o.put("outline", toHex(getSystemColorInt("system_neutral2_500", 0xFF797785)));
+                o.put("accentGlow", toHex(getSystemColorInt("system_accent1_50", 0xFFE8ECFF)));
+            }
         } catch (Exception ignored) {}
         return o;
     }
@@ -445,9 +510,16 @@ public class MainActivity extends Activity {
             try { AlarmScheduler.saveSettings(MainActivity.this, json); return true; } catch (Exception e) { return false; }
         }
 
-        // Màu hệ thống Material You (Dark Dynamic Colors, Android 12+)
+        // Màu hệ thống Material You (Light/Dark Dynamic Colors, Android 12+)
         @JavascriptInterface public String getDynamicColors() {
             return buildDynamicColors().toString();
+        }
+        @JavascriptInterface public String getDynamicColorsForTheme(boolean isDark) {
+            return buildDynamicColors(isDark).toString();
+        }
+        @JavascriptInterface public void setTheme(String mode) {
+            boolean isDark = "light".equals(mode) ? false : ("dark".equals(mode) ? true : resolveSystemIsDark());
+            runOnUiThread(() -> applySystemBarsColor(isDark));
         }
 
         // Chọn, lưu (device-protected storage cho Direct Boot), phát thử & xoá âm thanh tuỳ chỉnh
