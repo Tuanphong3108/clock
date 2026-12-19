@@ -75,14 +75,15 @@ public class RingActivity extends Activity {
                     pushNowPlaying();
                 }
             });
+            String lang = ClockI18n.resolveLang(this);
             if (isTimer) {
-                String safeLbl = timerLabel == null ? "Hết giờ hẹn!" : timerLabel;
-                web.loadUrl("file:///android_asset/timer.html#label=" + android.net.Uri.encode(safeLbl) + "&endAt=" + endAt);
+                String safeLbl = (timerLabel == null || timerLabel.isEmpty()) ? ClockI18n.str(this, "timer_done") : timerLabel;
+                web.loadUrl("file:///android_asset/timer.html#label=" + android.net.Uri.encode(safeLbl) + "&endAt=" + endAt + "&lang=" + lang);
             } else {
                 JSONObject o = AlarmScheduler.get(this, getIntent().getIntExtra("id", 0));
                 String label = o == null ? "" : o.optString("label");
                 int snoozeMin = AlarmScheduler.getSettings(this).optInt("snoozeMinutes", (int) AlarmScheduler.DEFAULT_SNOOZE_MIN);
-                web.loadUrl("file:///android_asset/alarm.html#label=" + android.net.Uri.encode(label) + "&snooze=" + snoozeMin);
+                web.loadUrl("file:///android_asset/alarm.html#label=" + android.net.Uri.encode(label) + "&snooze=" + snoozeMin + "&lang=" + lang);
             }
             root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         } catch (Throwable t) { web = null; }
@@ -91,11 +92,11 @@ public class RingActivity extends Activity {
         fallback.setOrientation(LinearLayout.VERTICAL);
         fallback.setGravity(Gravity.CENTER);
         if (isTimer) {
-            fallback.addView(btn("Dừng", () -> send(RingService.STOP)));
+            fallback.addView(btn(ClockI18n.str(this, "stop"), () -> send(RingService.STOP)));
             fallback.addView(btn("+1:00", this::addMinuteAndClose));
         } else {
-            fallback.addView(btn("Tắt", () -> send(RingService.STOP)));
-            fallback.addView(btn("Báo lại", () -> send(RingService.SNOOZE)));
+            fallback.addView(btn(ClockI18n.str(this, "dismiss"), () -> send(RingService.STOP)));
+            fallback.addView(btn(ClockI18n.str(this, "snooze"), () -> send(RingService.SNOOZE)));
         }
         root.addView(fallback, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
