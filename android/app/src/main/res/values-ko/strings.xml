@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">시계</string>
+    <string name="widget_analog_label">아날로그</string>
+    <string name="widget_digital_label">디지털</string>
+    <string name="widget_stacked_label">세로형</string>
+    <string name="widget_world_label">세계 시계</string>
+    <string name="widget_analog_desc">시계 모드를 선택할 수 있는 아날로그 시계</string>
+    <string name="widget_digital_desc">날짜 및 다음 알람이 표시되는 디지털 시계</string>
+    <string name="widget_stacked_desc">시와 분이 위아래로 배치된 디지털 시계</string>
+    <string name="widget_world_desc">여러 도시의 현재 시간</string>
+</resources>
