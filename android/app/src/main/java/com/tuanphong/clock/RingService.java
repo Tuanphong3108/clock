@@ -64,12 +64,15 @@ public class RingService extends Service {
 
         JSONObject st = AlarmScheduler.getSettings(this);
         int fadeInSec;
+        boolean shufflePref;
         if (isTimer) {
             label = i.getStringExtra("label");
             if (label == null || label.isEmpty()) label = "Hết giờ hẹn!";
             shouldVibrate = st.optBoolean("timerVibrate", true);
             soundId = st.optString("timerSound", "stock_oz");
             fadeInSec = st.optInt("timerFadeInSeconds", 0);
+            shufflePref = st.has("timerShuffle") ? st.optBoolean("timerShuffle", false) : false;
+            hasShufflePref = st.has("timerShuffle");
             long endAt = i.getLongExtra("endAt", System.currentTimeMillis());
             fullIntent = new Intent(this, RingActivity.class)
                     .putExtra("mode", "timer")
@@ -82,10 +85,13 @@ public class RingService extends Service {
             shouldVibrate = o == null || o.optBoolean("vibrate", true);
             soundId = o == null ? "default" : o.optString("sound", "default");
             fadeInSec = st.optInt("fadeInSeconds", 0);
+            hasShufflePref = o != null && o.has("shuffle");
+            shufflePref = hasShufflePref && o.optBoolean("shuffle", false);
             fullIntent = new Intent(this, RingActivity.class)
                     .putExtra("id", id)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         }
+        mpShufflePref = shufflePref;
 
         PendingIntent full = PendingIntent.getActivity(this, isTimer ? 999 : id, fullIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -254,9 +260,12 @@ public class RingService extends Service {
     private java.util.Map<String, String> mpArtists;
     private java.util.Map<String, String[]> mpTrackMeta;
     private String mpLastPath;
+    private String mpLastKey;
     private int mpIdx;
     private int mpFade;
     private boolean mpShuffle;
+    private boolean mpShufflePref;
+    private boolean hasShufflePref;
 
     private String customSoundName(String id) {
         org.json.JSONArray list = AlarmScheduler.getCustomSounds(this);
@@ -321,13 +330,24 @@ public class RingService extends Service {
         if (mpQueue.isEmpty()) return false;
         mpIdx = 0;
         mpFade = fadeInSec;
-        mpLastPath = null;
+        mpLastKey = "mp_last_" + (isTimer ? "timer" : ("alarm_" + id)) + "_" + soundId;
+        String prevLast = AlarmScheduler.prefs(this).getString(mpLastKey, null);
+        mpLastPath = prevLast;
         loadMpTrackMeta();
         JSONObject src = AlarmScheduler.getMpSource(this, soundId);
-        mpShuffle = src != null && src.optBoolean("sh", false);
-        if (mpShuffle) {
+        mpShuffle = hasShufflePref ? mpShufflePref : (src != null && src.optBoolean("sh", false));
+        if (mpShuffle && mpQueue.size() > 1) {
             mpArtists = MediaLink.artistMap(this);
-            smartShuffle(mpQueue, mpArtists, null);
+            // Chọn ngẫu nhiên 1 bài mở đầu (ưu tiên khác bài kêu lần trước), rồi xáo trộn lại phần còn lại
+            java.util.Random rng = new java.util.Random();
+            java.util.List<Integer> candidates = new java.util.ArrayList<>();
+            for (int i = 0; i < mpQueue.size(); i++) {
+                if (prevLast == null || !mpQueue.get(i).equals(prevLast)) candidates.add(i);
+            }
+            int firstIdx = candidates.isEmpty() ? rng.nextInt(mpQueue.size()) : candidates.get(rng.nextInt(candidates.size()));
+            String firstPath = mpQueue.remove(firstIdx);
+            smartShuffle(mpQueue, mpArtists, firstPath);
+            mpQueue.add(0, firstPath);
         } else {
             mpArtists = null;
         }
@@ -412,6 +432,9 @@ public class RingService extends Service {
                 p.prepare();
                 mpIdx = i;
                 mpLastPath = path;
+                if (mpShuffle && mpLastKey != null) {
+                    AlarmScheduler.prefs(this).edit().putString(mpLastKey, path).apply();
+                }
                 final MediaPlayer old = player;
                 if (n == 1) {
                     p.setLooping(true);
