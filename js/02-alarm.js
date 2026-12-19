@@ -646,6 +646,7 @@
   let sheetMask = 0;
   let sheetLabel = '';
   let sheetSound = 'default';
+  let sheetShuffle = false;
   let returnToAlarmSheet = false;
 
   function getOrderedDayIndices() {
@@ -885,6 +886,7 @@
     sheetMask = a ? a.days : 0;
     sheetLabel = a?.label || '';
     sheetSound = a?.sound || 'default';
+    sheetShuffle = !!a?.shuffle;
     $('#sheet-time-display').textContent = fmtTime(sheetHour, sheetMinute);
     $('#sheet-label-val').textContent = sheetLabel || 'Chuông báo';
     $('#sheet-sound-val').textContent = soundName(sheetSound);
@@ -931,6 +933,7 @@
       days: sheetMask,
       label: sheetLabel,
       sound: sheetSound,
+      shuffle: !!sheetShuffle,
       vibrate: $('#sheet-vibrate').checked,
       isWakeup: !!editingAlarm?.isWakeup,
       enabled: true,
@@ -1908,7 +1911,7 @@
   $('#sw-lap-next').onclick = () => $('#sw-laps-row').scrollBy({ left: 140, behavior: 'smooth' });
 
   // --- SOUND PICKER ---
-  let soundPickCb = null, soundPickCurrent = 'default', soundPickKind = 'alarm';
+  let soundPickCb = null, soundPickCurrent = 'default', soundPickKind = 'alarm', soundPickShuffle = false;
   function switchSoundTab(tab) {
     const isMedia = tab === 'media';
     $$('.sound-tab').forEach(b => {
@@ -2014,7 +2017,7 @@
     return row;
   }
   function mpPick(id, name, src) {
-    src.sh = $('#mp-shuffle').checked;
+    src.sh = !!soundPickShuffle;
     if (!ClockBridge.saveMpSource(id, src)) { toast('Không chọn được nhạc này'); return; }
     const names = readJson('clock-mp-names', {});
     names[id] = name || 'Media Player';
@@ -2100,10 +2103,14 @@
       more.textContent = q ? 'Không tìm thấy kết quả' : 'Media Player chưa có bài nào';
     }
   }
-  $('#mp-shuffle').checked = !!readJson('clock-mp-shuffle', false);
+  $('#mp-shuffle').checked = false;
   $('#mp-shuffle').onchange = e => {
-    writeJson('clock-mp-shuffle', e.target.checked);
-    if (/^mp_/.test(soundPickCurrent)) ClockBridge.setMpShuffle(soundPickCurrent, e.target.checked);
+    soundPickShuffle = !!e.target.checked;
+    if (soundPickKind === 'alarm') {
+      sheetShuffle = soundPickShuffle;
+    } else {
+      updateSetting({ timerShuffle: soundPickShuffle });
+    }
   };
   $('#mp-refresh').onclick = () => renderMedia(true);
   $('#mp-search').oninput = e => { mpQuery = e.target.value; renderMedia(false); };
@@ -2112,6 +2119,8 @@
     soundPickKind = fromAlarmSheet ? 'alarm' : 'timer';
     soundPickCb = cb;
     soundPickCurrent = current;
+    soundPickShuffle = fromAlarmSheet ? !!sheetShuffle : !!settings.timerShuffle;
+    $('#mp-shuffle').checked = soundPickShuffle;
     returnToAlarmSheet = !!fromAlarmSheet;
     $('#sound-page-title').textContent = title;
     renderSounds();
