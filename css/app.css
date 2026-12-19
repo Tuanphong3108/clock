@@ -1380,6 +1380,106 @@ input.tp-box:focus {
 .sheet-status-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--md-sys-color-on-surface-variant); padding: 0 2px; }
 .date-hint { display: inline-flex; align-items: center; gap: 6px; color: var(--md-sys-color-on-surface); font-variation-settings: "ROND" 100; }
 .date-hint .material-symbols-rounded { font-size: 18px; }
+.date-hint.date-btn {
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  margin-right: -10px;
+  border-radius: 999px;
+  font: 500 0.9rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  cursor: pointer;
+  transition: background 0.18s var(--m3e-default-effects), color 0.18s, transform 0.25s var(--m3e-fast-spatial);
+}
+.date-hint.date-btn:active { transform: scale(0.95); background: var(--md-sys-color-secondary-container); }
+.date-hint.date-btn.has-range {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* Date Range Picker inside custom dialog */
+.drp-wrap { display: flex; flex-direction: column; gap: 10px; user-select: none; }
+.drp-summary {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--md-sys-color-surface-card);
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 0.88rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  text-align: center;
+}
+.drp-summary.ready {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.drp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drp-month-label {
+  font: 600 1rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  color: var(--md-sys-color-on-surface);
+}
+.drp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font: 600 0.78rem var(--app-font);
+  color: var(--md-sys-color-on-surface-variant);
+  padding: 2px 0;
+}
+.drp-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; }
+.drp-empty { height: 40px; }
+.drp-cell {
+  position: relative;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: 500 0.9rem var(--app-font);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "ROND" 100;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.drp-cell::before {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+  background: transparent;
+  z-index: 0;
+}
+.drp-cell span {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s, color 0.16s, transform 0.2s var(--m3e-fast-spatial);
+}
+.drp-cell:active:not(:disabled) span { transform: scale(0.9); }
+.drp-cell.past {
+  color: var(--md-sys-color-outline);
+  opacity: 0.42;
+  cursor: default;
+}
+.drp-cell.today:not(.range-start):not(.range-end) span {
+  box-shadow: inset 0 0 0 1.5px var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+}
+.drp-cell.in-range::before { background: var(--md-sys-color-primary-container); }
+.drp-cell.range-start.has-end::before { left: 50%; background: var(--md-sys-color-primary-container); }
+.drp-cell.range-end.has-start::before { right: 50%; background: var(--md-sys-color-primary-container); }
+.drp-cell.range-start span,
+.drp-cell.range-end span {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-weight: 650;
+}
 
 .sheet-stack { display: flex; flex-direction: column; gap: 3px; border-radius: 24px; overflow: hidden; }
 .stack-row {
