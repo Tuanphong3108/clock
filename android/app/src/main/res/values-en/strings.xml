@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Clock</string>
+    <string name="widget_analog_label">Analog</string>
+    <string name="widget_digital_label">Digital</string>
+    <string name="widget_stacked_label">Stacked</string>
+    <string name="widget_world_label">World</string>
+    <string name="widget_analog_desc">Analog clock with selectable faces</string>
+    <string name="widget_digital_desc">Digital clock with date and next alarm</string>
+    <string name="widget_stacked_desc">Stacked digital clock with hours over minutes</string>
+    <string name="widget_world_desc">Current time in multiple cities</string>
+</resources>
