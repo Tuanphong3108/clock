@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'v2026_12_19_fix_mp_alarm_name';
+const CACHE_VERSION = 'v2026_12_19_i18n';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
@@ -10,6 +10,7 @@ const APP_SHELL = [
   './css/app.css',
   './js/00-splash.js',
   './js/24-m3e-loader.js',
+  './js/01-i18n.js',
   './js/02-alarm.js',
   './js/06-android-bridge.js'
 ];
