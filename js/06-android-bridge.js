@@ -140,6 +140,10 @@
       if (A && typeof A.mpInstalled === 'function') { try { return !!A.mpInstalled(); } catch {} }
       return true;
     },
+    spotifyInstalled: () => {
+      if (A && typeof A.spotifyInstalled === 'function') { try { return !!A.spotifyInstalled(); } catch {} }
+      return !A;
+    },
     setMpShuffle: (id, on) => {
       if (A && typeof A.setMpShuffle === 'function') { try { A.setMpShuffle(String(id), !!on); return true; } catch {} }
       return false;
