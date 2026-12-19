@@ -1014,19 +1014,21 @@ html, body {
   max-width: 680px;
   width: 100%;
   margin: 0 auto;
-  padding: 2px 16px 8px;
+  padding: 0 0 8px;
   background: var(--md-sys-color-surface);
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
   flex-shrink: 0;
 }
 .sound-tabs {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   gap: 8px;
-  padding: 2px 0;
+  padding: 2px 16px;
   overflow-x: auto;
   overflow-y: hidden;
+  scroll-padding-inline: 16px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
