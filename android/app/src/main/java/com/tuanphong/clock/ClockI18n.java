@@ -235,9 +235,9 @@ final class ClockI18n {
                     }
                 }
             }
-            JSONArray timers = LiveStateStore.getTimers(c);
+            JSONArray timers = new JSONArray(LiveStateStore.getTimersJson(c));
             LiveStateStore.syncTimerNotifications(c, timers);
-            JSONObject sw = LiveStateStore.getStopwatch(c);
+            JSONObject sw = new JSONObject(LiveStateStore.getStopwatchJson(c));
             LiveStateStore.syncStopwatchNotificationFromObj(c, sw);
         } catch (Exception ignored) {}
     }
