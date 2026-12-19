@@ -1,3 +1,4 @@
 # Phiên bản mới
 
-- Sửa lỗi hủy cử chỉ quay lại (thả tay giữa chừng) làm animation mở của màn hình/hộp thoại chạy lại.
+- Dải ngày chỉ 1 ngày: không cần chọn thứ, phần chọn thứ bị xám.
+- Dải ngày dưới 7 ngày: các thứ không có trong dải bị xám và tắt.

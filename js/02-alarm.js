@@ -808,20 +808,48 @@
     paintSheetDays();
   }
 
+  // Trạng thái chọn thứ theo dải ngày: không dải → tự do; 1 ngày → khoá hết (báo đúng ngày đó); dưới 7 ngày → chỉ cho thứ có trong dải
+  function sheetDayState() {
+    const s = parseDateKey(sheetStartDate);
+    if (!s) return { mode: 'free', allowed: 127 };
+    const e = parseDateKey(sheetEndDate);
+    const d0 = new Date(s.y, s.m - 1, s.d);
+    if (!e || sheetEndDate === sheetStartDate) return { mode: 'single', allowed: 0 };
+    const d1 = new Date(e.y, e.m - 1, e.d);
+    const n = Math.round((d1 - d0) / 86400000) + 1;
+    if (n >= 7) return { mode: 'range', allowed: 127 };
+    let allowed = 0;
+    for (let k = 0; k < n; k++) {
+      const d = new Date(d0); d.setDate(d.getDate() + k);
+      allowed |= 1 << ((d.getDay() + 6) % 7);
+    }
+    return { mode: 'range', allowed };
+  }
+  function effectiveSheetMask() {
+    const st = sheetDayState();
+    return st.mode === 'single' ? 0 : (sheetMask & st.allowed);
+  }
+
   function paintSheetDays() {
+    const st = sheetDayState();
+    const eff = effectiveSheetMask();
     [...$('#sheet-days').children].forEach(b => {
       const i = Number(b.dataset.dayIdx);
-      b.setAttribute('aria-pressed', !!((sheetMask >> i) & 1));
+      const ok = st.mode !== 'single' && ((st.allowed >> i) & 1);
+      b.disabled = !ok;
+      b.classList.toggle('dim', !ok);
+      b.setAttribute('aria-pressed', !!((eff >> i) & 1));
     });
+    $('#sheet-days').classList.toggle('dim', st.mode === 'single');
     const rangeStr = formatDateRange(sheetStartDate, sheetEndDate);
     const dateBtn = $('#sheet-date-btn');
     const dateVal = $('#sheet-date-val');
     if (dateVal) dateVal.textContent = rangeStr || 'Hẹn báo thức';
     if (dateBtn) dateBtn.classList.toggle('has-range', !!rangeStr);
-    if (sheetMask === 0) {
+    if (eff === 0) {
       $('#sheet-status-text').textContent = rangeStr || oneShotLabel(sheetHour, sheetMinute);
     } else {
-      $('#sheet-status-text').textContent = daysLabel(sheetMask);
+      $('#sheet-status-text').textContent = daysLabel(eff);
     }
   }
 
@@ -1238,7 +1266,9 @@
     renderAlarms();
   };
   $('#sheet-save').onclick = () => {
-    if ((sheetStartDate || sheetEndDate) && sheetMask === 0) {
+    const dayState = sheetDayState();
+    const saveMask = effectiveSheetMask();
+    if (dayState.mode === 'range' && saveMask === 0) {
       ClockBridge.haptic('tick');
       toast('Vui lòng chọn ít nhất một ngày báo trong tuần');
       return;
@@ -1247,7 +1277,7 @@
       id: editingAlarm?.id ?? 0,
       hour: sheetHour,
       minute: sheetMinute,
-      days: sheetMask,
+      days: saveMask,
       startDate: sheetStartDate || '',
       endDate: sheetEndDate || '',
       label: sheetLabel,
