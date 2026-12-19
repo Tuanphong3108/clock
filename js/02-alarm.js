@@ -88,13 +88,16 @@
 
   // Toàn bộ múi giờ thế giới (IANA) có sẵn trong trình duyệt/WebView — hoạt động 100% offline
   function getAllTimezones() {
+    const extra = WORLD_CITIES.map(c => c.tz);
     try {
       if (typeof Intl.supportedValuesOf === 'function') {
         const list = Intl.supportedValuesOf('timeZone');
-        if (Array.isArray(list) && list.length) return list;
+        if (Array.isArray(list) && list.length) {
+          return [...new Set([...list, ...extra])].sort();
+        }
       }
     } catch {}
-    return [...new Set(WORLD_CITIES.map(c => c.tz))];
+    return [...new Set(extra)].sort();
   }
   const ALL_TIMEZONES = getAllTimezones();
   function tzOffsetLabel(tz, now = new Date()) {
@@ -1180,8 +1183,13 @@
     const q = normSearch(query);
 
     if (searchPageMode === 'home-tz') {
-      const list = (q ? ALL_TIMEZONES.filter(tz => normSearch(tz.replace(/_/g, ' ')).includes(q) || normSearch(tzOffsetLabel(tz)).includes(q)) : ALL_TIMEZONES)
-        .map(tz => ({ tz }));
+      const tq = q.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+      const list = (tq ? ALL_TIMEZONES.filter(tz => {
+        const name = normSearch(tz.replace(/_/g, ' '));
+        const off = normSearch(tzOffsetLabel(tz));
+        return name.includes(tq) || off.includes(tq) ||
+          ((tq.includes('ho chi minh') || tq.includes('saigon')) && (name.includes('ho chi minh') || name.includes('saigon')));
+      }) : ALL_TIMEZONES).map(tz => ({ tz }));
       renderCityResultsList(list, true);
       return;
     }
