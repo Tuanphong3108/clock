@@ -11,13 +11,14 @@ import androidx.core.app.ServiceCompat;
 import org.json.JSONObject;
 
 public class RingService extends Service {
-    static final String STOP = "stop", SNOOZE = "snooze";
+    static final String STOP = "stop", SNOOZE = "snooze", REPOST = "repost";
     static final String NOW_PLAYING = "com.tuanphong.clock.NOW_PLAYING";
     static volatile JSONObject lastNowPlaying;
     static volatile boolean isRingingTimer;
     private MediaPlayer player;
     private Vibrator vib;
     private PowerManager.WakeLock wake;
+    private Notification lastRingNotif;
     private int id;
     private boolean isTimer;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -27,6 +28,15 @@ public class RingService extends Service {
 
     @Override public int onStartCommand(Intent i, int flags, int startId) {
         String act = i == null ? null : i.getAction();
+        if (REPOST.equals(act)) {
+            if (lastRingNotif != null && (player != null || vib != null || wake != null)) {
+                NotificationManager m = getSystemService(NotificationManager.class);
+                if (m != null) {
+                    try { m.notify(1, lastRingNotif); } catch (SecurityException ignored) {}
+                }
+            }
+            return START_NOT_STICKY;
+        }
         if (STOP.equals(act) || SNOOZE.equals(act)) {
             if (STOP.equals(act) && i.getBooleanExtra("onlyTimer", false) && !isTimer) {
                 return START_NOT_STICKY;
@@ -45,6 +55,7 @@ public class RingService extends Service {
                     AlarmScheduler.snooze(this, id);
                 }
             }
+            lastRingNotif = null;
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -102,6 +113,8 @@ public class RingService extends Service {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setOngoing(true)
+                .setAutoCancel(false)
+                .setDeleteIntent(svc(REPOST))
                 .setContentIntent(full)
                 .setFullScreenIntent(full, true);
         if (isTimer) {
@@ -109,7 +122,10 @@ public class RingService extends Service {
         } else {
             nb.addAction(0, "Báo lại", svc(SNOOZE)).addAction(0, "Tắt", svc(STOP));
         }
-        ServiceCompat.startForeground(this, 1, nb.build(),
+        Notification ringNotif = nb.build();
+        ringNotif.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
+        lastRingNotif = ringNotif;
+        ServiceCompat.startForeground(this, 1, ringNotif,
                 Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED : 0);
         h.removeCallbacksAndMessages(null);
         fadeRunnable = null;
