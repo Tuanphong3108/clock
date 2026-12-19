@@ -1,3 +1,3 @@
 # Phiên bản mới
 
-- Sửa màn hình chuông kêu hiện sai tên bài "Mặc định" và nền mặc định khi nhạc thật là từ Media Player.
+- Sửa lỗi hủy cử chỉ quay lại (thả tay giữa chừng) làm animation mở của màn hình/hộp thoại chạy lại.

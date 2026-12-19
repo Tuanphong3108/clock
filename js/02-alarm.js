@@ -347,8 +347,14 @@
   const CLOSE_MS = { sheet: 290, page: 270, dialog: 210 };
   const closingTimers = new WeakMap();
   const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function bkRelease(el) {
+    if (!el) return;
+    el.style.animation = '';
+    el.querySelectorAll('.c-dialog, .c-sheet').forEach(x => { x.style.animation = ''; });
+  }
   function hideAnimated(el, kind, done) {
     if (!el || el.hidden) { if (done) done(); return; }
+    bkRelease(el);
     if (el.classList.contains('closing')) return;
     if (reduceMotion()) { el.hidden = true; if (done) done(); return; }
     el.classList.add('closing');
@@ -371,7 +377,7 @@
     Object.defineProperty(el, 'hidden', {
       configurable: true,
       get() { return this.hasAttribute('hidden'); },
-      set(v) { if (v) this.setAttribute('hidden', ''); else { cancelClose(this); this.removeAttribute('hidden'); } if (window.__syncBack) window.__syncBack(); },
+      set(v) { if (v) { this.setAttribute('hidden', ''); bkRelease(this); } else { cancelClose(this); this.removeAttribute('hidden'); } if (window.__syncBack) window.__syncBack(); },
     });
   });
 
@@ -2427,9 +2433,11 @@
       || pick('#timer-sheet', 'sheet', '.c-sheet') || pick('#settings-page', 'page');
   }
   let bk = null;
-  function bkClear(b) {
+  // keepNoAnim: khi huỷ cử chỉ thì giữ `animation: none` đã đặt lúc bắt đầu; gỡ ra sẽ làm animation MỞ chạy lại.
+  // Phần giữ lại được gỡ khi lớp đó đóng/ẩn (bkRelease).
+  function bkClear(b, keepNoAnim) {
     if (!b) return;
-    ['transform', 'transformOrigin', 'borderRadius', 'opacity', 'transition', 'willChange', 'animation', 'overflow'].forEach(k => { b.tgt.style[k] = ''; b.el.style[k] = ''; });
+    ['transform', 'transformOrigin', 'borderRadius', 'opacity', 'transition', 'willChange', 'animation', 'overflow'].filter(k => !(keepNoAnim && k === 'animation')).forEach(k => { b.tgt.style[k] = ''; b.el.style[k] = ''; });
     ['--bk-from', '--bk-dir', '--bk-op'].forEach(k => { b.tgt.style.removeProperty(k); b.el.style.removeProperty(k); });
   }
   function bkApply(b, p, edge) {
@@ -2463,7 +2471,7 @@
     b.tgt.style.transition = 'transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.25s, border-radius 0.25s';
     b.el.style.transition = 'opacity 0.25s';
     b.tgt.style.transform = ''; b.tgt.style.opacity = ''; b.tgt.style.borderRadius = ''; b.el.style.opacity = '';
-    setTimeout(() => bkClear(b), 280);
+    setTimeout(() => bkClear(b, true), 280);
   };
   window.__backCommit = () => {
     const b = bk; bk = null;
