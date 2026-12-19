@@ -66,7 +66,7 @@ final class WidgetRenderer {
             case "analog": analog(cv, p, cfg.optString("face", "scallop"), w, h, now); break;
             case "digital": digital(cv, p, c, "clear".equals(cfg.optString("style")), false, w, h, now, is24); break;
             case "stacked": digital(cv, p, c, "clear".equals(cfg.optString("style")), true, w, h, now, is24); break;
-            case "world": world(cv, p, cfg.optJSONArray("cities"), w, h, nowMs, is24); break;
+            case "world": world(cv, p, c, cfg.optJSONArray("cities"), w, h, nowMs, is24); break;
         }
         return bmp;
     }
@@ -124,10 +124,54 @@ final class WidgetRenderer {
         int h12 = h % 12 == 0 ? 12 : h % 12;
         return String.format(java.util.Locale.US, "%d:%02d", h12, m);
     }
-    private static String dateLine(Calendar k) {
-        int d = k.get(Calendar.DAY_OF_WEEK) - 1;
-        String wd = d == 0 ? "CN" : "Thứ " + (d + 1);
-        return wd + ", " + k.get(Calendar.DAY_OF_MONTH) + " thg " + (k.get(Calendar.MONTH) + 1);
+    private static java.util.Locale localeFor(Context c) {
+        String lang = ClockI18n.resolveLang(c);
+        switch (lang) {
+            case "en": return java.util.Locale.ENGLISH;
+            case "ja": return java.util.Locale.JAPANESE;
+            case "zh": return java.util.Locale.SIMPLIFIED_CHINESE;
+            case "ko": return java.util.Locale.KOREAN;
+            default: return new java.util.Locale("vi", "VN");
+        }
+    }
+    private static String[] wdShort(Context c) {
+        switch (ClockI18n.resolveLang(c)) {
+            case "en": return new String[]{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+            case "ja": return new String[]{"日", "月", "火", "水", "木", "金", "土"};
+            case "zh": return new String[]{"周日", "周一", "周二", "周三", "周四", "周五", "周六"};
+            case "ko": return new String[]{"일", "월", "화", "수", "목", "금", "토"};
+            default: return WD_SHORT;
+        }
+    }
+    private static String[] wdFull(Context c) {
+        switch (ClockI18n.resolveLang(c)) {
+            case "en": return new String[]{"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+            case "ja": return new String[]{"日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"};
+            case "zh": return new String[]{"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"};
+            case "ko": return new String[]{"일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"};
+            default: return WD_FULL;
+        }
+    }
+    private static String dateLine(Context c, Calendar k) {
+        String lang = ClockI18n.resolveLang(c);
+        if ("vi".equals(lang)) {
+            int d = k.get(Calendar.DAY_OF_WEEK) - 1;
+            String wd = d == 0 ? "CN" : "Thứ " + (d + 1);
+            return wd + ", " + k.get(Calendar.DAY_OF_MONTH) + " thg " + (k.get(Calendar.MONTH) + 1);
+        }
+        try {
+            java.text.SimpleDateFormat fmt;
+            switch (lang) {
+                case "ja": fmt = new java.text.SimpleDateFormat("M月d日 (E)", java.util.Locale.JAPANESE); break;
+                case "zh": fmt = new java.text.SimpleDateFormat("M月d日 E", java.util.Locale.SIMPLIFIED_CHINESE); break;
+                case "ko": fmt = new java.text.SimpleDateFormat("M월 d일 (E)", java.util.Locale.KOREAN); break;
+                default: fmt = new java.text.SimpleDateFormat("EEE, MMM d", localeFor(c)); break;
+            }
+            fmt.setTimeZone(k.getTimeZone());
+            return fmt.format(k.getTime());
+        } catch (Exception e) {
+            return wdShort(c)[k.get(Calendar.DAY_OF_WEEK) - 1] + ", " + (k.get(Calendar.MONTH) + 1) + "/" + k.get(Calendar.DAY_OF_MONTH);
+        }
     }
     private static String nextAlarm(Context c, boolean is24) {
         try {
@@ -135,7 +179,7 @@ final class WidgetRenderer {
             if (i == null) return null;
             Calendar k = Calendar.getInstance();
             k.setTimeInMillis(i.getTriggerTime());
-            return WD_SHORT[k.get(Calendar.DAY_OF_WEEK) - 1] + " " + timeStr(k, is24);
+            return wdShort(c)[k.get(Calendar.DAY_OF_WEEK) - 1] + " " + timeStr(k, is24);
         } catch (Exception e) { return null; }
     }
     private static void alarmIcon(Canvas cv, float cx, float cy, float s, int color) {
@@ -166,7 +210,7 @@ final class WidgetRenderer {
             date.setShadowLayer(sh * 0.012f, 0, 0, 0xAA000000);
             al.setShadowLayer(sh * 0.012f, 0, 0, 0xAA000000);
         }
-        String ds = dateLine(now);
+        String ds = dateLine(c, now);
         String ts = timeStr(now, is24);
         if (!stacked) {
             fit(date, ds, sw * 0.8f, sh * 0.09f);
@@ -265,11 +309,12 @@ final class WidgetRenderer {
     }
 
     // ---------- world ----------
-    private static void world(Canvas cv, Pal pal, JSONArray cities, int w, int h, long nowMs, boolean is24) {
+    private static void world(Canvas cv, Pal pal, Context c, JSONArray cities, int w, int h, long nowMs, boolean is24) {
         int n = cities == null ? 0 : Math.min(3, cities.length());
         if (n == 0) return;
         float gap = h * 0.04f, tw = (w - gap * (n - 1)) / n;
         float rad = Math.min(tw, h) * 0.2f;
+        String[] wds = wdFull(c);
         for (int i = 0; i < n; i++) {
             JSONObject o = cities.optJSONObject(i);
             if (o == null) continue;
@@ -285,8 +330,8 @@ final class WidgetRenderer {
             center(cv, o.optString("name"), cx, h * 0.2f, name);
             fit(time, "00:00", tw * 0.86f, h * 0.36f);
             center(cv, ts, cx, h * 0.5f, time);
-            fit(day, "Thứ Năm", tw * 0.7f, h * 0.12f);
-            center(cv, WD_FULL[k.get(Calendar.DAY_OF_WEEK) - 1], cx, h * 0.8f, day);
+            fit(day, wds[4], tw * 0.7f, h * 0.12f);
+            center(cv, wds[k.get(Calendar.DAY_OF_WEEK) - 1], cx, h * 0.8f, day);
         }
     }
 }
