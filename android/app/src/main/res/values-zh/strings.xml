@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">时钟</string>
+    <string name="widget_analog_label">模拟时钟</string>
+    <string name="widget_digital_label">数字时钟</string>
+    <string name="widget_stacked_label">堆叠时钟</string>
+    <string name="widget_world_label">世界时钟</string>
+    <string name="widget_analog_desc">可选表盘的模拟时钟</string>
+    <string name="widget_digital_desc">带日期和下次闹钟的数字时钟</string>
+    <string name="widget_stacked_desc">小时与分钟上下堆叠的数字时钟</string>
+    <string name="widget_world_desc">查看多个城市的当前时间</string>
+</resources>
