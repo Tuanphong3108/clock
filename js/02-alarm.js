@@ -2202,14 +2202,18 @@
   let soundPickCb = null, soundPickCurrent = 'default', soundPickKind = 'alarm', soundPickShuffle = false;
   function switchSoundTab(tab) {
     const isMedia = tab === 'media';
+    const isSpotify = tab === 'spotify';
     $$('.sound-tab').forEach(b => {
       const active = b.dataset.stab === tab;
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    $('#sound-tab-sound').hidden = isMedia;
+    $('#sound-tab-sound').hidden = isMedia || isSpotify;
     $('#sound-tab-media').hidden = !isMedia;
-    if (isMedia) { stopPreview(); renderMedia(true); } else mpKillFrame();
+    const spTab = $('#sound-tab-spotify');
+    if (spTab) spTab.hidden = !isSpotify;
+    if (isMedia) { stopPreview(); renderMedia(true); }
+    else { mpKillFrame(); if (isSpotify) stopPreview(); }
     const sc = $('#sound-page .sound-scroll');
     if (sc) sc.scrollTop = 0;
   }
@@ -2411,6 +2415,8 @@
     $('#mp-shuffle').checked = soundPickShuffle;
     returnToAlarmSheet = !!fromAlarmSheet;
     $('#sound-page-title').textContent = title;
+    const spBtn = $('#sound-tab-btn-spotify');
+    if (spBtn) spBtn.hidden = !(ClockBridge.spotifyInstalled && ClockBridge.spotifyInstalled());
     renderSounds();
     $('#sound-page').hidden = false;
     switchSoundTab(/^mp_/.test(current || '') ? 'media' : 'sound');
