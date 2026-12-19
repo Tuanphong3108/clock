@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Đồng hồ</string>
+    <string name="widget_analog_label">Đồng hồ kim</string>
+    <string name="widget_digital_label">Kỹ thuật số</string>
+    <string name="widget_stacked_label">Xếp chồng</string>
+    <string name="widget_world_label">Thế giới</string>
     <string name="widget_analog_desc">Đồng hồ kim, chọn mặt đồng hồ</string>
     <string name="widget_digital_desc">Đồng hồ số kèm ngày và báo thức kế tiếp</string>
     <string name="widget_stacked_desc">Đồng hồ số xếp chồng giờ trên phút</string>
