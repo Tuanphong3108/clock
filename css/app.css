@@ -1022,12 +1022,21 @@ html, body {
 .sound-tabs {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 8px;
   padding: 2px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
 }
+.sound-tabs::-webkit-scrollbar { display: none; }
 .sound-tab {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
   gap: 8px;
   height: 40px;
   padding: 0 18px;
