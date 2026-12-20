@@ -1,3 +1,1 @@
-- Nhấn giữ ở bất kỳ đâu trên thẻ chuông báo (trừ công tắc) vào chế độ Sửa; sửa lỗi bấm thẻ bị xử lý 2 lần.
-- Vào chế độ Sửa: thanh tab trượt xuống, thanh Sửa nở từ giữa ra hai bên với glow 4 màu kiểu Gemini; thoát thì thu về giữa rồi thanh tab trượt lên.
-- Toast kiểu Media Player (primary container, phóng nhẹ), đặt cao hơn.
+Bản web: thay bản xem thử bằng trang giới thiệu (logo app, tính năng) và nút Tải xuống dẫn tới trang Releases. Thêm ?preview vào URL để xem UI.

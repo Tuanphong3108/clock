@@ -101,6 +101,12 @@
       updateTitle: 'Đã có bản cập nhật mới',
       updateDownload: 'Tải về',
       webNote: 'Bản web để xem thử UI. Chuông báo & quyền Android chỉ hoạt động đầy đủ trong app.',
+      webLandSub: 'Thay thế Google Clock với giao diện Material 3 Expressive',
+      webLandF1: 'Chuông báo gốc Android: kêu đúng giờ, màn hình khoá riêng, hoãn và bỏ qua',
+      webLandF2: 'Chọn bài từ Media Player hoặc tệp trong máy làm nhạc chuông',
+      webLandF3: 'Hẹn giờ, bấm giờ và đồng hồ thế giới với đồng hồ kim nhiều thành phố',
+      webLandF4: 'Widget màn hình chính, Live Updates và cử chỉ quay lại dự đoán',
+      webLandDl: 'Tải xuống',
       daysShort: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
       never: 'Không bao giờ',
       unitMin: 'phút',
@@ -262,6 +268,12 @@
       updateTitle: 'Update available',
       updateDownload: 'Download',
       webNote: 'Web preview mode. Alarms and Android permissions work fully in the app.',
+      webLandSub: 'A Google Clock replacement with a Material 3 Expressive design',
+      webLandF1: 'Native Android alarms: on time, a dedicated lock screen, snooze and skip',
+      webLandF2: 'Use a Media Player track or a local file as your ringtone',
+      webLandF3: 'Timer, stopwatch and a world clock with multi-city analog hands',
+      webLandF4: 'Home screen widgets, Live Updates and predictive back',
+      webLandDl: 'Download',
       daysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       never: 'Never',
       unitMin: 'minutes',
@@ -423,6 +435,12 @@
       updateTitle: 'アップデートがあります',
       updateDownload: 'ダウンロード',
       webNote: 'Web プレビュー版です。アラームと権限はアプリ版で動作します。',
+      webLandSub: 'Material 3 Expressive デザインの Google 時計の代替アプリ',
+      webLandF1: 'Android ネイティブのアラーム：時間通りに鳴り、専用ロック画面、スヌーズとスキップ対応',
+      webLandF2: 'Media Player の曲や端末内のファイルを着信音に設定',
+      webLandF3: 'タイマー、ストップウォッチ、複数都市の針を表示するワールドクロック',
+      webLandF4: 'ホーム画面ウィジェット、Live Updates、予測型「戻る」',
+      webLandDl: 'ダウンロード',
       daysShort: ['月', '火', '水', '木', '金', '土', '日'],
       never: 'なし',
       unitMin: '分',
@@ -584,6 +602,12 @@
       updateTitle: '发现新版本',
       updateDownload: '下载',
       webNote: '当前为网页预览版。闹钟与 Android 权限仅在应用内完整可用。',
+      webLandSub: '采用 Material 3 Expressive 设计的 Google 时钟替代应用',
+      webLandF1: 'Android 原生闹钟：准时响铃、专属锁屏界面、贪睡与跳过',
+      webLandF2: '可用 Media Player 的歌曲或本地文件作为铃声',
+      webLandF3: '计时器、秒表和显示多城市指针的世界时钟',
+      webLandF4: '主屏幕小部件、Live Updates 与预测性返回',
+      webLandDl: '下载',
       daysShort: ['一', '二', '三', '四', '五', '六', '日'],
       never: '从不',
       unitMin: '分钟',
@@ -745,6 +769,12 @@
       updateTitle: '새 업데이트 있음',
       updateDownload: '다운로드',
       webNote: '웹 미리보기 버전입니다. 알람과 Android 권한은 앱에서 정상 작동합니다.',
+      webLandSub: 'Material 3 Expressive 디자인의 Google 시계 대체 앱',
+      webLandF1: 'Android 네이티브 알람: 정시에 울리고, 전용 잠금 화면, 다시 알림과 건너뛰기',
+      webLandF2: 'Media Player 곡이나 기기 내 파일을 벨소리로 사용',
+      webLandF3: '타이머, 스톱워치, 여러 도시 바늘이 있는 세계 시계',
+      webLandF4: '홈 화면 위젯, Live Updates, 예측 뒤로 가기',
+      webLandDl: '다운로드',
       daysShort: ['월', '화', '수', '목', '금', '토', '일'],
       never: '안 함',
       unitMin: '분',
@@ -862,6 +892,9 @@
 
     setText('#loading-title', t('appTitle'));
     setText('#web-note > span:last-child', t('webNote'));
+    setText('#wl-sub', t('webLandSub'));
+    ['1', '2', '3', '4'].forEach(n => setText('#wl-f' + n, t('webLandF' + n)));
+    setText('#wl-dl-text', t('webLandDl'));
     setText('#update-banner-title', t('updateTitle'));
     setText('#update-download-btn', t('updateDownload'));
 

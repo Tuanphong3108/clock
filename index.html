@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="vi">
 <head>
+<script>try{if(!window.AndroidClock&&!/[?&]preview\b/.test(location.search))document.documentElement.classList.add('web-landing')}catch(e){}</script>
   <meta charset="utf-8">
   <meta id="theme-meta" name="theme-color" content="#121216">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
@@ -38,6 +39,32 @@
   </script>
 </head>
 <body>
+  <!-- Bản web: trang giới thiệu + nút tải APK (bản đầy đủ chỉ chạy trong app Android) -->
+  <main id="web-landing" aria-labelledby="wl-title">
+    <div class="wl-card">
+      <svg class="wl-logo" viewBox="0 0 108 108" role="img" aria-label="Đồng hồ" xmlns="http://www.w3.org/2000/svg">
+        <rect width="108" height="108" rx="30" fill="#1A73E8"/>
+        <circle cx="54" cy="54" r="26" fill="#fff"/>
+        <circle cx="54" cy="32.5" r="1.6" fill="#AECBFA"/><circle cx="73.9" cy="52.4" r="1.6" fill="#AECBFA"/>
+        <circle cx="54" cy="72.3" r="1.6" fill="#AECBFA"/><circle cx="34.1" cy="52.4" r="1.6" fill="#AECBFA"/>
+        <path d="M54 54L43.5 47.5" stroke="#174EA6" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M54 54L67.5 44.5" stroke="#1A73E8" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="54" cy="54" r="3.2" fill="#174EA6"/><circle cx="54" cy="54" r="1.4" fill="#fff"/>
+      </svg>
+      <h1 id="wl-title">Đồng hồ</h1>
+      <p id="wl-sub" class="wl-sub">Thay thế Google Clock với giao diện Material 3 Expressive</p>
+      <ul class="wl-feats">
+        <li><span class="material-symbols-rounded" aria-hidden="true">alarm</span><span id="wl-f1">Chuông báo gốc Android: kêu đúng giờ, màn hình khoá riêng, hoãn và bỏ qua</span></li>
+        <li><span class="material-symbols-rounded" aria-hidden="true">music_note</span><span id="wl-f2">Chọn bài từ Media Player hoặc tệp trong máy làm nhạc chuông</span></li>
+        <li><span class="material-symbols-rounded" aria-hidden="true">hourglass_empty</span><span id="wl-f3">Hẹn giờ, bấm giờ và đồng hồ thế giới với đồng hồ kim nhiều thành phố</span></li>
+        <li><span class="material-symbols-rounded" aria-hidden="true">widgets</span><span id="wl-f4">Widget màn hình chính, Live Updates và cử chỉ quay lại dự đoán</span></li>
+      </ul>
+      <a id="wl-dl" class="wl-dl" href="https://github.com/Tuanphong3108/clock/releases" rel="noopener">
+        <span class="material-symbols-rounded" aria-hidden="true">download</span><span id="wl-dl-text">Tải xuống</span>
+      </a>
+    </div>
+  </main>
+
   <script src="js/24-m3e-loader.js"></script>
   <!-- Màn hình chờ giống Media Player: chữ "Đồng hồ" ở giữa, tải xong thì trượt lên và mờ dần -->
   <div id="loading-overlay" popover="manual">
