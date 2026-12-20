@@ -1,1 +1,1 @@
-Bộ chọn giờ chuông báo: chế độ 12 giờ của máy dùng mặt đồng hồ 1–12 và nút AM/PM, nhập bàn phím theo 1–12.
+Widget: tự vẽ lại mỗi phút / khi bật màn hình / mở khoá khi app còn chạy, và thêm chu kỳ cập nhật 30 phút của hệ thống làm lưới an toàn để widget không bị đứng giờ.
