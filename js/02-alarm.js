@@ -282,13 +282,19 @@
     const d = [...DEVICE_SOUNDS, ...STOCK_SOUNDS.alarm, ...STOCK_SOUNDS.timer].find(x => x.id === id);
     return d ? d.name : defaultSoundDisplayName(kind);
   };
-  let toastTimer = null;
+  let toastTimer = null, toastHideTimer = null;
   function toast(msg) {
     const el = $('#toast');
     el.textContent = msg;
+    clearTimeout(toastTimer); clearTimeout(toastHideTimer);
+    el.classList.remove('show', 'out');
     el.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+    void el.offsetWidth;
+    el.classList.add('show');
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show'); el.classList.add('out');
+      toastHideTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 320);
+    }, 2400);
   }
 
   function makeSwitch(checked, label) {
@@ -742,8 +748,8 @@
       openBtn.append(tm);
       let lpTimer = 0, lpMoved = false, lpFired = false, lpX = 0, lpY = 0;
       const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
-      openBtn.addEventListener('pointerdown', e => {
-        if (editMode || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      card.addEventListener('pointerdown', e => {
+        if (e.target.closest('.c-switch, .alarm-skip-btn') || editMode || (e.pointerType === 'mouse' && e.button !== 0)) return;
         lpMoved = false; lpFired = false; lpX = e.clientX; lpY = e.clientY;
         clearLp();
         lpTimer = setTimeout(() => {
@@ -756,18 +762,14 @@
           paintEditUi();
         }, 450);
       });
-      openBtn.addEventListener('pointermove', e => {
+      card.addEventListener('pointermove', e => {
         if (!lpTimer) return;
         if (Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) { lpMoved = true; clearLp(); }
       });
-      openBtn.addEventListener('pointerup', clearLp);
-      openBtn.addEventListener('pointercancel', clearLp);
-      openBtn.addEventListener('pointerleave', clearLp);
-      openBtn.addEventListener('contextmenu', e => e.preventDefault());
-      openBtn.onclick = e => {
-        if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
-        if (editMode) toggleSel(String(a.id)); else openAlarmSheet(a);
-      };
+      card.addEventListener('pointerup', clearLp);
+      card.addEventListener('pointercancel', clearLp);
+      card.addEventListener('pointerleave', clearLp);
+      card.addEventListener('contextmenu', e => e.preventDefault());
 
       const nowMs = Date.now();
       const snoozed = a.enabled && a.snoozeAt > nowMs;
@@ -832,6 +834,7 @@
       card.dataset.id = String(a.id);
       // Bấm bất cứ đâu trên thẻ (trừ công tắc và nút Bỏ qua) đều mở sửa / chọn
       card.onclick = e => {
+        if (lpFired) { lpFired = false; return; }
         if (e.target.closest('.c-switch, .alarm-skip-btn')) return;
         if (editMode) toggleSel(String(a.id)); else openAlarmSheet(a);
       };
@@ -859,11 +862,25 @@
     const all = $('#edit-all-btn');
     if (all) all.querySelector('span').textContent = (editAllIds.length && n === editAllIds.length) ? 'deselect' : 'select_all';
   }
+  let editBarTimer = 0;
   function setEditMode(on) {
-    editMode = !!on;
+    on = !!on;
+    if (on === editMode) return;
+    editMode = on;
     editSel.clear();
-    document.body.classList.toggle('alarm-editing', editMode);
-    $('#alarm-edit-bar').hidden = !editMode;
+    const bar = $('#alarm-edit-bar');
+    clearTimeout(editBarTimer);
+    if (editMode) {
+      document.body.classList.add('alarm-editing');   // thanh 4 nút + FAB trượt xuống
+      bar.classList.remove('leaving');
+      bar.hidden = false;                              // thanh Sửa nở từ giữa ra hai bên
+    } else {
+      bar.classList.add('leaving');                    // thu hẹp về giữa rồi mới trượt thanh tab lên lại
+      editBarTimer = setTimeout(() => {
+        bar.hidden = true; bar.classList.remove('leaving');
+        document.body.classList.remove('alarm-editing');
+      }, 300);
+    }
     $('#edit-all-btn').hidden = !editMode;
     $('#edit-done-btn').hidden = !editMode;
     $('#menu-btn').hidden = editMode;

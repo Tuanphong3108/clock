@@ -99,7 +99,18 @@ html[data-theme="light"] .bottom-nav { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1
 html[data-theme="light"] .popup-menu { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16); }
 html[data-theme="light"] .c-overlay { background: rgba(0, 0, 0, 0.34); }
 html[data-theme="light"] .c-dialog { box-shadow: 0 20px 44px rgba(0, 0, 0, 0.2); }
-html[data-theme="light"] .toast { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
+html[data-theme="light"] .toast {
+  position: fixed; left: 50%; bottom: calc(150px + var(--safe-bottom));
+  z-index: 120; width: max-content; max-width: calc(100vw - 24px);
+  padding: 12px 18px; border-radius: 16px;
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  font-size: 0.9rem; font-weight: 600; line-height: 1.35;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  opacity: 0; transform: translateX(-50%) scale(.85);
+  transition: opacity .25s var(--m3e-default-effects), transform .25s var(--m3e-fast-spatial);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.toast.out { opacity: 0; transform: translateX(-50%) scale(.9); transition: opacity .3s ease, transform .3s ease; }
 html[data-theme="light"] .alarm-card.on { box-shadow: 0 4px 16px color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent); }
 
 .material-symbols-rounded {
@@ -1834,27 +1845,46 @@ html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
 .alarm-check .material-symbols-rounded { font-size: 20px; font-variation-settings: 'wght' 700; }
 .alarm-card.selected { outline: 3px solid var(--md-sys-color-primary); outline-offset: -3px; }
 .alarm-card.selected > .alarm-check { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 50%; }
-body.alarm-editing .bottom-nav, body.alarm-editing .fab { display: none !important; }
+.bottom-nav, .fab { transition: translate .45s var(--m3e-fast-spatial), transform .3s var(--m3e-fast-spatial), border-radius .3s var(--m3e-fast-spatial); }
+body.alarm-editing .bottom-nav { translate: 0 calc(100% + 48px); pointer-events: none; }
+body.alarm-editing .fab { translate: 0 calc(100% + 140px); pointer-events: none; }
 .top-bar #edit-all-btn { margin-left: auto; margin-right: 6px; }
+@property --ga { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .edit-bar {
-  position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
+  --g: conic-gradient(from var(--ga), #4285F4, #EA4335, #FBBC04, #34A853, #4285F4);
+  position: fixed; left: 50%; translate: -50% 0; z-index: 30;
   width: min(calc(100% - 24px), 440px); bottom: calc(12px + var(--safe-bottom));
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 8px;
-  background: color-mix(in srgb, var(--md-sys-color-nav) 88%, transparent);
-  backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
-  border-radius: 36px; border: 1px solid var(--md-sys-color-outline-variant);
-  box-shadow: 0 12px 32px rgba(0,0,0,.48);
-  animation: popIn .3s var(--m3e-fast-spatial);
+  border-radius: 36px; isolation: isolate;
+  animation: editBarIn .5s .12s var(--m3e-fast-spatial) both, gaSpin 3.2s linear infinite;
 }
+.edit-bar.leaving { animation: editBarOut .3s var(--m3e-default-effects) both, gaSpin 3.2s linear infinite; }
+@keyframes gaSpin { to { --ga: 360deg; } }
+@keyframes editBarIn { from { width: 64px; opacity: 0; } 25% { opacity: 1; } to { width: min(calc(100% - 24px), 440px); opacity: 1; } }
+@keyframes editBarOut { from { width: min(calc(100% - 24px), 440px); opacity: 1; } 70% { opacity: 1; } to { width: 64px; opacity: 0; } }
+/* Glow kiểu Gemini: vòng conic 4 màu Google xoay quanh + quầng mờ; lúc mở sáng rực rồi dịu lại */
+.edit-bar::before, .edit-bar::after { content: ""; position: absolute; inset: -2px; border-radius: 38px; background: var(--g); z-index: -2; pointer-events: none; }
+.edit-bar::before { inset: -6px; filter: blur(16px); opacity: .55; animation: glowIntro 1.6s .1s ease-out both; }
+.edit-bar::after { animation: ringIntro 1.6s .1s ease-out both; }
+@keyframes glowIntro { 0% { opacity: 0; } 30% { opacity: .95; } 100% { opacity: .38; } }
+@keyframes ringIntro { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .75; } }
+.edit-bar-in {
+  position: relative; overflow: hidden; z-index: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 8px;
+  background: color-mix(in srgb, var(--md-sys-color-nav) 96%, black);
+  border-radius: 36px; min-width: 0;
+}
+.edit-bar-in > button { animation: barBtnIn .35s .38s var(--m3e-default-effects) both; min-width: 0; }
+.edit-bar.leaving .edit-bar-in > button { animation: none; opacity: 0; transition: opacity .1s; }
+@keyframes barBtnIn { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
 .edit-bar[hidden] { display: none; }
-.edit-bar button {
+.edit-bar-in button {
   border: 0; background: transparent; color: var(--md-sys-color-on-surface);
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px;
   border-radius: 22px; font: 550 0.7rem var(--app-font); font-variation-settings: "ROND" 100; cursor: pointer; text-align: center; line-height: 1.15;
 }
-.edit-bar button:active { background: var(--md-sys-color-secondary-container); }
-.edit-bar button:disabled { opacity: .42; }
-.edit-bar #edit-del { color: var(--md-sys-color-error); }
+.edit-bar-in button:active { background: var(--md-sys-color-secondary-container); }
+.edit-bar-in button:disabled { opacity: .42; }
+.edit-bar-in #edit-del { color: var(--md-sys-color-error); }
 #alarm-more-sheet .sound-row .c-switch { margin-left: auto; }
 
 .bottom-nav { touch-action: none; }
