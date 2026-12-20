@@ -612,7 +612,9 @@ html, body {
   font-variation-settings: "ROND" 100, "wght" 620;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  transition: font-size 0.2s var(--m3e-default-effects);
 }
+.timer-expired-time.has-hours { font-size: 2.05rem; letter-spacing: -0.02em; }
 .timer-stop-sq { width: 24px; height: 24px; border-radius: 7px; background: var(--md-sys-color-on-primary); }
 .timer-card.expired .timer-add-min {
   background: var(--md-sys-color-surface);
@@ -643,7 +645,8 @@ html, body {
 .timer-ring-bg { fill: none; stroke: var(--md-sys-color-surface-high); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .timer-ring-fg { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .timer-ring-inner { text-align: center; z-index: 1; }
-.timer-ring-time { font-family: var(--app-font); font-size: 2.95rem; font-weight: 600; font-variation-settings: "ROND" 100, "wght" 600; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.timer-ring-time { font-family: var(--app-font); font-size: 2.95rem; font-weight: 600; font-variation-settings: "ROND" 100, "wght" 600; font-variant-numeric: tabular-nums; line-height: 1.05; transition: font-size 0.2s var(--m3e-default-effects); }
+.timer-ring-time.has-hours { font-size: 2.15rem; letter-spacing: -0.02em; }
 .timer-ring-toggle { margin-top: 8px; border: 0; background: transparent; color: var(--md-sys-color-on-surface); cursor: pointer; }
 .timer-ring-toggle .material-symbols-rounded { font-size: 32px; }
 .timer-card-actions { display: flex; gap: 12px; width: 100%; max-width: 280px; }
