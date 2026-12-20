@@ -1,1 +1,1 @@
-Thiết kế lại trang giới thiệu bản web theo Material 3 Expressive: nền ambient nhiều lớp, logo nổi có khung bo tròn, lưới tính năng 2×2 có hiệu ứng nhấn co giãn, nút Tải xuống cỡ lớn và liên kết xem thử giao diện web.
+Sửa lỗi bố cục vùng an toàn (--safe-*) khiến thanh điều hướng và nút thêm bị lệch lên đầu trang khi xem trên trình duyệt web.
