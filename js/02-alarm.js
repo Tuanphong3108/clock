@@ -1305,10 +1305,11 @@
     dial.querySelectorAll('.tp-dial-num').forEach(el => el.remove());
     const cx = 128, cy = 128;
     const isHour = tpUnit === 'hour';
+    const is24 = ClockBridge.is24Hour();
     const items = isHour
       ? [
-          ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 12 : i, label: pad(i === 0 ? 12 : i), idx: i, r: 96, inner: false })),
-          ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 0 : i + 12, label: pad(i === 0 ? 0 : i + 12), idx: i, r: 62, inner: true })),
+          ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 12 : i, label: is24 ? pad(i === 0 ? 12 : i) : String(i === 0 ? 12 : i), idx: i, r: 96, inner: false })),
+          ...(is24 ? Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 0 : i + 12, label: pad(i === 0 ? 0 : i + 12), idx: i, r: 62, inner: true })) : []),
         ]
       : Array.from({ length: 12 }, (_, i) => ({ val: i * 5, label: pad(i * 5), idx: i, r: 96, inner: false }));
 
@@ -1326,9 +1327,14 @@
 
   function paintTimePicker(rebuildDial = false) {
     if (rebuildDial) buildTimePickerDial();
-    $('#tp-hour-box').textContent = pad(tpHour);
+    const is24 = ClockBridge.is24Hour();
+    const hShow = is24 ? pad(tpHour) : String(h12of(tpHour));
+    $('#tp-hour-box').textContent = hShow;
     $('#tp-min-box').textContent = pad(tpMinute);
-    $('#tp-hour-in').value = pad(tpHour);
+    $('#tp-ampm').hidden = is24;
+    $('#tp-am').classList.toggle('on', tpHour < 12);
+    $('#tp-pm').classList.toggle('on', tpHour >= 12);
+    $('#tp-hour-in').value = is24 ? pad(tpHour) : hShow;
     $('#tp-min-in').value = pad(tpMinute);
     $('#tp-hour-box').classList.toggle('active', tpUnit === 'hour');
     $('#tp-min-box').classList.toggle('active', tpUnit === 'minute');
@@ -1346,8 +1352,8 @@
     if (tpKeyboard) return;
     const cx = 128, cy = 128;
     const isHour = tpUnit === 'hour';
-    const val = isHour ? tpHour : tpMinute;
-    const isInner = isHour && (val === 0 || val >= 13);
+    const val = isHour ? (is24 ? tpHour : h12of(tpHour)) : tpMinute;
+    const isInner = is24 && isHour && (val === 0 || val >= 13);
     const radius = isInner ? 62 : 96;
     const deg = isHour ? ((val % 12) * 30) : (val * 6);
     const rad = (deg - 90) * (Math.PI / 180);
@@ -1382,8 +1388,11 @@
 
     if (tpUnit === 'hour') {
       const idx = Math.round(deg / 30) % 12;
-      const isInner = dist < rect.width * 0.31; // < ~79px trên 256px
-      const nextH = isInner ? (idx === 0 ? 0 : idx + 12) : (idx === 0 ? 12 : idx);
+      const is24 = ClockBridge.is24Hour();
+      const isInner = is24 && dist < rect.width * 0.31; // < ~79px trên 256px
+      const nextH = is24
+        ? (isInner ? (idx === 0 ? 0 : idx + 12) : (idx === 0 ? 12 : idx))
+        : (idx % 12) + (tpHour >= 12 ? 12 : 0);
       if (nextH !== tpHour) {
         tpHour = nextH;
         ClockBridge.haptic('tick');
@@ -1429,18 +1438,31 @@
   $('#tp-hour-box').onclick = () => { ClockBridge.haptic('tick'); setTimePickerUnit('hour'); };
   $('#tp-min-box').onclick = () => { ClockBridge.haptic('tick'); setTimePickerUnit('minute'); };
 
+  // Giờ nhập tay: 24h thì 0–23; 12h thì 1–12 kết hợp AM/PM đang chọn
+  function hourFromInput(raw) {
+    const n = parseInt(raw, 10) || 0;
+    if (ClockBridge.is24Hour()) return Math.max(0, Math.min(23, n));
+    return (Math.max(1, Math.min(12, n || 12)) % 12) + (tpHour >= 12 ? 12 : 0);
+  }
+  const tpSetPm = pm => {
+    ClockBridge.haptic('tick');
+    tpHour = (tpHour % 12) + (pm ? 12 : 0);
+    paintTimePicker(false);
+  };
+  $('#tp-am').onclick = () => tpSetPm(false);
+  $('#tp-pm').onclick = () => tpSetPm(true);
   function syncKeyboardInputsToState() {
     const rawH = ($('#tp-hour-in').value || '').replace(/\D/g, '');
     const rawM = ($('#tp-min-in').value || '').replace(/\D/g, '');
-    if (rawH !== '') tpHour = Math.max(0, Math.min(23, parseInt(rawH, 10) || 0));
+    if (rawH !== '') tpHour = hourFromInput(rawH);
     if (rawM !== '') tpMinute = Math.max(0, Math.min(59, parseInt(rawM, 10) || 0));
   }
   $('#tp-hour-in').oninput = e => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
     e.target.value = digits;
-    if (digits !== '') tpHour = Math.max(0, Math.min(23, parseInt(digits, 10) || 0));
+    if (digits !== '') tpHour = hourFromInput(digits);
     if (digits.length === 2) {
-      e.target.value = pad(tpHour);
+      e.target.value = ClockBridge.is24Hour() ? pad(tpHour) : String(h12of(tpHour));
       $('#tp-min-in').focus();
       $('#tp-min-in').select();
     }

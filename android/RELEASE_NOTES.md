@@ -1,1 +1,1 @@
-Giờ theo chế độ 12/24 giờ của máy (danh sách chuông, bottom sheet, đồng hồ, màn hình khoá, thông báo, toast). Chế độ 12 giờ: buổi chiều có chữ PM nhỏ.
+Bộ chọn giờ chuông báo: chế độ 12 giờ của máy dùng mặt đồng hồ 1–12 và nút AM/PM, nhập bàn phím theo 1–12.

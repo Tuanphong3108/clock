@@ -2097,3 +2097,11 @@ html.web-landing #web-landing {
 /* Chữ AM/PM nhỏ cạnh giờ khi máy dùng chế độ 12 giờ */
 .ampm { font-size: 0.3em; font-weight: 600; margin-left: 0.22em; letter-spacing: 0; font-stretch: 100%; font-variation-settings: "ROND" 100; white-space: nowrap; }
 .alarm-time .ampm { font-size: 0.26em; }
+
+/* Bộ chọn giờ 12 giờ: nút AM/PM */
+.tp-inputs { align-items: flex-start; }
+.tp-ampm { display: flex; flex-direction: column; margin-left: 10px; align-self: flex-start; height: 76px; box-sizing: border-box; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; overflow: hidden; }
+.tp-ampm[hidden] { display: none; }
+.tp-ampm-btn { flex: 1; min-width: 48px; border: 0; background: transparent; color: var(--md-sys-color-on-surface-variant); font: 600 0.95rem var(--app-font); cursor: pointer; padding: 0 10px; }
+.tp-ampm-btn + .tp-ampm-btn { border-top: 1px solid var(--md-sys-color-outline); }
+.tp-ampm-btn.on { background: var(--md-sys-color-tertiary-container, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-tertiary-container, var(--md-sys-color-on-secondary-container)); }
