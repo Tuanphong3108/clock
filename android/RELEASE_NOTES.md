@@ -1,1 +1,2 @@
-Tự động thu nhỏ cỡ chữ đồng hồ đếm ngược (và khi quá giờ) nếu có hiển thị giờ (HH:MM:SS) để nằm gọn trong vòng lượn sóng.
+- Dịch tên các âm thanh báo thức và hẹn giờ (Im lặng, Mặc định, Bộ hẹn giờ đã hết hạn, Bình minh, Chuông gió, Điện tử, Ting, Nhà bếp, Bong bóng, Nhịp) theo đúng ngôn ngữ đang chọn trong ứng dụng.
+- Dịch nhãn nút xoá âm thanh tuỳ chỉnh và thông báo đã xoá âm thanh sang đủ 5 ngôn ngữ.
