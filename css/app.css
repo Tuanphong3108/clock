@@ -38,10 +38,10 @@
   --m3-transition: all 0.35s var(--m3e-fast-spatial);
 
   /* Safe-area insets (trình duyệt dùng env(), Android native ghi đè bằng px thật để WebView phủ edge-to-edge) */
-  --safe-top: var(--safe-top);
-  --safe-bottom: var(--safe-bottom);
-  --safe-left: var(--safe-left);
-  --safe-right: var(--safe-right);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 
   /* Always Dark + Android 12+ Material You Dynamic Color overrides via JS */
   --md-sys-color-primary: #C4CFFF;
