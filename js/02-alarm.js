@@ -168,12 +168,13 @@
     return m ? `${sign}${h}:${String(m).padStart(2, '0')}` : `${sign}${h} ${tr('unitHourShort')}`;
   }
   function formatCityTime(tz, now = new Date()) {
-    return new Intl.DateTimeFormat('en-GB', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      timeZone: tz,
-    }).format(now);
+    const { h, m } = cityHM(tz, now);
+    return ClockBridge.is24Hour() ? `${h}:${pad(m)}` : `${h12of(h)}:${pad(m)}${h >= 12 ? ' PM' : ''}`;
+  }
+  // Giờ thành phố có chữ PM nhỏ khi máy dùng 12 giờ
+  function setCityTime(el, tz, now) {
+    const { h, m } = cityHM(tz, now);
+    setClockText(el, h, m, { padHour: false });
   }
 
   const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
@@ -1705,7 +1706,7 @@
         left.lastElementChild.textContent = diffLabel;
         const t = document.createElement('span');
         t.className = 'world-card-time';
-        t.textContent = timeStr;
+        setCityTime(t, homeTz, now);
         homeCard.append(left, t);
         cards.push(homeCard);
       } catch {}
@@ -1726,7 +1727,7 @@
       right.style.cssText = 'display:flex;align-items:center;gap:8px';
       const t = document.createElement('span');
       t.className = 'world-card-time';
-      t.textContent = timeStr;
+      setCityTime(t, c.tz, now);
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'world-del';

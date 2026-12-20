@@ -1,1 +1,1 @@
-Lần đầu vào app (chưa tắt tối ưu hóa pin) hiện bottom sheet nhắc tắt, có nút Lúc khác (hỏi lại sau 7 ngày).
+Đồng hồ thế giới: giờ từng thành phố theo chế độ 12/24 giờ của máy (12 giờ có PM nhỏ).
