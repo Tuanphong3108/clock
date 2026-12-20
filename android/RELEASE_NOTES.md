@@ -1,2 +1,2 @@
-- Dịch tên các âm thanh báo thức và hẹn giờ (Im lặng, Mặc định, Bộ hẹn giờ đã hết hạn, Bình minh, Chuông gió, Điện tử, Ting, Nhà bếp, Bong bóng, Nhịp) theo đúng ngôn ngữ đang chọn trong ứng dụng.
-- Dịch nhãn nút xoá âm thanh tuỳ chỉnh và thông báo đã xoá âm thanh sang đủ 5 ngôn ngữ.
+- Dịch toàn bộ chuỗi giao diện trong tab Media Player của màn hình chọn âm thanh (tìm kiếm, phát ngẫu nhiên, tiêu đề nhóm, bài hát đã thích, số lượng bài, thông báo chưa cài/chưa kết nối, trạng thái trống và lỗi) sang đủ 5 ngôn ngữ.
+- Dịch nút Huỷ và Lưu trong các hộp thoại tuỳ chọn/nhập văn bản theo đúng ngôn ngữ đang chọn.
