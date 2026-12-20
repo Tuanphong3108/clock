@@ -508,7 +508,7 @@
     openCustomDialog({
       title,
       bodyEl: wrap,
-      actions: [{ label: 'Huỷ', variant: 'tonal' }],
+      actions: [{ label: window.ClockI18n ? ClockI18n.t('cancel') : 'Huỷ', variant: 'tonal' }],
     });
   }
 
@@ -524,8 +524,8 @@
       title,
       bodyEl: input,
       actions: [
-        { label: 'Huỷ', variant: 'tonal' },
-        { label: 'Lưu', variant: 'primary', onClick: () => onSave(input.value.trim()) },
+        { label: window.ClockI18n ? ClockI18n.t('cancel') : 'Huỷ', variant: 'tonal' },
+        { label: window.ClockI18n ? ClockI18n.t('save') : 'Lưu', variant: 'primary', onClick: () => onSave(input.value.trim()) },
       ],
     });
   }
@@ -2644,7 +2644,7 @@
     const w = $('#mp-frame-wrap');
     if (w.querySelector('iframe')) { w.hidden = false; return; }
     const f = document.createElement('iframe');
-    f.title = 'Tải Media Player';
+    f.title = window.ClockI18n ? ClockI18n.t('mpFrameTitle') : 'Tải Media Player';
     f.loading = 'lazy';
     f.referrerPolicy = 'no-referrer';
     f.src = MP_PAGE_URL;
@@ -2694,7 +2694,7 @@
     const label = document.createElement('span');
     label.className = 'sound-name';
     const t = document.createElement('span');
-    t.textContent = title || 'Không có tên';
+    t.textContent = title || (window.ClockI18n ? ClockI18n.t('mpUntitled') : 'Không có tên');
     label.append(t);
     if (sub) {
       const sm = document.createElement('small');
@@ -2714,7 +2714,7 @@
   }
   function mpPick(id, name, src) {
     src.sh = !!soundPickShuffle;
-    if (!ClockBridge.saveMpSource(id, src)) { toast('Không chọn được nhạc này'); return; }
+    if (!ClockBridge.saveMpSource(id, src)) { toast(window.ClockI18n ? ClockI18n.t('mpPickError') : 'Không chọn được nhạc này'); return; }
     const names = readJson('clock-mp-names', {});
     names[id] = name || 'Media Player';
     writeJson('clock-mp-names', names);
@@ -2724,21 +2724,21 @@
     playSoundById(id, 30000);
   }
   function renderMedia(reload) {
+    const tr = (k, v) => (window.ClockI18n ? ClockI18n.t(k, v) : k);
     if (!ClockBridge.isAndroid) {
-      mpShowEmpty('Chỉ có trên app Android', 'Chọn nhạc từ Media Player cần dùng app Clock trên Android.', false);
+      mpShowEmpty(tr('mpAndroidOnlyTitle'), tr('mpAndroidOnlyDesc'), false);
       return;
     }
     if (reload || mpLib === null) mpLib = ClockBridge.mpLibrary();
     const lib = mpLib;
     if (!lib || !Array.isArray(lib.tracks)) {
       if (!ClockBridge.mpInstalled()) {
-        mpShowEmpty('Chưa cài Media Player', 'Tải Media Player bên dưới, cài xong mở app một lần rồi quay lại đây để chọn nhạc.', true);
+        mpShowEmpty(tr('mpNotInstalledTitle'), tr('mpNotInstalledDesc'), true);
         mpShowFrame();
         return;
       }
       mpKillFrame();
-      mpShowEmpty('Chưa kết nối Media Player',
-        'Cài Media Player bản mới nhất và mở app một lần để chia sẻ thư viện nhạc. Nếu Media Player lỗi hay mất tệp, chuông sẽ tự dùng âm thanh mặc định.', true);
+      mpShowEmpty(tr('mpDisconnectedTitle'), tr('mpDisconnectedDesc'), true);
       return;
     }
     $('#mp-empty').hidden = true;
@@ -2748,39 +2748,45 @@
     const q = mpNorm(mpQuery.trim());
     const match = (...f) => !q || f.some(x => mpNorm(x).includes(q));
     const likedPaths = Array.isArray(lib.liked) ? lib.liked : [];
-    const showLiked = likedPaths.length > 0 && match('Bài hát đã thích', 'Yêu thích', 'Liked Songs');
+    const likedLabel = tr('mpLikedSongs');
+    const showLiked = likedPaths.length > 0 && match(likedLabel, 'Bài hát đã thích', 'Yêu thích', 'Liked Songs');
     $('#mp-liked-title').hidden = !showLiked;
     $('#mp-liked-list').replaceChildren(...(showLiked ? [
-      mpRow('favorite', 'Bài hát đã thích', `${likedPaths.length} bài`, 'mp_liked',
-        () => mpPick('mp_liked', 'Bài hát đã thích', { k: 'liked', n: 'Bài hát đã thích', p: likedPaths }),
+      mpRow('favorite', likedLabel, tr('mpTrackCount', { n: likedPaths.length }), 'mp_liked',
+        () => mpPick('mp_liked', likedLabel, { k: 'liked', n: likedLabel, p: likedPaths }),
         { variant: 'pl-liked' })
     ] : []));
     const pls = (lib.playlists || []).filter(p => match(p.n));
     const als = (lib.albums || []).filter(a => match(a.n, a.a));
     const ars = (lib.artists || []).filter(ar => match(ar.n));
     const trs = (lib.tracks || []).filter(t => match(t.t, t.a, t.al));
+    const plFallback = tr('mpSecPlaylists');
+    const alFallback = tr('mpSecAlbums');
+    const arFallback = tr('mpArtistFallback');
+    const trFallback = tr('mpTrackFallback');
     $('#mp-pl-title').hidden = !pls.length;
     $('#mp-pl-list').replaceChildren(...pls.map(p => {
       const id = 'mp_p_' + mpHash(String(p.id));
       const variant = p.k === 'smart' ? 'pl-smart' : (p.k === 'ai' ? 'pl-ai' : 'pl');
       const plIcon = p.k ? 'auto_awesome' : 'playlist_play';
-      return mpRow(plIcon, p.n || 'Danh sách phát', `${p.k === 'smart' ? 'Thông minh · ' : (p.k === 'ai' ? 'AI · ' : '')}${p.p.length} bài`, id,
-        () => mpPick(id, p.n || 'Danh sách phát', { k: 'p', n: p.n || '', pl: String(p.id), p: p.p }),
+      const prefix = p.k === 'smart' ? tr('mpSmartPrefix') : (p.k === 'ai' ? tr('mpAiPrefix') : '');
+      return mpRow(plIcon, p.n || plFallback, `${prefix}${tr('mpTrackCount', { n: p.p.length })}`, id,
+        () => mpPick(id, p.n || plFallback, { k: 'p', n: p.n || '', pl: String(p.id), p: p.p }),
         { variant });
     }));
     $('#mp-al-title').hidden = !als.length;
     $('#mp-al-list').replaceChildren(...als.slice(0, MP_MAX_GROUPS).map(a => {
       const id = 'mp_al_' + mpHash(String(a.id));
-      const sub = `${a.a ? a.a + ' · ' : ''}${a.p.length} bài`;
-      return mpRow('album', a.n || 'Album', sub, id,
-        () => mpPick(id, a.n || 'Album', { k: 'album', n: a.n || '', pl: String(a.id), p: a.p }),
+      const sub = `${a.a ? a.a + ' · ' : ''}${tr('mpTrackCount', { n: a.p.length })}`;
+      return mpRow('album', a.n || alFallback, sub, id,
+        () => mpPick(id, a.n || alFallback, { k: 'album', n: a.n || '', pl: String(a.id), p: a.p }),
         { coverPath: a.p && a.p[0], variant: 'pl' });
     }));
     $('#mp-ar-title').hidden = !ars.length;
     $('#mp-ar-list').replaceChildren(...ars.slice(0, MP_MAX_GROUPS).map(ar => {
       const id = 'mp_ar_' + mpHash(String(ar.id));
-      return mpRow('person', ar.n || 'Nghệ sĩ', `${ar.p.length} bài`, id,
-        () => mpPick(id, ar.n || 'Nghệ sĩ', { k: 'artist', n: ar.n || '', pl: String(ar.id), p: ar.p }),
+      return mpRow('person', ar.n || arFallback, tr('mpTrackCount', { n: ar.p.length }), id,
+        () => mpPick(id, ar.n || arFallback, { k: 'artist', n: ar.n || '', pl: String(ar.id), p: ar.p }),
         { variant: 'ar' });
     }));
     $('#mp-tr-title').hidden = !trs.length;
@@ -2788,15 +2794,15 @@
     $('#mp-tr-list').replaceChildren(...shown.map(t => {
       const id = 'mp_t_' + mpHash(String(t.p));
       return mpRow('music_note', t.t, t.a, id,
-        () => mpPick(id, t.t || 'Bài hát', { k: 't', n: t.t || '', p: [t.p] }),
+        () => mpPick(id, t.t || trFallback, { k: 't', n: t.t || '', p: [t.p] }),
         { coverPath: t.p });
     }));
     const more = $('#mp-more');
     more.hidden = trs.length <= MP_MAX_ROWS;
-    more.textContent = `Còn ${trs.length - MP_MAX_ROWS} bài nữa, gõ tên để tìm`;
+    more.textContent = tr('mpMoreTracks', { n: trs.length - MP_MAX_ROWS });
     if (!showLiked && !pls.length && !als.length && !ars.length && !trs.length) {
       more.hidden = false;
-      more.textContent = q ? 'Không tìm thấy kết quả' : 'Media Player chưa có bài nào';
+      more.textContent = q ? tr('mpNoResults') : tr('mpNoTracks');
     }
   }
   $('#mp-shuffle').checked = false;
