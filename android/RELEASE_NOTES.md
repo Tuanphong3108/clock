@@ -1,1 +1,1 @@
-Nhấn giữ vào bất kỳ thẻ chuông báo nào để vào nhanh chế độ Sửa và tự động chọn chuông báo đó.
+Giờ và phút của chuông báo đang tắt giờ hiển thị nét mảnh tối đa; các con số ở tab Hẹn giờ được làm đầy và bo tròn rõ hơn với Google Sans Flex.
