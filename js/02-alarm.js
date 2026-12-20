@@ -286,7 +286,21 @@
 
   // --- Helpers ---
   const pad = n => String(n).padStart(2, '0');
-  const fmtTime = (h, m) => `${pad(h)}:${pad(m)}`;
+  // Giờ theo chế độ 12/24 giờ của máy. 12 giờ: buổi chiều (từ 12:00) thêm chữ PM nhỏ.
+  const h12of = h => (h % 12) || 12;
+  const fmtTime = (h, m) => ClockBridge.is24Hour() ? `${pad(h)}:${pad(m)}` : `${h12of(h)}:${pad(m)}${h >= 12 ? ' PM' : ''}`;
+  // Ghi giờ vào phần tử: 24h thì "hh:mm"; 12h thì "h:mm" + <span.ampm>PM</span> nếu là buổi chiều
+  function setClockText(el, h, m, opts) {
+    const o = opts || {};
+    const is24 = ClockBridge.is24Hour();
+    const hh = is24 ? (o.padHour === false ? String(h) : pad(h)) : String(h12of(h));
+    el.textContent = `${hh}:${pad(m)}${o.suffix || ''}`;
+    if (!is24 && h >= 12) {
+      const s = document.createElement('span');
+      s.className = 'ampm'; s.textContent = 'PM';
+      el.append(s);
+    }
+  }
   const soundName = (id, kind = 'alarm') => {
     if (!id || id === 'default') return defaultSoundDisplayName(kind);
     if (/^mp_/.test(id)) {
@@ -763,7 +777,7 @@
       }
       const tm = document.createElement('span');
       tm.className = 'alarm-time';
-      tm.textContent = `${a.hour}:${pad(a.minute)}`;
+      setClockText(tm, a.hour, a.minute, { padHour: false });
       openBtn.append(tm);
       let lpTimer = 0, lpMoved = false, lpFired = false, lpX = 0, lpY = 0;
       const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
@@ -1470,7 +1484,7 @@
     if (tpKeyboard) syncKeyboardInputsToState();
     sheetHour = tpHour;
     sheetMinute = tpMinute;
-    $('#sheet-time-display').textContent = fmtTime(sheetHour, sheetMinute);
+    setClockText($('#sheet-time-display'), sheetHour, sheetMinute);
     paintSheetDays();
     ClockBridge.haptic('tick');
     closeCustomTimePicker();
@@ -1487,7 +1501,7 @@
     sheetLabel = a?.label || '';
     sheetSound = a?.sound || 'default';
     sheetShuffle = !!a?.shuffle;
-    $('#sheet-time-display').textContent = fmtTime(sheetHour, sheetMinute);
+    setClockText($('#sheet-time-display'), sheetHour, sheetMinute);
     $('#sheet-label-val').textContent = sheetLabel || (window.ClockI18n ? ClockI18n.t('tabAlarm') : 'Chuông báo');
     $('#sheet-sound-val').textContent = soundName(sheetSound);
     $('#sheet-vibrate').checked = a?.vibrate ?? true;
@@ -1577,7 +1591,7 @@
     $('#world-digital').hidden = isAnalog;
     $('#world-analog').hidden = !isAnalog;
     if (!isAnalog) {
-      $('#world-digital').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}${sec}`;
+      setClockText($('#world-digital'), now.getHours(), now.getMinutes(), { suffix: sec });
     } else {
       const h = now.getHours() % 12, m = now.getMinutes(), s = now.getSeconds();
       const hA = (h + m / 60) * 30, mA = (m + s / 60) * 6, sA = s * 6;

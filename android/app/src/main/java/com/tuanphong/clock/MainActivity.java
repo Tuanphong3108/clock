@@ -808,6 +808,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openDateTimeSettings() {
             try { startActivity(new Intent(Settings.ACTION_DATE_SETTINGS)); } catch (Exception ignored) {}
         }
+        // Hệ thống đang dùng chế độ 24 giờ hay 12 giờ
+        @JavascriptInterface public boolean is24Hour() {
+            try { return android.text.format.DateFormat.is24HourFormat(MainActivity.this); } catch (Exception e) { return true; }
+        }
         // Múi giờ hiện tại của hệ thống Android (IANA ID)
         @JavascriptInterface public String getSystemTimezone() {
             try {

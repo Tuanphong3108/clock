@@ -1,2 +1,1 @@
-- Dịch toàn bộ chuỗi giao diện trong tab Media Player của màn hình chọn âm thanh (tìm kiếm, phát ngẫu nhiên, tiêu đề nhóm, bài hát đã thích, số lượng bài, thông báo chưa cài/chưa kết nối, trạng thái trống và lỗi) sang đủ 5 ngôn ngữ.
-- Dịch nút Huỷ và Lưu trong các hộp thoại tuỳ chọn/nhập văn bản theo đúng ngôn ngữ đang chọn.
+Giờ theo chế độ 12/24 giờ của máy (danh sách chuông, bottom sheet, đồng hồ, màn hình khoá, thông báo, toast). Chế độ 12 giờ: buổi chiều có chữ PM nhỏ.

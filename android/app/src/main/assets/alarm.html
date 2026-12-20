@@ -133,6 +133,7 @@
     from { opacity: 0; transform: translateY(-18px) scale(0.96); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
   }
+  #t .ampm { font-size: .3em; font-weight: 600; margin-left: .18em; letter-spacing: 0; font-stretch: 100%; }
   #t {
     font-size: min(27vw, 8.6rem);
     font-weight: 680;
@@ -499,7 +500,14 @@
     const dateFmt = new Intl.DateTimeFormat(L.locale, { weekday: 'long', day: 'numeric', month: 'short' });
     const tick = () => {
       const d = new Date();
-      $('#t').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const h = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0');
+      let is24 = true; try { is24 = window.Ring && Ring.is24Hour ? !!Ring.is24Hour() : true; } catch (e) {}
+      const tEl = $('#t');
+      if (is24) { tEl.textContent = String(h).padStart(2, '0') + ':' + mm; }
+      else {
+        tEl.textContent = ((h % 12) || 12) + ':' + mm;
+        if (h >= 12) { const s = document.createElement('small'); s.className = 'ampm'; s.textContent = 'PM'; tEl.append(s); }
+      }
       $('#d').textContent = dateFmt.format(d);
     };
     tick();

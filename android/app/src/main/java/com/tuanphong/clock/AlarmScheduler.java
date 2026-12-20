@@ -280,8 +280,8 @@ final class AlarmScheduler {
         nm.createNotificationChannel(new NotificationChannel(UPCOMING_CHANNEL_ID, ClockI18n.str(c, "ch_upcoming"), NotificationManager.IMPORTANCE_DEFAULT));
         Calendar k = Calendar.getInstance();
         k.setTimeInMillis(at);
-        String until = String.format(java.util.Locale.getDefault(), "%02d:%02d", k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE));
-        String orig = String.format(java.util.Locale.getDefault(), "%02d:%02d", o.optInt("hour"), o.optInt("minute"));
+        String until = fmtClock(c, k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE));
+        String orig = fmtClock(c, o.optInt("hour"), o.optInt("minute"));
         String label = o.optString("label", "");
         PendingIntent openApp = PendingIntent.getActivity(c, 2000 + id, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -321,7 +321,7 @@ final class AlarmScheduler {
         int notifId = 2000 + id;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        String timeStr = String.format(java.util.Locale.getDefault(), "%02d:%02d", o.optInt("hour"), o.optInt("minute"));
+        String timeStr = fmtClock(c, o.optInt("hour"), o.optInt("minute"));
         String label = o.optString("label", "");
         String text = label.isEmpty() ? timeStr : timeStr + " · " + label;
         if (!force) {
@@ -415,5 +415,12 @@ final class AlarmScheduler {
         PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pending(c, id, snooze)); }
         catch (SecurityException e) { android.util.Log.e("Clock", "exact alarm denied", e); }
+    }
+
+    /** Giờ theo chế độ 12/24 giờ của máy; 12 giờ thì buổi chiều thêm PM. */
+    static String fmtClock(Context c, int h, int m) {
+        if (android.text.format.DateFormat.is24HourFormat(c)) return String.format(java.util.Locale.US, "%02d:%02d", h, m);
+        int h12 = h % 12 == 0 ? 12 : h % 12;
+        return String.format(java.util.Locale.US, "%d:%02d", h12, m) + (h >= 12 ? " PM" : "");
     }
 }

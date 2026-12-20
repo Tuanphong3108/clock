@@ -86,7 +86,7 @@ public class AlarmClockIntentActivity extends Activity {
             alarm.put("enabled", true);
             AlarmScheduler.save(this, alarm.toString());
             sendBroadcast(new Intent(AlarmScheduler.ACTION_CHANGED).setPackage(getPackageName()));
-            completeVoice(String.format(Locale.getDefault(), "Đã đặt báo thức lúc %02d:%02d", hour, minute));
+            completeVoice("Đã đặt báo thức lúc " + AlarmScheduler.fmtClock(this, hour, minute));
         } catch (Exception ignored) {}
 
         if (!skipUi) openMainTab("alarm");

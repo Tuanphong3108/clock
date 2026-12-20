@@ -46,6 +46,19 @@
 
   window.ClockBridge = {
     isAndroid: !!A,
+    is24Hour: (() => {
+      let v = true, t = 0;
+      return () => {
+        const n = Date.now();
+        if (n - t < 3000) return v;
+        t = n;
+        try {
+          if (A && typeof A.is24Hour === 'function') v = !!A.is24Hour();
+          else v = !/AM|PM/i.test(new Intl.DateTimeFormat(navigator.language, { hour: 'numeric' }).format(new Date(2000, 0, 1, 15)));
+        } catch { v = true; }
+        return v;
+      };
+    })(),
     getSystemTimezone: () => {
       if (A && typeof A.getSystemTimezone === 'function') {
         try {

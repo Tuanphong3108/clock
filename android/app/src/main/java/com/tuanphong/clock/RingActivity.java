@@ -195,6 +195,9 @@ public class RingActivity extends Activity {
         finish();
     }
     class Bridge {
+        @JavascriptInterface public boolean is24Hour() {
+            try { return android.text.format.DateFormat.is24HourFormat(RingActivity.this); } catch (Exception e) { return true; }
+        }
         @JavascriptInterface public void ready() { runOnUiThread(() -> fallback.setVisibility(android.view.View.GONE)); }
         @JavascriptInterface public void stop() { runOnUiThread(() -> send(RingService.STOP)); }
         @JavascriptInterface public void snooze() { runOnUiThread(() -> send(RingService.SNOOZE)); }

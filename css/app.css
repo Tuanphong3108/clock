@@ -2093,3 +2093,7 @@ html.web-landing #web-landing {
 @media (prefers-reduced-motion: reduce) {
   .wl-hero, .wl-feat, .wl-actions { animation: none; }
 }
+
+/* Chữ AM/PM nhỏ cạnh giờ khi máy dùng chế độ 12 giờ */
+.ampm { font-size: 0.3em; font-weight: 600; margin-left: 0.22em; letter-spacing: 0; font-stretch: 100%; font-variation-settings: "ROND" 100; white-space: nowrap; }
+.alarm-time .ampm { font-size: 0.26em; }
