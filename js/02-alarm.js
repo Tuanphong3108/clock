@@ -735,7 +735,34 @@
       tm.className = 'alarm-time';
       tm.textContent = `${a.hour}:${pad(a.minute)}`;
       openBtn.append(tm);
-      openBtn.onclick = () => { if (editMode) toggleSel(String(a.id)); else openAlarmSheet(a); };
+      let lpTimer = 0, lpMoved = false, lpFired = false, lpX = 0, lpY = 0;
+      const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
+      openBtn.addEventListener('pointerdown', e => {
+        if (editMode || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        lpMoved = false; lpFired = false; lpX = e.clientX; lpY = e.clientY;
+        clearLp();
+        lpTimer = setTimeout(() => {
+          lpTimer = 0;
+          if (lpMoved || editMode) return;
+          lpFired = true;
+          ClockBridge.haptic('long');
+          setEditMode(true);
+          editSel.add(String(a.id));
+          paintEditUi();
+        }, 450);
+      });
+      openBtn.addEventListener('pointermove', e => {
+        if (!lpTimer) return;
+        if (Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) { lpMoved = true; clearLp(); }
+      });
+      openBtn.addEventListener('pointerup', clearLp);
+      openBtn.addEventListener('pointercancel', clearLp);
+      openBtn.addEventListener('pointerleave', clearLp);
+      openBtn.addEventListener('contextmenu', e => e.preventDefault());
+      openBtn.onclick = e => {
+        if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
+        if (editMode) toggleSel(String(a.id)); else openAlarmSheet(a);
+      };
 
       const nowMs = Date.now();
       const snoozed = a.enabled && a.snoozeAt > nowMs;
