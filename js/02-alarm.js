@@ -879,7 +879,7 @@
       editBarTimer = setTimeout(() => {
         bar.hidden = true; bar.classList.remove('leaving');
         document.body.classList.remove('alarm-editing');
-      }, 300);
+      }, 420);
     }
     $('#edit-all-btn').hidden = !editMode;
     $('#edit-done-btn').hidden = !editMode;

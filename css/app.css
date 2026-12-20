@@ -1855,25 +1855,27 @@ body.alarm-editing .fab { translate: 0 calc(100% + 140px); pointer-events: none;
   position: fixed; left: 50%; translate: -50% 0; z-index: 30;
   width: min(calc(100% - 24px), 440px); bottom: calc(12px + var(--safe-bottom));
   border-radius: 36px; isolation: isolate;
-  animation: editBarIn .5s .12s var(--m3e-fast-spatial) both, gaSpin 3.2s linear infinite;
+  animation: editBarIn .62s .1s cubic-bezier(.05, .7, .1, 1) both, gaSpin 3.2s linear 1 both;
+  will-change: width;
 }
-.edit-bar.leaving { animation: editBarOut .3s var(--m3e-default-effects) both, gaSpin 3.2s linear infinite; }
+.edit-bar.leaving { animation: editBarOut .42s cubic-bezier(.3, 0, .8, .15) both; }
+.edit-bar.leaving::before, .edit-bar.leaving::after { animation: none; opacity: 0; transition: opacity .15s; }
 @keyframes gaSpin { to { --ga: 360deg; } }
-@keyframes editBarIn { from { width: 64px; opacity: 0; } 25% { opacity: 1; } to { width: min(calc(100% - 24px), 440px); opacity: 1; } }
-@keyframes editBarOut { from { width: min(calc(100% - 24px), 440px); opacity: 1; } 70% { opacity: 1; } to { width: 64px; opacity: 0; } }
+@keyframes editBarIn { from { width: 64px; opacity: 0; } 20% { opacity: 1; } to { width: min(calc(100% - 24px), 440px); opacity: 1; } }
+@keyframes editBarOut { from { width: min(calc(100% - 24px), 440px); opacity: 1; } 75% { opacity: 1; } to { width: 64px; opacity: 0; } }
 /* Glow kiểu Gemini: vòng conic 4 màu Google xoay quanh + quầng mờ; lúc mở sáng rực rồi dịu lại */
 .edit-bar::before, .edit-bar::after { content: ""; position: absolute; inset: -2px; border-radius: 38px; background: var(--g); z-index: -2; pointer-events: none; }
-.edit-bar::before { inset: -6px; filter: blur(16px); opacity: .55; animation: glowIntro 1.6s .1s ease-out both; }
-.edit-bar::after { animation: ringIntro 1.6s .1s ease-out both; }
-@keyframes glowIntro { 0% { opacity: 0; } 30% { opacity: .95; } 100% { opacity: .38; } }
-@keyframes ringIntro { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .75; } }
+.edit-bar::before { inset: -6px; filter: blur(16px); opacity: 0; animation: glowIntro 3s .1s ease-in-out both; }
+.edit-bar::after { opacity: 0; animation: ringIntro 3s .1s ease-in-out both; }
+@keyframes glowIntro { 0% { opacity: 0; } 15% { opacity: .95; } 45% { opacity: .7; } 100% { opacity: 0; } }
+@keyframes ringIntro { 0% { opacity: 0; } 15% { opacity: 1; } 50% { opacity: .85; } 100% { opacity: 0; } }
 .edit-bar-in {
   position: relative; overflow: hidden; z-index: 0;
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 8px;
   background: color-mix(in srgb, var(--md-sys-color-nav) 96%, black);
-  border-radius: 36px; min-width: 0;
+  border-radius: 36px; min-width: 0; border: 1px solid var(--md-sys-color-outline-variant); box-sizing: border-box;
 }
-.edit-bar-in > button { animation: barBtnIn .35s .38s var(--m3e-default-effects) both; min-width: 0; }
+.edit-bar-in > button { animation: barBtnIn .4s .4s cubic-bezier(.05, .7, .1, 1) both; min-width: 0; }
 .edit-bar.leaving .edit-bar-in > button { animation: none; opacity: 0; transition: opacity .1s; }
 @keyframes barBtnIn { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
 .edit-bar[hidden] { display: none; }

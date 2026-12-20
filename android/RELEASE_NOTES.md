@@ -1,1 +1,1 @@
-Bản web: thay bản xem thử bằng trang giới thiệu (logo app, tính năng) và nút Tải xuống dẫn tới trang Releases. Thêm ?preview vào URL để xem UI.
+Thanh Sửa: animation mở rộng/thu hẹp mượt hơn (easing mềm, không nảy), glow Gemini mờ dần hết sau khoảng 3 giây.
