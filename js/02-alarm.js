@@ -1401,7 +1401,7 @@
         <line x1="100" y1="100" x2="100" y2="${(100 - L).toFixed(1)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
         <g transform="translate(100 ${(100 - L).toFixed(1)}) rotate(${flip ? 90 : -90})">
           <rect x="${(-w / 2).toFixed(1)}" y="-6.5" width="${w.toFixed(1)}" height="13" rx="6.5" fill="${col}"/>
-          <text x="0" y="2.4" text-anchor="middle" font-size="6.6" font-weight="600" fill="var(--md-sys-color-surface, #fff)" style="font-family:var(--app-font);font-stretch:85%">${escSvg(label)}</text>
+          <text x="0" y="2.4" text-anchor="middle" font-size="6.6" font-weight="600" fill="var(--md-sys-color-surface, #fff)" style="font-family:'Google Sans Flex',var(--app-font);font-stretch:85%;font-variation-settings:'ROND' 100">${escSvg(label)}</text>
         </g></g>`;
     }).join('');
   }
