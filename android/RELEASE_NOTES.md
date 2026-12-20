@@ -1,1 +1,1 @@
-Thanh Sửa: animation mở rộng/thu hẹp mượt hơn (easing mềm, không nảy), glow Gemini mờ dần hết sau khoảng 3 giây.
+Thiết kế lại trang giới thiệu bản web theo Material 3 Expressive: nền ambient nhiều lớp, logo nổi có khung bo tròn, lưới tính năng 2×2 có hiệu ứng nhấn co giãn, nút Tải xuống cỡ lớn và liên kết xem thử giao diện web.
