@@ -102,6 +102,61 @@ public class MediaLinkProvider extends ContentProvider {
             res.putString("error", "NO_CONTEXT");
             return res;
         }
+        if ("createAlarm".equals(method)) {
+            if (extras == null) {
+                res.putBoolean("ok", false);
+                res.putString("error", "BAD_ARGS");
+                return res;
+            }
+            String alarmRaw = extras.getString("alarmJson", "");
+            String sourceId = extras.getString("sourceId", "");
+            String sourceJson = extras.getString("sourceJson", "");
+            try {
+                JSONObject in = new JSONObject(alarmRaw == null || alarmRaw.isEmpty() ? "{}" : alarmRaw);
+                int h = in.getInt("hour");
+                int m = in.getInt("minute");
+                if (h < 0 || h > 23 || m < 0 || m > 59) {
+                    res.putBoolean("ok", false);
+                    res.putString("error", "BAD_TIME");
+                    return res;
+                }
+                boolean hasSource = sourceId != null && sourceId.matches("mp_[a-z0-9_]+") && sourceJson != null && sourceJson.length() >= 2;
+                if (hasSource) {
+                    new JSONObject(sourceJson);
+                    AlarmScheduler.putMpSource(c, sourceId, sourceJson);
+                }
+                JSONObject clean = new JSONObject();
+                clean.put("id", 0);
+                clean.put("hour", h);
+                clean.put("minute", m);
+                clean.put("days", in.optInt("days", 0));
+                clean.put("startDate", in.optString("startDate", ""));
+                clean.put("endDate", in.optString("endDate", ""));
+                clean.put("label", in.optString("label", ""));
+                clean.put("vibrate", in.optBoolean("vibrate", true));
+                clean.put("isWakeup", in.optBoolean("isWakeup", false));
+                clean.put("shuffle", in.optBoolean("shuffle", false));
+                clean.put("sound", hasSource ? sourceId : in.optString("sound", "default"));
+                clean.put("enabled", in.optBoolean("enabled", true));
+                AlarmScheduler.save(c, clean.toString());
+                int newId = AlarmScheduler.prefs(c).getInt("next", 1) - 1;
+                JSONObject created = AlarmScheduler.get(c, newId);
+                if (created != null) {
+                    JSONObject copy = new JSONObject(created.toString());
+                    copy.put("soundLabel", resolveSoundLabel(c, copy.optString("sound", "default")));
+                    res.putString("alarmJson", copy.toString());
+                    res.putInt("id", copy.optInt("id", newId));
+                } else {
+                    res.putInt("id", newId);
+                }
+                c.sendBroadcast(new Intent(AlarmScheduler.ACTION_CHANGED).setPackage(c.getPackageName()));
+                res.putBoolean("ok", true);
+            } catch (Throwable t) {
+                res.putBoolean("ok", false);
+                res.putString("error", String.valueOf(t.getMessage()));
+            }
+            return res;
+        }
         if (!"setAlarmsSound".equals(method)) {
             res.putBoolean("ok", false);
             res.putString("error", "UNKNOWN_METHOD");
