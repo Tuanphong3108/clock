@@ -735,7 +735,7 @@
       tm.className = 'alarm-time';
       tm.textContent = `${a.hour}:${pad(a.minute)}`;
       openBtn.append(tm);
-      openBtn.onclick = () => { if (editMode) toggleSel(a.id); else openAlarmSheet(a); };
+      openBtn.onclick = () => { if (editMode) toggleSel(String(a.id)); else openAlarmSheet(a); };
 
       const nowMs = Date.now();
       const snoozed = a.enabled && a.snoozeAt > nowMs;
@@ -796,11 +796,12 @@
       chk.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span>';
       card.append(openBtn, sw, chk);
       card.classList.toggle('editing', editMode);
-      card.classList.toggle('selected', editMode && editSel.has(a.id));
-      card.dataset.id = a.id;
+      card.classList.toggle('selected', editMode && editSel.has(String(a.id)));
+      card.dataset.id = String(a.id);
+      chk.onclick = e => { e.stopPropagation(); if (editMode) toggleSel(String(a.id)); };
       return card;
     };
-    editAllIds = alarms.map(a => a.id);
+    editAllIds = alarms.map(a => String(a.id));
     for (const id of [...editSel]) if (!editAllIds.includes(id)) editSel.delete(id);
 
     $('#wakeup-list').replaceChildren(...wakeups.map(buildCard));
@@ -809,7 +810,7 @@
 
   // --- Chế độ Sửa (chọn nhiều chuông báo) ---
   function tt(k, fb) { return window.ClockI18n ? ClockI18n.t(k) : fb; }
-  function selectedAlarms() { const ids = editSel; return Alarms.list().filter(a => ids.has(a.id)); }
+  function selectedAlarms() { const ids = editSel; return Alarms.list().filter(a => ids.has(String(a.id))); }
   function paintEditUi() {
     const n = editSel.size;
     $('#page-title').textContent = editMode ? (n ? tt('editSelected', 'Đã chọn {n}').replace('{n}', n) : tt('editPick', 'Chọn chuông báo')) : tt('tabAlarm', 'Chuông báo');
