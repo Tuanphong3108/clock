@@ -1,1 +1,2 @@
-Widget: tự vẽ lại mỗi phút / khi bật màn hình / mở khoá khi app còn chạy, và thêm chu kỳ cập nhật 30 phút của hệ thống làm lưới an toàn để widget không bị đứng giờ.
+- Cài đặt: công tắc **Chạy nền không hạn chế** (bỏ tối ưu pin) giống Media Player.
+- Bộ chọn giờ 12 giờ: sửa nút AM/PM bị tràn mép, tiêu đề theo ngôn ngữ.

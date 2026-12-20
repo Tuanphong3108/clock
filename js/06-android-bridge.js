@@ -282,6 +282,8 @@
     haptic: kind => {
       if (A && typeof A.haptic === 'function') { try { A.haptic(kind); } catch {} }
     },
+    isIgnoringBatteryOptimizations: () => (A && typeof A.isIgnoringBatteryOptimizations === 'function') ? !!A.isIgnoringBatteryOptimizations() : false,
+    requestIgnoreBatteryOptimizations: () => A && A.requestIgnoreBatteryOptimizations && A.requestIgnoreBatteryOptimizations(),
     hasFullScreenIntentPermission: () => (A && typeof A.hasFullScreenIntentPermission === 'function') ? A.hasFullScreenIntentPermission() : true,
     openFullScreenIntentSettings: () => A && A.openFullScreenIntentSettings && A.openFullScreenIntentSettings(),
     openDateTimeSettings: () => A && A.openDateTimeSettings && A.openDateTimeSettings(),

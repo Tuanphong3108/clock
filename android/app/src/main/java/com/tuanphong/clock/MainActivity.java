@@ -786,6 +786,23 @@ public class MainActivity extends Activity {
         }
 
         // Quyền thông báo toàn màn hình (Android 14+)
+        @JavascriptInterface public boolean isIgnoringBatteryOptimizations() {
+            try { return getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()); } catch (Throwable t) { return false; }
+        }
+        @JavascriptInterface public void requestIgnoreBatteryOptimizations() {
+            runOnUiThread(() -> {
+                try {
+                    if (isIgnoringBatteryOptimizations()) {
+                        // Đang bật: mở trang cài đặt để người dùng tắt lại nếu muốn
+                        startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                    } else {
+                        startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                    }
+                    return;
+                } catch (Throwable ignored) {}
+                try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Throwable ignored) {}
+            });
+        }
         @JavascriptInterface public boolean hasFullScreenIntentPermission() {
             if (Build.VERSION.SDK_INT >= 34) {
                 return notificationManager == null || notificationManager.canUseFullScreenIntent();

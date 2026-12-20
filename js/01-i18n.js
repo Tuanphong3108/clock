@@ -47,6 +47,9 @@
       stTheme: 'Chủ đề',
       stLanguage: 'Ngôn ngữ',
       stPermFs: 'Thông báo toàn màn hình khoá',
+      stBattery: 'Chạy nền không hạn chế',
+      tpEnter: 'Nhập thời gian',
+      stBatteryDesc: 'Giúp chuông, hẹn giờ và widget đúng giờ khi máy tiết kiệm pin',
       stTimerDiag: 'Độ trễ hẹn giờ gần nhất',
       stCheckUpdate: 'Kiểm tra cập nhật',
       langSystem: 'Theo hệ thống',
@@ -252,6 +255,9 @@
       stTheme: 'Theme',
       stLanguage: 'Language',
       stPermFs: 'Full-screen notifications',
+      stBattery: 'Unrestricted background',
+      tpEnter: 'Enter time',
+      stBatteryDesc: 'Keeps alarms, timers and widgets on time when battery saver is on',
       stTimerDiag: 'Latest timer latency',
       stCheckUpdate: 'Check for updates',
       langSystem: 'Follow system',
@@ -457,6 +463,9 @@
       stTheme: 'テーマ',
       stLanguage: '言語',
       stPermFs: '全画面通知',
+      stBattery: 'バックグラウンドを制限しない',
+      tpEnter: '時刻を入力',
+      stBatteryDesc: 'バッテリー節約中でもアラーム、タイマー、ウィジェットを正確に動作させます',
       stTimerDiag: '最新のタイマー遅延',
       stCheckUpdate: 'アップデートを確認',
       langSystem: 'システムに従う',
@@ -662,6 +671,9 @@
       stTheme: '主题',
       stLanguage: '语言',
       stPermFs: '全屏通知权限',
+      stBattery: '后台不受限制',
+      tpEnter: '输入时间',
+      stBatteryDesc: '省电模式下也能让闹钟、计时器和小部件准时运行',
       stTimerDiag: '最近计时器延迟',
       stCheckUpdate: '检查更新',
       langSystem: '跟随系统',
@@ -867,6 +879,9 @@
       stTheme: '테마',
       stLanguage: '언어',
       stPermFs: '전체 화면 알림',
+      stBattery: '백그라운드 제한 없음',
+      tpEnter: '시간 입력',
+      stBatteryDesc: '절전 모드에서도 알람, 타이머, 위젯이 정시에 동작합니다',
       stTimerDiag: '최근 타이머 지연',
       stCheckUpdate: '업데이트 확인',
       langSystem: '시스템 설정 따름',
@@ -1168,6 +1183,8 @@
     setText('#st-lang-btn strong', t('stLanguage'));
     setText('#st-lang-val', langDisplayName(currentMode));
     setText('#st-perm-fullscreen strong', t('stPermFs'));
+    setText('#st-battery-row strong', t('stBattery'));
+    setText('#st-battery-row span', t('stBatteryDesc'));
     setText('#st-timer-diag strong', t('stTimerDiag'));
     setText('#st-check-update strong', t('stCheckUpdate'));
 

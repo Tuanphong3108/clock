@@ -2105,3 +2105,7 @@ html.web-landing #web-landing {
 .tp-ampm-btn { flex: 1; min-width: 48px; border: 0; background: transparent; color: var(--md-sys-color-on-surface-variant); font: 600 0.95rem var(--app-font); cursor: pointer; padding: 0 10px; }
 .tp-ampm-btn + .tp-ampm-btn { border-top: 1px solid var(--md-sys-color-outline); }
 .tp-ampm-btn.on { background: var(--md-sys-color-tertiary-container, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-tertiary-container, var(--md-sys-color-on-secondary-container)); }
+
+/* 12 giờ: thu nhỏ ô giờ/phút để vừa nút AM/PM trong hộp thoại */
+.tp-inputs:has(.tp-ampm:not([hidden])) .tp-box { width: 88px; font-size: 2.4rem; }
+.tp-ampm-btn { padding: 0 6px; }

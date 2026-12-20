@@ -1344,7 +1344,7 @@
     $('#tp-hour-in').hidden = !tpKeyboard;
     $('#tp-min-in').hidden = !tpKeyboard;
     $('#tp-dial').hidden = tpKeyboard;
-    $('#tp-title').textContent = tpKeyboard ? 'Nhập thời gian' : 'Chọn giờ';
+    $('#tp-title').textContent = tpKeyboard ? (window.ClockI18n ? ClockI18n.t('tpEnter') : 'Nhập thời gian') : (window.ClockI18n ? ClockI18n.t('pickTime') : 'Chọn giờ');
     const modeIcon = $('#tp-mode-btn .material-symbols-rounded');
     if (modeIcon) modeIcon.textContent = tpKeyboard ? 'schedule' : 'keyboard';
     $('#tp-mode-btn').setAttribute('aria-label', tpKeyboard ? 'Chuyển sang mặt đồng hồ' : 'Nhập bàn phím');
@@ -3037,6 +3037,7 @@
           : (window.ClockI18n ? ClockI18n.t('diagLatencyRecv', { recv: f(dg.recv - dg.end) }) : `Hệ thống báo trễ ${f(dg.recv - dg.end)}`);
       } else dgEl.textContent = tr('diagNoData');
     }
+    $('#st-battery').checked = ClockBridge.isIgnoringBatteryOptimizations();
     $('#st-perm-fs-val').textContent = ClockBridge.hasFullScreenIntentPermission() ? tr('permGranted') : tr('permMissing');
     syncVolumeSliderFromAndroid();
   }
@@ -3329,6 +3330,10 @@
         ];
     openRadioDialog(window.ClockI18n ? ClockI18n.t('stLanguage') : 'Ngôn ngữ', opts, settings.language || 'system', v => updateSetting({ language: v }));
   };
+  $('#st-battery').addEventListener('change', () => {
+    ClockBridge.requestIgnoreBatteryOptimizations();
+    $('#st-battery').checked = ClockBridge.isIgnoringBatteryOptimizations();   // trạng thái thật cập nhật lại khi quay về app
+  });
   $('#st-perm-fullscreen').onclick = () => ClockBridge.openFullScreenIntentSettings();
   $('#st-check-update').onclick = () => checkForUpdates(true);
 
