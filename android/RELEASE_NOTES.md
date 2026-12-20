@@ -1,3 +1,5 @@
 # Phiên bản mới
 
-- Khai báo 5 ngôn ngữ của app (Việt, Anh, Nhật, Trung, Hàn) với hệ thống: có mục "Ngôn ngữ của ứng dụng" trong Cài đặt máy, tên app theo ngôn ngữ riêng của app.
+- Giao diện chữ kiểu Material 3 Expressive: font Google Sans Flex đóng gói sẵn trong app (đủ trục độ rộng), chạy cả khi offline.
+- Giờ báo thức dùng chữ siêu hẹp, cao; danh sách báo thức xếp lưới 2 cột.
+- Đồng hồ kim ở tab Đồng hồ hiện thêm kim giờ của từng thành phố đã thêm, đầu kim có nhãn tên.

@@ -1349,6 +1349,7 @@
         <line x1="100" y1="100" x2="100" y2="50" stroke="var(--md-sys-color-on-surface)" stroke-width="7" stroke-linecap="round" transform="rotate(${hA} 100 100)"/>
         <line x1="100" y1="100" x2="100" y2="30" stroke="var(--md-sys-color-primary)" stroke-width="5" stroke-linecap="round" transform="rotate(${mA} 100 100)"/>
         ${settings.showSeconds ? `<line x1="100" y1="108" x2="100" y2="24" stroke="var(--md-sys-color-stop)" stroke-width="2.5" stroke-linecap="round" transform="rotate(${sA} 100 100)"/>` : ''}
+        ${worldCityHandsSvg(now)}
         <circle cx="100" cy="100" r="5" fill="var(--md-sys-color-primary)"/>
       </svg>`;
     }
@@ -1374,6 +1375,35 @@
       const nd = new Date(upcoming[0]);
       $('#world-next-alarm-text').textContent = fmtTime(nd.getHours(), nd.getMinutes());
     }
+  }
+
+  // Kim giờ của từng thành phố đã thêm (tối đa 3), đầu kim có nhãn tên dạng viên thuốc xoay theo hướng kim
+  function cityHM(tz, now) {
+    const cache = cityHM.cache || (cityHM.cache = new Map());
+    let f = cache.get(tz);
+    if (!f) { f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); cache.set(tz, f); }
+    const parts = f.formatToParts(now);
+    return { h: Number(parts.find(p => p.type === 'hour').value) % 24, m: Number(parts.find(p => p.type === 'minute').value) };
+  }
+  function escSvg(t) { return String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+  function worldCityHandsSvg(now) {
+    const colors = ['var(--md-sys-color-tertiary, #b36a8a)', 'var(--md-sys-color-secondary, #7a6fa8)', 'var(--md-sys-color-outline, #888)'];
+    return worldClocks.slice(0, 3).map((c, i) => {
+      let hm;
+      try { hm = cityHM(c.tz, now); } catch { return ''; }
+      const ang = ((hm.h % 12) + hm.m / 60) * 30;
+      const name = String(c.name || '');
+      const label = name.length > 11 ? name.slice(0, 10) + '…' : name;
+      const w = Math.max(18, label.length * 4.1 + 10), L = 56 + w / 2;
+      const flip = ang > 180 && ang < 360; // nửa trái mặt đồng hồ: lật chữ để không bị ngược
+      const col = colors[i % colors.length];
+      return `<g transform="rotate(${ang.toFixed(2)} 100 100)">
+        <line x1="100" y1="100" x2="100" y2="${(100 - L).toFixed(1)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
+        <g transform="translate(100 ${(100 - L).toFixed(1)}) rotate(${flip ? 90 : -90})">
+          <rect x="${(-w / 2).toFixed(1)}" y="-6.5" width="${w.toFixed(1)}" height="13" rx="6.5" fill="${col}"/>
+          <text x="0" y="2.4" text-anchor="middle" font-size="6.6" font-weight="600" fill="var(--md-sys-color-surface, #fff)" style="font-family:var(--app-font);font-stretch:85%">${escSvg(label)}</text>
+        </g></g>`;
+    }).join('');
   }
 
   function renderWorld() {

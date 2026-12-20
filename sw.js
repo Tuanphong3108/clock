@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'v2026_12_19_i18n_fix_build_and_search';
+const CACHE_VERSION = 'v2026_12_20_m3e_type';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
@@ -8,6 +8,9 @@ const APP_SHELL = [
   './',
   './index.html',
   './css/app.css',
+  './css/fonts/gsf-latin.woff2',
+  './css/fonts/gsf-latin-ext.woff2',
+  './css/fonts/gsf-vietnamese.woff2',
   './js/00-splash.js',
   './js/24-m3e-loader.js',
   './js/01-i18n.js',
