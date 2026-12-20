@@ -1,2 +1,1 @@
-- Cài đặt: công tắc **Chạy nền không hạn chế** (bỏ tối ưu pin) giống Media Player.
-- Bộ chọn giờ 12 giờ: sửa nút AM/PM bị tràn mép, tiêu đề theo ngôn ngữ.
+Lần đầu vào app (chưa tắt tối ưu hóa pin) hiện bottom sheet nhắc tắt, có nút Lúc khác (hỏi lại sau 7 ngày).

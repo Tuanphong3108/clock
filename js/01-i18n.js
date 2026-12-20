@@ -48,6 +48,10 @@
       stLanguage: 'Ngôn ngữ',
       stPermFs: 'Thông báo toàn màn hình khoá',
       stBattery: 'Chạy nền không hạn chế',
+      battTitle: 'Chạy nền không hạn chế',
+      battDesc: 'Tắt tối ưu hóa pin để chuông báo, hẹn giờ và widget luôn đúng giờ, kể cả khi máy tiết kiệm pin.',
+      battOk: 'Tắt tối ưu hóa',
+      battLater: 'Lúc khác',
       tpEnter: 'Nhập thời gian',
       stBatteryDesc: 'Giúp chuông, hẹn giờ và widget đúng giờ khi máy tiết kiệm pin',
       stTimerDiag: 'Độ trễ hẹn giờ gần nhất',
@@ -256,6 +260,10 @@
       stLanguage: 'Language',
       stPermFs: 'Full-screen notifications',
       stBattery: 'Unrestricted background',
+      battTitle: 'Unrestricted background',
+      battDesc: 'Turn off battery optimization so alarms, timers and widgets stay on time, even in battery saver.',
+      battOk: 'Turn off optimization',
+      battLater: 'Not now',
       tpEnter: 'Enter time',
       stBatteryDesc: 'Keeps alarms, timers and widgets on time when battery saver is on',
       stTimerDiag: 'Latest timer latency',
@@ -464,6 +472,10 @@
       stLanguage: '言語',
       stPermFs: '全画面通知',
       stBattery: 'バックグラウンドを制限しない',
+      battTitle: 'バックグラウンドを制限しない',
+      battDesc: 'バッテリーの最適化をオフにすると、省電力中でもアラーム、タイマー、ウィジェットが正確に動作します。',
+      battOk: '最適化をオフ',
+      battLater: 'あとで',
       tpEnter: '時刻を入力',
       stBatteryDesc: 'バッテリー節約中でもアラーム、タイマー、ウィジェットを正確に動作させます',
       stTimerDiag: '最新のタイマー遅延',
@@ -672,6 +684,10 @@
       stLanguage: '语言',
       stPermFs: '全屏通知权限',
       stBattery: '后台不受限制',
+      battTitle: '后台不受限制',
+      battDesc: '关闭电池优化后，即使在省电模式下，闹钟、计时器和小部件也能准时运行。',
+      battOk: '关闭优化',
+      battLater: '稍后',
       tpEnter: '输入时间',
       stBatteryDesc: '省电模式下也能让闹钟、计时器和小部件准时运行',
       stTimerDiag: '最近计时器延迟',
@@ -880,6 +896,10 @@
       stLanguage: '언어',
       stPermFs: '전체 화면 알림',
       stBattery: '백그라운드 제한 없음',
+      battTitle: '백그라운드 제한 없음',
+      battDesc: '배터리 최적화를 끄면 절전 모드에서도 알람, 타이머, 위젯이 정시에 동작합니다.',
+      battOk: '최적화 끄기',
+      battLater: '나중에',
       tpEnter: '시간 입력',
       stBatteryDesc: '절전 모드에서도 알람, 타이머, 위젯이 정시에 동작합니다',
       stTimerDiag: '최근 타이머 지연',
@@ -1184,6 +1204,10 @@
     setText('#st-lang-val', langDisplayName(currentMode));
     setText('#st-perm-fullscreen strong', t('stPermFs'));
     setText('#st-battery-row strong', t('stBattery'));
+    setText('#batt-title', t('battTitle'));
+    setText('#batt-desc', t('battDesc'));
+    setText('#batt-ok', t('battOk'));
+    setText('#batt-later', t('battLater'));
     setText('#st-battery-row span', t('stBatteryDesc'));
     setText('#st-timer-diag strong', t('stTimerDiag'));
     setText('#st-check-update strong', t('stCheckUpdate'));

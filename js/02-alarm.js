@@ -491,7 +491,7 @@
     if (closingTimers.has(el)) { clearTimeout(closingTimers.get(el)); closingTimers.delete(el); }
     el.classList.remove('closing');
   }
-  ['#settings-page', '#sound-page', '#city-search-page', '#alarm-sheet', '#timer-sheet', '#time-picker-overlay', '#c-dialog-overlay', '#sound-source-sheet', '#alarm-more-sheet'].forEach(sel => {
+  ['#settings-page', '#sound-page', '#city-search-page', '#alarm-sheet', '#timer-sheet', '#time-picker-overlay', '#c-dialog-overlay', '#sound-source-sheet', '#alarm-more-sheet', '#battery-sheet'].forEach(sel => {
     const el = $(sel);
     if (!el) return;
     Object.defineProperty(el, 'hidden', {
@@ -2953,6 +2953,21 @@
     $('#sound-file-input').value = '';
     $('#sound-file-input').click();
   }
+  // Lần đầu vào app (hoặc sau 7 ngày nếu chọn "Lúc khác"): nhắc tắt tối ưu hóa pin
+  const BATT_KEY = 'clock.battLaterAt';
+  function battLater() {
+    try { localStorage.setItem(BATT_KEY, String(Date.now())); } catch {}
+    hideAnimated($('#battery-sheet'), 'sheet');
+  }
+  function maybeShowBatterySheet() {
+    if (!ClockBridge.isAndroid || ClockBridge.isIgnoringBatteryOptimizations()) return;
+    try { const t = Number(localStorage.getItem(BATT_KEY) || 0); if (t && Date.now() - t < 7 * 86400_000) return; } catch {}
+    $('#battery-sheet').hidden = false;
+  }
+  $('#batt-later').onclick = battLater;
+  $('#batt-ok').onclick = () => { hideAnimated($('#battery-sheet'), 'sheet'); ClockBridge.requestIgnoreBatteryOptimizations(); };
+  $('#battery-sheet').onclick = e => { if (e.target === $('#battery-sheet')) battLater(); };
+  setTimeout(maybeShowBatterySheet, 1600);
   function closeSoundSourceSheet() { hideAnimated($('#sound-source-sheet'), 'sheet'); }
   // Cuộn tab Media Player xuống phần "Bài hát" (chừa chỗ cho thanh tìm kiếm dính ở trên)
   function mpScrollToTracks() {
@@ -3135,7 +3150,7 @@
   // ----- Dự đoán cử chỉ quay lại: lớp trên cùng co lại và dịch theo tay, thả tay thì đóng tiếp từ đúng trạng thái đó -----
   function backSurface() {
     const pick = (sel, kind, inner) => { const el = $(sel); return el && !el.hidden && !el.classList.contains('closing') ? { el, kind, tgt: inner ? el.querySelector(inner) : el } : null; };
-    return pick('#c-dialog-overlay', 'dialog', '.c-dialog') || pick('#sound-source-sheet', 'sheet', '.c-sheet') || pick('#time-picker-overlay', 'dialog', '.c-dialog')
+    return pick('#c-dialog-overlay', 'dialog', '.c-dialog') || pick('#battery-sheet', 'sheet', '.c-sheet') || pick('#sound-source-sheet', 'sheet', '.c-sheet') || pick('#time-picker-overlay', 'dialog', '.c-dialog')
       || pick('#city-search-page', 'page') || pick('#sound-page', 'page') || pick('#alarm-sheet', 'sheet', '.c-sheet')
       || pick('#alarm-more-sheet', 'sheet', '.c-sheet') || pick('#timer-sheet', 'sheet', '.c-sheet') || pick('#settings-page', 'page');
   }
@@ -3216,6 +3231,7 @@
   setTimeout(syncBack, 0);
   window.__handleBack = () => {
     if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
+    if (!$('#battery-sheet').hidden) { battLater(); return true; }
     if (!$('#sound-source-sheet').hidden) { closeSoundSourceSheet(); return true; }
     if (!$('#alarm-more-sheet').hidden) { hideAnimated($('#alarm-more-sheet'), 'sheet'); return true; }
     if (!$('#time-picker-overlay').hidden) { closeCustomTimePicker(); return true; }

@@ -2109,3 +2109,11 @@ html.web-landing #web-landing {
 /* 12 giờ: thu nhỏ ô giờ/phút để vừa nút AM/PM trong hộp thoại */
 .tp-inputs:has(.tp-ampm:not([hidden])) .tp-box { width: 88px; font-size: 2.4rem; }
 .tp-ampm-btn { padding: 0 6px; }
+
+/* Bottom sheet nhắc tắt tối ưu hóa pin */
+.batt-sheet { padding-bottom: 20px; }
+.batt-ico { display: grid; place-items: center; width: 64px; height: 64px; margin: 6px 20px 0; border-radius: 22px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.batt-ico .material-symbols-rounded { font-size: 34px; }
+.batt-title { margin: 14px 20px 6px; font: 600 1.35rem/1.25 var(--app-font); font-variation-settings: "ROND" 100; }
+.batt-desc { margin: 0 20px 18px; color: var(--md-sys-color-on-surface-variant); font-size: .95rem; line-height: 1.45; }
+.batt-sheet .sheet-actions { padding: 0 20px; }

@@ -569,6 +569,20 @@
   </div>
 
   <!-- Chọn nguồn âm thanh tùy chỉnh: tệp từ máy hoặc Media Player -->
+  <div id="battery-sheet" class="c-overlay sheet" hidden>
+    <div class="c-sheet batt-sheet" role="dialog" aria-modal="true" aria-labelledby="batt-title">
+      <div class="sheet-handle"></div>
+      <span class="batt-ico"><span class="material-symbols-rounded" aria-hidden="true">battery_android_bolt</span></span>
+      <h3 id="batt-title" class="batt-title">Chạy nền không hạn chế</h3>
+      <p id="batt-desc" class="batt-desc">Tắt tối ưu hóa pin để chuông báo, hẹn giờ và widget luôn đúng giờ, kể cả khi máy tiết kiệm pin.</p>
+      <div class="sheet-actions">
+        <div class="actions-spacer"></div>
+        <button type="button" id="batt-later" class="pill-btn tonal">Lúc khác</button>
+        <button type="button" id="batt-ok" class="pill-btn primary">Tắt tối ưu hóa</button>
+      </div>
+    </div>
+  </div>
+
   <div id="sound-source-sheet" class="c-overlay sheet" hidden>
     <div class="c-sheet" role="dialog" aria-modal="true" aria-labelledby="sound-source-title">
       <div class="sheet-handle"></div>
