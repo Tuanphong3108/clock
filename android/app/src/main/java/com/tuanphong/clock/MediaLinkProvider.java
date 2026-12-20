@@ -13,9 +13,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Cầu nối ngược cho Media Player (com.tuanphong.mediaplayer) đọc danh sách báo thức và đặt nhạc/playlist làm âm báo thức.
+ * Cầu nối ngược cho Media Player (com.tuanphong.mediaplayer) đọc danh sách báo thức, tạo báo thức mới và đặt nhạc/playlist làm âm báo thức.
  *  - query  content://com.tuanphong.clock.medialink/alarms  -> 1 hàng, cột "json" = mảng báo thức kèm soundLabel.
  *  - call   "setAlarmsSound"  -> lưu nguồn mp_* vào mp_sources và gán sound cho các alarmId được chọn.
+ *  - call   "createAlarm"     -> tạo báo thức mới (tuỳ chọn gắn sẵn nguồn mp_*) và trả về {ok, id, alarmJson}.
  * Chỉ gói Media Player (hoặc chính Clock) được gọi; gói khác nhận SecurityException.
  */
 public class MediaLinkProvider extends ContentProvider {
