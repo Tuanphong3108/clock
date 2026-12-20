@@ -1810,3 +1810,38 @@ html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
 }
 .alarm-card.on .alarm-time { font-weight: 560; }
 .world-analog-wrap svg { width: 260px; height: 260px; }
+
+/* ===== Chế độ Sửa chuông báo ===== */
+.alarm-check { display: none; }
+.alarm-card.editing > .c-switch { display: none; }
+.alarm-card.editing > .alarm-check {
+  display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
+  width: 28px; height: 28px; border-radius: 10px; box-sizing: border-box;
+  border: 2px solid var(--md-sys-color-outline); color: transparent;
+  transition: background .2s, border-color .2s, color .2s, border-radius .25s var(--m3e-fast-spatial);
+}
+.alarm-check .material-symbols-rounded { font-size: 20px; font-variation-settings: 'wght' 700; }
+.alarm-card.selected { outline: 3px solid var(--md-sys-color-primary); outline-offset: -3px; }
+.alarm-card.selected > .alarm-check { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 50%; }
+body.alarm-editing .bottom-nav, body.alarm-editing .fab { display: none !important; }
+.top-bar #edit-all-btn { margin-left: auto; margin-right: 6px; }
+.edit-bar {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
+  width: min(calc(100% - 24px), 440px); bottom: calc(12px + var(--safe-bottom));
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 8px;
+  background: color-mix(in srgb, var(--md-sys-color-nav) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border-radius: 36px; border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: 0 12px 32px rgba(0,0,0,.48);
+  animation: popIn .3s var(--m3e-fast-spatial);
+}
+.edit-bar[hidden] { display: none; }
+.edit-bar button {
+  border: 0; background: transparent; color: var(--md-sys-color-on-surface);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px;
+  border-radius: 22px; font: 550 0.7rem var(--app-font); font-variation-settings: "ROND" 100; cursor: pointer; text-align: center; line-height: 1.15;
+}
+.edit-bar button:active { background: var(--md-sys-color-secondary-container); }
+.edit-bar button:disabled { opacity: .42; }
+.edit-bar #edit-del { color: var(--md-sys-color-error); }
+#alarm-more-sheet .sound-row .c-switch { margin-left: auto; }

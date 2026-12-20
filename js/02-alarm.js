@@ -452,7 +452,7 @@
     if (closingTimers.has(el)) { clearTimeout(closingTimers.get(el)); closingTimers.delete(el); }
     el.classList.remove('closing');
   }
-  ['#settings-page', '#sound-page', '#city-search-page', '#alarm-sheet', '#timer-sheet', '#time-picker-overlay', '#c-dialog-overlay', '#sound-source-sheet'].forEach(sel => {
+  ['#settings-page', '#sound-page', '#city-search-page', '#alarm-sheet', '#timer-sheet', '#time-picker-overlay', '#c-dialog-overlay', '#sound-source-sheet', '#alarm-more-sheet'].forEach(sel => {
     const el = $(sel);
     if (!el) return;
     Object.defineProperty(el, 'hidden', {
@@ -513,6 +513,7 @@
     stopwatch: 'Bấm giờ',
   };
   function switchTab(tab) {
+    if (editMode) setEditMode(false);
     currentTab = tab;
     if (window.__syncBack) setTimeout(window.__syncBack, 0);
     ClockBridge.haptic('tick');
@@ -612,6 +613,7 @@
   // Popup menu
   $('#menu-btn').onclick = e => {
     e.stopPropagation();
+    $('#popup-menu [data-action="edit"]').hidden = currentTab !== 'alarm' || Alarms.list().length === 0;
     $('#popup-menu').hidden = !$('#popup-menu').hidden;
   };
   document.addEventListener('click', () => { $('#popup-menu').hidden = true; });
@@ -622,6 +624,7 @@
     const act = btn.dataset.action;
     if (act === 'settings') openSettings();
     if (act === 'update') checkForUpdates(true);
+    if (act === 'edit') setEditMode(true);
   };
 
   // --- Always Dark + Android 12+ Material You Dynamic Colors ---
@@ -690,6 +693,8 @@
 
   // --- TAB 1: ALARMS ---
   let alarmRenderTimer = null;
+  let editMode = false, editAllIds = [];
+  const editSel = new Set();
   let suppressAlarmRenderUntil = 0;
   function renderAlarms() {
     const nowMs = Date.now();
@@ -730,7 +735,7 @@
       tm.className = 'alarm-time';
       tm.textContent = `${a.hour}:${pad(a.minute)}`;
       openBtn.append(tm);
-      openBtn.onclick = () => openAlarmSheet(a);
+      openBtn.onclick = () => { if (editMode) toggleSel(a.id); else openAlarmSheet(a); };
 
       const nowMs = Date.now();
       const snoozed = a.enabled && a.snoozeAt > nowMs;
@@ -786,13 +791,136 @@
           renderAlarms();
         }, 520);
       });
-      card.append(openBtn, sw);
+      const chk = document.createElement('span');
+      chk.className = 'alarm-check';
+      chk.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span>';
+      card.append(openBtn, sw, chk);
+      card.classList.toggle('editing', editMode);
+      card.classList.toggle('selected', editMode && editSel.has(a.id));
+      card.dataset.id = a.id;
       return card;
     };
+    editAllIds = alarms.map(a => a.id);
+    for (const id of [...editSel]) if (!editAllIds.includes(id)) editSel.delete(id);
 
     $('#wakeup-list').replaceChildren(...wakeups.map(buildCard));
     $('#alarm-list').replaceChildren(...others.map(buildCard));
   }
+
+  // --- Chế độ Sửa (chọn nhiều chuông báo) ---
+  function tt(k, fb) { return window.ClockI18n ? ClockI18n.t(k) : fb; }
+  function selectedAlarms() { const ids = editSel; return Alarms.list().filter(a => ids.has(a.id)); }
+  function paintEditUi() {
+    const n = editSel.size;
+    $('#page-title').textContent = editMode ? (n ? tt('editSelected', 'Đã chọn {n}').replace('{n}', n) : tt('editPick', 'Chọn chuông báo')) : tt('tabAlarm', 'Chuông báo');
+    $$('#view-alarm .alarm-card').forEach(c => {
+      c.classList.toggle('editing', editMode);
+      c.classList.toggle('selected', editMode && editSel.has(c.dataset.id));
+    });
+    $$('#alarm-edit-bar button').forEach(b => { b.disabled = n === 0; });
+    const all = $('#edit-all-btn');
+    if (all) all.querySelector('span').textContent = (editAllIds.length && n === editAllIds.length) ? 'deselect' : 'select_all';
+  }
+  function setEditMode(on) {
+    editMode = !!on;
+    editSel.clear();
+    document.body.classList.toggle('alarm-editing', editMode);
+    $('#alarm-edit-bar').hidden = !editMode;
+    $('#edit-all-btn').hidden = !editMode;
+    $('#edit-done-btn').hidden = !editMode;
+    $('#menu-btn').hidden = editMode;
+    renderAlarms();
+    paintEditUi();
+    if (window.__syncBack) setTimeout(window.__syncBack, 0);
+  }
+  function toggleSel(id) {
+    ClockBridge.haptic('tick');
+    if (editSel.has(id)) editSel.delete(id); else editSel.add(id);
+    paintEditUi();
+  }
+  $('#edit-done-btn').onclick = () => setEditMode(false);
+  $('#edit-all-btn').onclick = () => {
+    ClockBridge.haptic('tick');
+    if (editSel.size === editAllIds.length) editSel.clear(); else editAllIds.forEach(id => editSel.add(id));
+    paintEditUi();
+  };
+  function needSel() { if (!editSel.size) { toast(tt('editNeedSel', 'Chọn ít nhất 1 chuông báo')); return false; } return true; }
+  function bulkSave(fn) {
+    selectedAlarms().forEach(a => { const u = fn({ ...a }); if (u) Alarms.save(u); });
+    renderAlarms(); paintEditUi();
+  }
+  // Giữ cho dải ngày và thứ trong tuần luôn khớp nhau (cùng quy tắc với bottom sheet)
+  function normalizeDays(a) {
+    const st = dayStateOf(a.startDate, a.endDate);
+    if (st.mode === 'single') a.days = 0;
+    else if (st.mode === 'range') { a.days = (a.days & st.allowed) || (st.allowed === 127 ? 0 : st.allowed); }
+    return a;
+  }
+  $('#edit-del').onclick = () => {
+    if (!needSel()) return;
+    const n = editSel.size;
+    const body = document.createElement('p');
+    body.textContent = tt('editDelConfirm', 'Xoá {n} chuông báo đã chọn?').replace('{n}', n);
+    openCustomDialog({ title: tt('del', 'Xoá'), bodyEl: body, actions: [
+      { label: tt('cancel', 'Huỷ'), variant: 'tonal' },
+      { label: tt('del', 'Xoá'), variant: 'danger', onClick: () => {
+        selectedAlarms().forEach(a => Alarms.remove(a.id));
+        editSel.clear();
+        renderAlarms(); paintEditUi();
+        if (!Alarms.list().length) setEditMode(false);
+      } },
+    ] });
+  };
+  $('#edit-days').onclick = () => {
+    if (!needSel()) return;
+    let mask = 0;
+    const row = document.createElement('div');
+    row.className = 'days-row';
+    const shortDays = (window.ClockI18n && Array.isArray(ClockI18n.t('daysShort'))) ? ClockI18n.t('daysShort') : DAYS;
+    getOrderedDayIndices().forEach(i => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = shortDays[i]; b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => { ClockBridge.haptic('tick'); mask ^= (1 << i); b.setAttribute('aria-pressed', !!((mask >> i) & 1)); };
+      row.append(b);
+    });
+    openCustomDialog({ title: tt('editWeekdays', 'Ngày báo trong tuần'), bodyEl: row, actions: [
+      { label: tt('cancel', 'Huỷ'), variant: 'tonal' },
+      { label: tt('done', 'Xong'), variant: 'primary', onClick: () => {
+        bulkSave(a => {
+          const st = dayStateOf(a.startDate, a.endDate);
+          if (st.mode === 'single') return null; // ngày đơn: không dùng thứ trong tuần
+          a.days = mask & st.allowed;
+          return a;
+        });
+      } },
+    ] });
+  };
+  $('#edit-dates').onclick = () => {
+    if (!needSel()) return;
+    openDateRangeDialog({ start: '', end: '', onApply: (st, en) => {
+      bulkSave(a => { a.startDate = st; a.endDate = en; return normalizeDays(a); });
+    } });
+  };
+  $('#edit-more').onclick = () => { if (!needSel()) return; $('#more-vibrate-sw').checked = selectedAlarms().every(a => a.vibrate); $('#alarm-more-sheet').hidden = false; };
+  $('#alarm-more-sheet').onclick = e => { if (e.target === $('#alarm-more-sheet')) hideAnimated($('#alarm-more-sheet'), 'sheet'); };
+  $('#more-sound').onclick = () => {
+    hideAnimated($('#alarm-more-sheet'), 'sheet');
+    const first = selectedAlarms()[0];
+    sheetShuffle = !!(first && first.shuffle);
+    openSoundPicker(tt('soundAlarmPicker', 'Âm thanh chuông'), (first && first.sound) || 'default', id => {
+      const sh = !!sheetShuffle;
+      bulkSave(a => { a.sound = id; a.shuffle = sh; return a; });
+    }, false, true);
+  };
+  $('#more-vibrate').onclick = e => {
+    if (e.target.closest('.c-switch')) return;
+    $('#more-vibrate-sw').click();
+  };
+  $('#more-vibrate-sw').onchange = e => {
+    const on = e.target.checked;
+    ClockBridge.haptic(on ? 'toggle_on' : 'toggle_off');
+    bulkSave(a => { a.vibrate = on; return a; });
+  };
 
   let editingAlarm = null;
   let sheetHour = 6;
@@ -830,12 +958,13 @@
   }
 
   // Trạng thái chọn thứ theo dải ngày: không dải → tự do; 1 ngày → khoá hết (báo đúng ngày đó); dưới 7 ngày → chỉ cho thứ có trong dải
-  function sheetDayState() {
-    const s = parseDateKey(sheetStartDate);
+  function sheetDayState() { return dayStateOf(sheetStartDate, sheetEndDate); }
+  function dayStateOf(startDate, endDate) {
+    const s = parseDateKey(startDate);
     if (!s) return { mode: 'free', allowed: 127 };
-    const e = parseDateKey(sheetEndDate);
+    const e = parseDateKey(endDate);
     const d0 = new Date(s.y, s.m - 1, s.d);
-    if (!e || sheetEndDate === sheetStartDate) return { mode: 'single', allowed: 0 };
+    if (!e || endDate === startDate) return { mode: 'single', allowed: 0 };
     const d1 = new Date(e.y, e.m - 1, e.d);
     const n = Math.round((d1 - d0) / 86400000) + 1;
     if (n >= 7) return { mode: 'range', allowed: 127 };
@@ -874,11 +1003,13 @@
     }
   }
 
-  function openDateRangeDialog() {
+  function openDateRangeDialog(opts) {
     const today = new Date();
     const todayKey = dateKey(today);
-    let pickStart = sheetStartDate && sheetStartDate >= todayKey ? sheetStartDate : '';
-    let pickEnd = sheetEndDate && sheetEndDate >= todayKey ? sheetEndDate : '';
+    const initS = opts ? (opts.start || '') : sheetStartDate;
+    const initE = opts ? (opts.end || '') : sheetEndDate;
+    let pickStart = initS && initS >= todayKey ? initS : '';
+    let pickEnd = initE && initE >= todayKey ? initE : '';
     if (pickStart && pickEnd && pickEnd < pickStart) {
       const tmp = pickStart; pickStart = pickEnd; pickEnd = tmp;
     }
@@ -1021,6 +1152,7 @@
           label: window.ClockI18n ? ClockI18n.t('del') : 'Xoá',
           variant: 'danger',
           onClick: () => {
+            if (opts) { opts.onApply('', ''); return; }
             sheetStartDate = '';
             sheetEndDate = '';
             paintSheetDays();
@@ -1031,6 +1163,7 @@
           label: window.ClockI18n ? ClockI18n.t('done') : 'Xong',
           variant: 'primary',
           onClick: () => {
+            if (opts) { opts.onApply(pickStart, pickStart ? (pickEnd || pickStart) : ''); return; }
             sheetStartDate = pickStart;
             sheetEndDate = pickEnd || pickStart;
             if (!sheetStartDate) sheetEndDate = '';
@@ -2567,11 +2700,11 @@
   $('#mp-refresh').onclick = () => renderMedia(true);
   $('#mp-search').oninput = e => { mpQuery = e.target.value; renderMedia(false); };
 
-  function openSoundPicker(title, current, cb, fromAlarmSheet = false) {
-    soundPickKind = fromAlarmSheet ? 'alarm' : 'timer';
+  function openSoundPicker(title, current, cb, fromAlarmSheet = false, bulkAlarm = false) {
+    soundPickKind = (fromAlarmSheet || bulkAlarm) ? 'alarm' : 'timer';
     soundPickCb = cb;
     soundPickCurrent = current;
-    soundPickShuffle = fromAlarmSheet ? !!sheetShuffle : !!settings.timerShuffle;
+    soundPickShuffle = (fromAlarmSheet || bulkAlarm) ? !!sheetShuffle : !!settings.timerShuffle;
     $('#mp-shuffle').checked = soundPickShuffle;
     returnToAlarmSheet = !!fromAlarmSheet;
     $('#sound-page-title').textContent = title;
@@ -2850,7 +2983,7 @@
     const pick = (sel, kind, inner) => { const el = $(sel); return el && !el.hidden && !el.classList.contains('closing') ? { el, kind, tgt: inner ? el.querySelector(inner) : el } : null; };
     return pick('#c-dialog-overlay', 'dialog', '.c-dialog') || pick('#sound-source-sheet', 'sheet', '.c-sheet') || pick('#time-picker-overlay', 'dialog', '.c-dialog')
       || pick('#city-search-page', 'page') || pick('#sound-page', 'page') || pick('#alarm-sheet', 'sheet', '.c-sheet')
-      || pick('#timer-sheet', 'sheet', '.c-sheet') || pick('#settings-page', 'page');
+      || pick('#alarm-more-sheet', 'sheet', '.c-sheet') || pick('#timer-sheet', 'sheet', '.c-sheet') || pick('#settings-page', 'page');
   }
   let bk = null;
   // keepNoAnim: khi huỷ cử chỉ thì giữ `animation: none` đã đặt lúc bắt đầu; gỡ ra sẽ làm animation MỞ chạy lại.
@@ -2912,7 +3045,7 @@
   // Báo native khi có/không còn lớp để Back đóng (để hệ thống tự lo animation về Home ở màn hình chính)
   let backState = null;
   function syncBack() {
-    const has = !!backSurface() || !$('#popup-menu').hidden || currentTab !== 'alarm';
+    const has = !!backSurface() || !$('#popup-menu').hidden || editMode || currentTab !== 'alarm';
     if (has !== backState) { backState = has; ClockBridge.setBackEnabled(has); }
   }
   window.__syncBack = syncBack;
@@ -2930,6 +3063,7 @@
   window.__handleBack = () => {
     if (!$('#c-dialog-overlay').hidden) { closeCustomDialog(); return true; }
     if (!$('#sound-source-sheet').hidden) { closeSoundSourceSheet(); return true; }
+    if (!$('#alarm-more-sheet').hidden) { hideAnimated($('#alarm-more-sheet'), 'sheet'); return true; }
     if (!$('#time-picker-overlay').hidden) { closeCustomTimePicker(); return true; }
     if (!$('#city-search-page').hidden) { closeCitySearchPage(); return true; }
     if (!$('#sound-page').hidden) { closeSoundPicker(); return true; }
@@ -2937,6 +3071,7 @@
     if (!$('#timer-sheet').hidden) { closeTimerSheet(); return true; }
     if (!$('#settings-page').hidden) { hideAnimated($('#settings-page'), 'page'); return true; }
     if (!$('#popup-menu').hidden) { $('#popup-menu').hidden = true; return true; }
+    if (editMode) { setEditMode(false); return true; }
     if (currentTab !== 'alarm') { switchTab('alarm'); return true; }
     return false;
   };

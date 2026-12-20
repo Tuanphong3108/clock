@@ -55,6 +55,8 @@
     <!-- Top App Bar -->
     <header class="top-bar">
       <h1 id="page-title">Chuông báo</h1>
+      <button type="button" id="edit-all-btn" class="icon-btn" aria-label="Chọn tất cả" hidden><span class="material-symbols-rounded">select_all</span></button>
+      <button type="button" id="edit-done-btn" class="icon-btn" aria-label="Xong" hidden><span class="material-symbols-rounded">close</span></button>
       <button type="button" id="menu-btn" class="icon-btn" aria-label="Menu" title="Tùy chọn">
         <span class="material-symbols-rounded">more_vert</span>
         <span id="update-dot" class="update-dot" hidden></span>
@@ -211,6 +213,31 @@
         <span class="nav-label">Bấm giờ</span>
       </button>
     </nav>
+
+    <div id="alarm-edit-bar" class="edit-bar" hidden>
+      <button type="button" id="edit-del"><span class="material-symbols-rounded">delete</span><span class="lbl">Xoá</span></button>
+      <button type="button" id="edit-days"><span class="material-symbols-rounded">calendar_view_week</span><span class="lbl">Ngày báo trong tuần</span></button>
+      <button type="button" id="edit-dates"><span class="material-symbols-rounded">date_range</span><span class="lbl">Ngày báo</span></button>
+      <button type="button" id="edit-more"><span class="material-symbols-rounded">more_horiz</span><span class="lbl">Thêm</span></button>
+    </div>
+  </div>
+
+  <div id="alarm-more-sheet" class="c-overlay sheet" hidden>
+    <div class="c-sheet" role="dialog" aria-modal="true" aria-labelledby="more-title">
+      <div class="sheet-handle"></div>
+      <h3 id="more-title" class="sound-source-title">Thêm</h3>
+      <div class="m3e-group">
+        <button type="button" class="sound-row" id="more-sound">
+          <span class="sound-ico primary"><span class="material-symbols-rounded">music_note</span></span>
+          <span class="sound-name">Chuông báo</span>
+        </button>
+        <div class="sound-row" id="more-vibrate" role="button" tabindex="0">
+          <span class="sound-ico primary"><span class="material-symbols-rounded">vibration</span></span>
+          <span class="sound-name">Rung</span>
+          <label class="c-switch"><input type="checkbox" id="more-vibrate-sw" aria-label="Rung"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Full-screen Overlay: Settings -->
@@ -403,6 +430,7 @@
   <!-- Popup menu ⋮ -->
   <div id="popup-menu" class="popup-menu" hidden>
     <button type="button" data-action="settings"><span class="material-symbols-rounded">settings</span> Cài đặt</button>
+    <button type="button" data-action="edit"><span class="material-symbols-rounded">edit</span> Sửa</button>
     <button type="button" data-action="update"><span class="material-symbols-rounded">system_update</span> Kiểm tra cập nhật</button>
   </div>
 

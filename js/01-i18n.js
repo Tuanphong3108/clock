@@ -6,6 +6,17 @@
     vi: {
       appTitle: 'Đồng hồ',
       tabAlarm: 'Chuông báo',
+      menuEdit: 'Sửa',
+      editSelected: 'Đã chọn {n}',
+      editPick: 'Chọn chuông báo',
+      editNeedSel: 'Chọn ít nhất 1 chuông báo',
+      editDelConfirm: 'Xoá {n} chuông báo đã chọn?',
+      editWeekdays: 'Ngày báo trong tuần',
+      editDates: 'Ngày báo',
+      editMore: 'Thêm',
+      editSoundRow: 'Chuông báo',
+      editVibrateRow: 'Rung',
+      editSelectAll: 'Chọn tất cả',
       tabWorld: 'Đồng hồ',
       tabWorldFull: 'Đồng hồ thế giới',
       tabTimer: 'Hẹn giờ',
@@ -156,6 +167,17 @@
     en: {
       appTitle: 'Clock',
       tabAlarm: 'Alarm',
+      menuEdit: 'Edit',
+      editSelected: '{n} selected',
+      editPick: 'Select alarms',
+      editNeedSel: 'Select at least 1 alarm',
+      editDelConfirm: 'Delete {n} selected alarms?',
+      editWeekdays: 'Repeat days',
+      editDates: 'Dates',
+      editMore: 'More',
+      editSoundRow: 'Alarm sound',
+      editVibrateRow: 'Vibrate',
+      editSelectAll: 'Select all',
       tabWorld: 'Clock',
       tabWorldFull: 'World clock',
       tabTimer: 'Timer',
@@ -306,6 +328,17 @@
     ja: {
       appTitle: '時計',
       tabAlarm: 'アラーム',
+      menuEdit: '編集',
+      editSelected: '{n}件選択',
+      editPick: 'アラームを選択',
+      editNeedSel: 'アラームを1件以上選択',
+      editDelConfirm: '選択した{n}件のアラームを削除しますか？',
+      editWeekdays: '曜日',
+      editDates: '日付',
+      editMore: 'その他',
+      editSoundRow: 'アラーム音',
+      editVibrateRow: 'バイブレーション',
+      editSelectAll: 'すべて選択',
       tabWorld: '時計',
       tabWorldFull: '世界時計',
       tabTimer: 'タイマー',
@@ -456,6 +489,17 @@
     zh: {
       appTitle: '时钟',
       tabAlarm: '闹钟',
+      menuEdit: '编辑',
+      editSelected: '已选 {n} 项',
+      editPick: '选择闹钟',
+      editNeedSel: '请至少选择 1 个闹钟',
+      editDelConfirm: '删除所选的 {n} 个闹钟？',
+      editWeekdays: '重复日期',
+      editDates: '日期',
+      editMore: '更多',
+      editSoundRow: '闹钟铃声',
+      editVibrateRow: '振动',
+      editSelectAll: '全选',
       tabWorld: '时钟',
       tabWorldFull: '世界时钟',
       tabTimer: '计时器',
@@ -606,6 +650,17 @@
     ko: {
       appTitle: '시계',
       tabAlarm: '알람',
+      menuEdit: '편집',
+      editSelected: '{n}개 선택됨',
+      editPick: '알람 선택',
+      editNeedSel: '알람을 1개 이상 선택하세요',
+      editDelConfirm: '선택한 알람 {n}개를 삭제할까요?',
+      editWeekdays: '반복 요일',
+      editDates: '날짜',
+      editMore: '더보기',
+      editSoundRow: '알람 소리',
+      editVibrateRow: '진동',
+      editSelectAll: '모두 선택',
       tabWorld: '시계',
       tabWorldFull: '세계 시계',
       tabTimer: '타이머',
@@ -817,9 +872,18 @@
 
     const mSet = document.querySelector('#popup-menu button[data-action="settings"]');
     if (mSet) mSet.innerHTML = `<span class="material-symbols-rounded">settings</span> ${t('menuSettings')}`;
+    const mEdit = document.querySelector('#popup-menu button[data-action="edit"]');
+    if (mEdit) mEdit.innerHTML = `<span class="material-symbols-rounded">edit</span> ${t('menuEdit')}`;
     const mUpd = document.querySelector('#popup-menu button[data-action="update"]');
     if (mUpd) mUpd.innerHTML = `<span class="material-symbols-rounded">system_update</span> ${t('menuUpdate')}`;
 
+    setText('#edit-del .lbl', t('del'));
+    setText('#edit-days .lbl', t('editWeekdays'));
+    setText('#edit-dates .lbl', t('editDates'));
+    setText('#edit-more .lbl', t('editMore'));
+    setText('#more-sound .sound-name', t('editSoundRow'));
+    setText('#more-vibrate .sound-name', t('editVibrateRow'));
+    setText('#more-title', t('editMore'));
     setText('#low-vol-card h3', t('lowVolTitle'));
     setText('#low-vol-card p', t('lowVolDesc'));
     setText('#low-vol-hide', t('lowVolHide'));
