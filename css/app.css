@@ -1856,3 +1856,5 @@ body.alarm-editing .bottom-nav, body.alarm-editing .fab { display: none !importa
 .edit-bar button:disabled { opacity: .42; }
 .edit-bar #edit-del { color: var(--md-sys-color-error); }
 #alarm-more-sheet .sound-row .c-switch { margin-left: auto; }
+
+.bottom-nav { touch-action: none; }

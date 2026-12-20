@@ -600,7 +600,12 @@
     nav.addEventListener('pointermove', e => {
       if (e.pointerId !== pid) return;
       if (on) { move(e.clientX); return; }
-      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 12) clearTimeout(timer);   // vuốt trước khi giữ đủ lâu: không phải nhấn giữ
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) {   // chạm rồi di chuyển là kích hoạt luôn, không cần giữ
+        clearTimeout(timer);
+        ClockBridge.haptic('long');
+        enter();
+        move(e.clientX);
+      }
     });
     nav.addEventListener('pointerup', e => { if (e.pointerId === pid) exit(true); });
     nav.addEventListener('pointercancel', () => exit(false));
