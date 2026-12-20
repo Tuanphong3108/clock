@@ -494,8 +494,8 @@ html, body {
 /* --- TIMER --- */
 .timer-input-view { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 8px; }
 .timer-display { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 380px; text-align: center; }
-.timer-col span { display: block; font-size: clamp(2.85rem, 12vw, 3.85rem); font-weight: 380; font-variation-settings: "ROND" 100; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); transition: color 0.2s, font-weight 0.2s; }
-.timer-col.active span { color: var(--md-sys-color-on-surface); font-weight: 500; }
+.timer-col span { display: block; font-family: var(--app-font); font-size: clamp(2.85rem, 12vw, 3.85rem); font-weight: 500; font-variation-settings: "ROND" 100, "wght" 500; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); transition: color 0.2s, font-weight 0.2s, font-variation-settings 0.2s; }
+.timer-col.active span { color: var(--md-sys-color-on-surface); font-weight: 620; font-variation-settings: "ROND" 100, "wght" 620; }
 .timer-col small { display: block; margin-top: 4px; font-size: 0.85rem; font-variation-settings: "ROND" 100; color: var(--md-sys-color-on-surface-variant); }
 
 .preset-chips { display: flex; gap: 3px; width: 100%; max-width: 380px; }
@@ -542,8 +542,8 @@ html, body {
   border-radius: 999px;
   background: var(--md-sys-color-surface-card);
   color: var(--md-sys-color-on-surface);
-  font: 460 1.85rem var(--app-font);
-  font-variation-settings: "ROND" 100;
+  font: 560 1.85rem var(--app-font);
+  font-variation-settings: "ROND" 100, "wght" 560;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -595,9 +595,10 @@ html, body {
   50% { box-shadow: 0 0 0 18px transparent; }
 }
 .timer-expired-time {
+  font-family: var(--app-font);
   font-size: 3.1rem;
-  font-weight: 400;
-  font-variation-settings: "ROND" 100;
+  font-weight: 620;
+  font-variation-settings: "ROND" 100, "wght" 620;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -631,7 +632,7 @@ html, body {
 .timer-ring-bg { fill: none; stroke: var(--md-sys-color-surface-high); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .timer-ring-fg { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .timer-ring-inner { text-align: center; z-index: 1; }
-.timer-ring-time { font-size: 2.95rem; font-weight: 460; font-variation-settings: "ROND" 100; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.timer-ring-time { font-family: var(--app-font); font-size: 2.95rem; font-weight: 600; font-variation-settings: "ROND" 100, "wght" 600; font-variant-numeric: tabular-nums; line-height: 1.05; }
 .timer-ring-toggle { margin-top: 8px; border: 0; background: transparent; color: var(--md-sys-color-on-surface); cursor: pointer; }
 .timer-ring-toggle .material-symbols-rounded { font-size: 32px; }
 .timer-card-actions { display: flex; gap: 12px; width: 100%; max-width: 280px; }
@@ -1803,12 +1804,22 @@ html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
 .alarm-card > .c-switch { align-self: flex-start; }
 .alarm-time {
   font-size: clamp(3.4rem, 16vw, 4.6rem);
-  font-weight: 500;
+  font-weight: 100;
   font-stretch: 42%;
+  font-variation-settings: "ROND" 100, "wght" 100;
   line-height: 0.98;
   letter-spacing: 0;
+  transition: opacity 0.25s var(--m3e-default-effects), font-weight 0.25s var(--m3e-default-effects), font-variation-settings 0.25s var(--m3e-default-effects);
 }
-.alarm-card.on .alarm-time { font-weight: 560; }
+.alarm-card:not(.on) .alarm-time {
+  font-weight: 100;
+  font-variation-settings: "ROND" 100, "wght" 100;
+  opacity: 0.52;
+}
+.alarm-card.on .alarm-time {
+  font-weight: 560;
+  font-variation-settings: "ROND" 100, "wght" 560;
+}
 .world-analog-wrap svg { width: 260px; height: 260px; }
 
 /* ===== Chế độ Sửa chuông báo ===== */
