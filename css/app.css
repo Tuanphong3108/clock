@@ -1858,3 +1858,6 @@ body.alarm-editing .bottom-nav, body.alarm-editing .fab { display: none !importa
 #alarm-more-sheet .sound-row .c-switch { margin-left: auto; }
 
 .bottom-nav { touch-action: none; }
+
+.alarm-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.alarm-card:has(.alarm-open:active), .alarm-card:active:not(:has(.c-switch:active)):not(:has(.alarm-skip-btn:active)) { transform: scale(0.982); }

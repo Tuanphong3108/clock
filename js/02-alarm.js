@@ -830,7 +830,12 @@
       card.classList.toggle('editing', editMode);
       card.classList.toggle('selected', editMode && editSel.has(String(a.id)));
       card.dataset.id = String(a.id);
-      chk.onclick = e => { e.stopPropagation(); if (editMode) toggleSel(String(a.id)); };
+      // Bấm bất cứ đâu trên thẻ (trừ công tắc và nút Bỏ qua) đều mở sửa / chọn
+      card.onclick = e => {
+        if (e.target.closest('.c-switch, .alarm-skip-btn')) return;
+        if (editMode) toggleSel(String(a.id)); else openAlarmSheet(a);
+      };
+      
       return card;
     };
     editAllIds = alarms.map(a => String(a.id));

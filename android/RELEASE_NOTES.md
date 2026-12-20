@@ -1,1 +1,1 @@
-Thanh tab dưới: chạm rồi di chuyển là kích hoạt kéo chọn tab ngay, không cần nhấn giữ.
+Chuông báo: bấm bất cứ đâu trên thẻ (trừ công tắc) đều mở màn hình sửa, hoặc chọn thẻ khi đang ở chế độ Sửa.
