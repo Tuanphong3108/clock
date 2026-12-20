@@ -28,6 +28,24 @@
     ],
   };
 
+  const SOUND_NAME_KEYS = {
+    silent: 'soundSilent',
+    default: 'soundDefault',
+    stock_alarm_sunrise: 'soundAlarmSunrise',
+    stock_alarm_chime: 'soundAlarmChime',
+    stock_alarm_digital: 'soundAlarmDigital',
+    stock_oz: 'soundTimerExpired',
+    stock_timer_ding: 'soundTimerDing',
+    stock_timer_kitchen: 'soundTimerKitchen',
+    stock_timer_pop: 'soundTimerPop',
+    stock_timer_pulse: 'soundTimerPulse',
+  };
+  const soundItemLabel = s => {
+    if (!s) return '';
+    const k = SOUND_NAME_KEYS[s.id];
+    return (k && window.ClockI18n) ? ClockI18n.t(k) : s.name;
+  };
+
   const WORLD_CITIES = [
     { name: 'Hà Nội', country: 'Việt Nam', tz: 'Asia/Ho_Chi_Minh' },
     { name: 'TP. Hồ Chí Minh', country: 'Việt Nam', tz: 'Asia/Ho_Chi_Minh' },
@@ -259,10 +277,11 @@
   }
 
   function defaultSoundDisplayName(kind = 'alarm') {
+    const def = window.ClockI18n ? ClockI18n.t('soundDefault') : 'Mặc định';
     const raw = ClockBridge.getDefaultSoundTitle(kind);
-    if (!raw) return 'Mặc định';
+    if (!raw) return def;
     const short = raw.length > 24 ? raw.slice(0, 23).trimEnd() + '…' : raw;
-    return `Mặc định (${short})`;
+    return `${def} (${short})`;
   }
 
   // --- Helpers ---
@@ -280,7 +299,7 @@
     const c = customSounds.find(x => x.id === id);
     if (c) return c.name;
     const d = [...DEVICE_SOUNDS, ...STOCK_SOUNDS.alarm, ...STOCK_SOUNDS.timer].find(x => x.id === id);
-    return d ? d.name : defaultSoundDisplayName(kind);
+    return d ? soundItemLabel(d) : defaultSoundDisplayName(kind);
   };
   let toastTimer = null, toastHideTimer = null;
   function toast(msg) {
@@ -2840,7 +2859,7 @@
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'icon-btn small';
-        del.setAttribute('aria-label', 'Xoá âm thanh');
+        del.setAttribute('aria-label', window.ClockI18n ? ClockI18n.t('soundDeleteAria') : 'Xoá âm thanh');
         del.innerHTML = '<span class="material-symbols-rounded">delete</span>';
         del.onclick = e => {
           e.stopPropagation();
@@ -2857,7 +2876,7 @@
             if (soundPickCb) soundPickCb('default');
           }
           renderSounds();
-          toast('Đã xoá âm thanh');
+          toast(window.ClockI18n ? ClockI18n.t('toastSoundDeleted') : 'Đã xoá âm thanh');
         };
         row.append(del);
       }
@@ -2881,7 +2900,7 @@
       ...restStock,
     ].map(s => ({
       ...s,
-      name: s.id === 'default' ? defaultSoundDisplayName(soundPickKind) : s.name,
+      name: s.id === 'default' ? defaultSoundDisplayName(soundPickKind) : soundItemLabel(s),
     }));
     $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.name, true)));
     $('#sound-device-list').replaceChildren(...devList.map(s => mkRow(s.id, s.name, false)));
