@@ -1,1 +1,1 @@
-Sửa lỗi bố cục vùng an toàn (--safe-*) khiến thanh điều hướng và nút thêm bị lệch lên đầu trang khi xem trên trình duyệt web.
+Tự động thu nhỏ cỡ chữ đồng hồ đếm ngược (và khi quá giờ) nếu có hiển thị giờ (HH:MM:SS) để nằm gọn trong vòng lượn sóng.
