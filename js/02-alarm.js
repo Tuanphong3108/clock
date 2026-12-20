@@ -2165,7 +2165,10 @@
         if (card) {
           const expEl = card.querySelector('.timer-expired-time');
           const txt = formatExpiredTimer(t, nowMs);
-          if (expEl && expEl.textContent !== txt) expEl.textContent = txt;
+          if (expEl && expEl.textContent !== txt) {
+            expEl.textContent = txt;
+            expEl.classList.toggle('has-hours', txt.length > 6);
+          }
         }
         return;
       }
@@ -2203,7 +2206,10 @@
           if (t.running) {
             const tmEl = card.querySelector('.timer-ring-time');
             const nextTxt = fmtTimerInApp(Math.max(0, Math.ceil(t.remMs / 1000)));
-            if (tmEl && tmEl.textContent !== nextTxt) tmEl.textContent = nextTxt;
+            if (tmEl && tmEl.textContent !== nextTxt) {
+              tmEl.textContent = nextTxt;
+              tmEl.classList.toggle('has-hours', nextTxt.length > 5);
+            }
           }
         }
       }
@@ -2284,7 +2290,8 @@
         circleBtn.type = 'button';
         circleBtn.className = 'timer-expired-circle';
         circleBtn.setAttribute('aria-label', 'Dừng hẹn giờ');
-        circleBtn.innerHTML = `<span class="timer-expired-time">-${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}</span><span class="timer-stop-sq" aria-hidden="true"></span>`;
+        const expTxt = `-${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}`;
+        circleBtn.innerHTML = `<span class="timer-expired-time${expTxt.length > 6 ? ' has-hours' : ''}">${expTxt}</span><span class="timer-stop-sq" aria-hidden="true"></span>`;
         circleBtn.onclick = () => {
           ClockBridge.haptic('tick');
           // Dừng -> giữ nguyên bộ hẹn giờ trong danh sách và đặt lại về thời gian ban đầu (origMs)
@@ -2331,7 +2338,7 @@
           <path class="timer-ring-fg" d="${fg}"/>
         </svg>
         <div class="timer-ring-inner">
-          <div class="timer-ring-time">${fmtTimerInApp(leftSec)}</div>
+          <div class="timer-ring-time${fmtTimerInApp(leftSec).length > 5 ? ' has-hours' : ''}">${fmtTimerInApp(leftSec)}</div>
           <button type="button" class="timer-ring-toggle"><span class="material-symbols-rounded">${t.running ? 'pause' : 'play_arrow'}</span></button>
         </div>`;
       ring.querySelector('.timer-ring-toggle').onclick = () => {
