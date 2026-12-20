@@ -1,1 +1,3 @@
-- Bổ sung `getMpSourceName(id)` vào cầu nối `AndroidClock` để giao diện Đồng hồ đọc trực tiếp tên bài hát / danh sách phát đã lưu trong `mp_sources` (tránh hiển thị mặc định `"Media Player"` khi đặt từ Media Player).
+# Phiên bản mới
+
+- Khai báo 5 ngôn ngữ của app (Việt, Anh, Nhật, Trung, Hàn) với hệ thống: có mục "Ngôn ngữ của ứng dụng" trong Cài đặt máy, tên app theo ngôn ngữ riêng của app.
