@@ -872,33 +872,63 @@
       } },
     ] });
   };
-  $('#edit-days').onclick = () => {
-    if (!needSel()) return;
-    let mask = 0;
+  function openEditWeekdaysDialog(rangeStart, rangeEnd) {
+    const hasRange = !!(rangeStart && rangeEnd);
+    const rangeSt = hasRange ? dayStateOf(rangeStart, rangeEnd) : { mode: 'free', allowed: 127 };
+    let mask = (hasRange && rangeSt.allowed !== 127) ? rangeSt.allowed : 0;
     const row = document.createElement('div');
     row.className = 'days-row';
     const shortDays = (window.ClockI18n && Array.isArray(ClockI18n.t('daysShort'))) ? ClockI18n.t('daysShort') : DAYS;
     getOrderedDayIndices().forEach(i => {
+      const ok = !hasRange || ((rangeSt.allowed >> i) & 1);
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = shortDays[i]; b.setAttribute('aria-pressed', 'false');
-      b.onclick = () => { ClockBridge.haptic('tick'); mask ^= (1 << i); b.setAttribute('aria-pressed', !!((mask >> i) & 1)); };
+      b.type = 'button';
+      b.textContent = shortDays[i];
+      b.disabled = !ok;
+      b.classList.toggle('dim', !ok);
+      b.setAttribute('aria-pressed', String(ok && !!((mask >> i) & 1)));
+      if (ok) {
+        b.onclick = () => {
+          ClockBridge.haptic('tick');
+          mask ^= (1 << i);
+          b.setAttribute('aria-pressed', String(!!((mask >> i) & 1)));
+        };
+      }
       row.append(b);
     });
     openCustomDialog({ title: tt('editWeekdays', 'Ngày báo trong tuần'), bodyEl: row, actions: [
       { label: tt('cancel', 'Huỷ'), variant: 'tonal' },
       { label: tt('done', 'Xong'), variant: 'primary', onClick: () => {
-        bulkSave(a => {
-          const st = dayStateOf(a.startDate, a.endDate);
-          if (st.mode === 'single') return null; // ngày đơn: không dùng thứ trong tuần
-          a.days = mask & st.allowed;
-          return a;
-        });
+        if (hasRange) {
+          const finalMask = mask & rangeSt.allowed;
+          if (rangeSt.mode === 'range' && finalMask === 0) {
+            ClockBridge.haptic('tick');
+            toast(tt('toastRangeNeedDay', 'Vui lòng chọn ít nhất một ngày báo trong tuần'));
+            return true;
+          }
+          bulkSave(a => { a.startDate = rangeStart; a.endDate = rangeEnd; a.days = finalMask; return a; });
+        } else {
+          bulkSave(a => {
+            const st = dayStateOf(a.startDate, a.endDate);
+            if (st.mode === 'single') return null; // ngày đơn: không dùng thứ trong tuần
+            a.days = mask & st.allowed;
+            return a;
+          });
+        }
       } },
     ] });
+  }
+  $('#edit-days').onclick = () => {
+    if (!needSel()) return;
+    openEditWeekdaysDialog('', '');
   };
   $('#edit-dates').onclick = () => {
     if (!needSel()) return;
     openDateRangeDialog({ start: '', end: '', onApply: (st, en) => {
+      if (st && en && en !== st) {
+        openEditWeekdaysDialog(st, en);
+        return true;
+      }
       bulkSave(a => { a.startDate = st; a.endDate = en; return normalizeDays(a); });
     } });
   };
@@ -1164,7 +1194,7 @@
           label: window.ClockI18n ? ClockI18n.t('done') : 'Xong',
           variant: 'primary',
           onClick: () => {
-            if (opts) { opts.onApply(pickStart, pickStart ? (pickEnd || pickStart) : ''); return; }
+            if (opts) { return opts.onApply(pickStart, pickStart ? (pickEnd || pickStart) : ''); }
             sheetStartDate = pickStart;
             sheetEndDate = pickEnd || pickStart;
             if (!sheetStartDate) sheetEndDate = '';
