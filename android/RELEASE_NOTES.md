@@ -1,1 +1,1 @@
-- Widget đồng hồ kim mặt **Vỏ sò**: kéo chấm tròn kim giây vào trong (`y: 10 → 13.5`, bán kính quay `36.5`) đối xứng với vòng chữ ngày xếp cong, đồng bộ cả bản xem trước và vector fallback `clk_second_scallop.xml` để không bị chạm mép rãnh vỏ sò.
+- Widget đồng hồ kim mặt **Vỏ sò**: lùi cả chấm tròn kim giây (`y: 13.5 → 16.5`, bán kính `33.5`) và vòng chữ ngày xếp cong (`r: 33.5 → 30.5`, cỡ chữ `6.2 → 6.0`) vào sâu hơn chút nữa cho cân đối hẳn trong lòng vỏ sò.
