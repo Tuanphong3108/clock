@@ -214,6 +214,9 @@
       mpMoreTracks: 'Còn {n} bài nữa, gõ tên để tìm',
       mpNoResults: 'Không tìm thấy kết quả',
       mpNoTracks: 'Media Player chưa có bài nào',
+      notifPermTitle: 'Yêu cầu quyền thông báo',
+      notifPermDesc: 'Cho phép gửi thông báo để chuông báo hiển thị và đổ chuông đúng giờ trên thiết bị của bạn.',
+      notifPermBtn: 'Cấp quyền',
     },
     en: {
       appTitle: 'Clock',
@@ -426,6 +429,9 @@
       mpMoreTracks: '{n} more songs, type to search',
       mpNoResults: 'No results found',
       mpNoTracks: 'No songs in Media Player yet',
+      notifPermTitle: 'Notification permission required',
+      notifPermDesc: 'Allow notifications so your alarms can appear and ring on time on this device.',
+      notifPermBtn: 'Grant permission',
     },
     ja: {
       appTitle: '時計',
@@ -638,6 +644,9 @@
       mpMoreTracks: 'ほか {n} 曲（名前を入力して検索）',
       mpNoResults: '結果が見つかりません',
       mpNoTracks: 'Media Player に曲がありません',
+      notifPermTitle: '通知の権限が必要です',
+      notifPermDesc: 'アラームを時間通りに表示して鳴らすには、通知を許可してください。',
+      notifPermBtn: '権限を許可',
     },
     'zh-CN': {
       appTitle: '时钟',
@@ -850,6 +859,9 @@
       mpMoreTracks: '还有 {n} 首，输入名称即可搜索',
       mpNoResults: '未找到结果',
       mpNoTracks: 'Media Player 中暂无歌曲',
+      notifPermTitle: '需要通知权限',
+      notifPermDesc: '请允许通知，以便闹钟能够在您的设备上准时显示并响铃。',
+      notifPermBtn: '授予权限',
     },
     'zh-TW': {
       appTitle: '時鐘',
@@ -1062,6 +1074,9 @@
       mpMoreTracks: '還有 {n} 首，輸入名稱即可搜尋',
       mpNoResults: '找不到結果',
       mpNoTracks: 'Media Player 中尚無歌曲',
+      notifPermTitle: '需要通知權限',
+      notifPermDesc: '請允許通知，以便鬧鐘能夠在您的裝置上準時顯示並響鈴。',
+      notifPermBtn: '授予權限',
     },
     ko: {
       appTitle: '시계',
@@ -1274,6 +1289,9 @@
       mpMoreTracks: '{n}곡 더 있음, 검색어를 입력하세요',
       mpNoResults: '검색 결과가 없습니다',
       mpNoTracks: 'Media Player에 곡이 없습니다',
+      notifPermTitle: '알림 권한이 필요합니다',
+      notifPermDesc: '알람이 기기에서 정시에 표시되고 울리도록 알림을 허용해 주세요.',
+      notifPermBtn: '권한 허용',
     },
   };
 
@@ -1479,6 +1497,9 @@
     setText('#mp-al-title', t('mpSecAlbums'));
     setText('#mp-ar-title', t('mpSecArtists'));
     setText('#mp-tr-title', t('mpSecTracks'));
+    setText('#notif-perm-title', t('notifPermTitle'));
+    setText('#notif-perm-desc', t('notifPermDesc'));
+    setText('#notif-perm-btn', t('notifPermBtn'));
   }
 
   window.ClockI18n = {
