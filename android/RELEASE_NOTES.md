@@ -1,2 +1,2 @@
-- Widget (đồng hồ số, xếp chồng, thế giới) và dòng báo thức tiếp theo hiện chữ giờ chiều khi máy dùng 12 giờ.
-- Nhãn buổi chiều theo ngôn ngữ ứng dụng: Tiếng Việt "CH", English "PM", 中文 "下午", 日本語 "午後", 한국어 "오후" (UI, màn hình khóa, thông báo, bộ chọn giờ SA/CH).
+- Widget đồng hồ kim mặt Vỏ sò (scallop) và Cỏ ba lá (clover): thêm ô ngày trong tháng nằm đối diện kim giây (180°) và liên tục di chuyển theo từng giây bằng lớp `AnalogClock` gốc của hệ thống (Android 12+), không tốn pin chạy nền.
+- Cập nhật bản xem trước trong màn hình cấu hình widget đồng bộ với giao diện thật và tự làm mới số ngày khi qua ngày mới.
