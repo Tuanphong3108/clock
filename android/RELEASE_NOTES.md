@@ -1,2 +1,3 @@
-- Áp dụng hiệu ứng làm xám và lớp mờ yêu cầu quyền thông báo tương tự cho tab Hẹn giờ (Timer) khi chưa cấp quyền thông báo, kèm mô tả riêng và nút mở trang cấp quyền thông báo của ứng dụng.
-- Hỗ trợ đầy đủ 6 ngôn ngữ cho lớp phủ quyền thông báo của tab Hẹn giờ và đồng bộ tự động khi quay lại ứng dụng.
+- Sửa lỗi hở khe 4px phía trên thanh tìm kiếm dính (sticky) trong tab Media Player khi cuộn danh sách.
+- Bỏ viền outline khi nhấn vào ô tìm kiếm trong tab Media Player.
+- Tự động cuộn lên đầu danh sách mỗi khi nhập hoặc xóa từ khóa tìm kiếm trong tab Media Player.
