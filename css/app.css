@@ -861,6 +861,8 @@ html, body {
   width: 100%;
   margin: 0 auto;
 }
+.sound-scroll { padding-top: 0; }
+#sound-tab-sound { padding-top: 4px; }
 .st-group-title {
   font-size: 0.88rem;
   font-weight: 650;
@@ -1123,7 +1125,7 @@ html, body {
 .mp-refresh:active { transform: scale(0.95); }
 .mp-frame-wrap { margin: 18px -4px 0; height: min(70vh, 640px); border-radius: 24px; overflow: hidden; background: var(--md-sys-color-surface-high); }
 .mp-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
-.mp-sticky { position: sticky; top: 0; z-index: 3; background: var(--md-sys-color-surface); padding-bottom: 4px; }
+.mp-sticky { position: sticky; top: 0; z-index: 3; background: var(--md-sys-color-surface); padding: 6px 0 4px; }
 .mp-check {
   display: flex;
   align-items: center;
@@ -1669,8 +1671,8 @@ input.tp-box:focus {
   outline: var(--m3e-focus-ring);
   outline-offset: 2px;
 }
-.sound-search:focus-within { outline: var(--m3e-focus-ring); outline-offset: 2px; }
-.sound-search input:focus-visible { outline: 0; }
+.sound-search:focus-within { outline: 0; }
+.sound-search input:focus, .sound-search input:focus-visible { outline: 0; }
 .city-search-input:focus, .city-search-input:focus-visible { outline: 0; }
 /* Nút: cao tối thiểu 48dp (cỡ nhỏ 40dp), nhấn thì bo góc co lại kiểu shape morph */
 .pill-btn { min-height: 48px; transition: transform 0.3s var(--mp-spring-spatial), border-radius 0.35s var(--m3e-radius-ease), background-color 0.2s; }
