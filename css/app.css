@@ -2118,9 +2118,11 @@ html.web-landing #web-landing {
 .batt-desc { margin: 0 20px 18px; color: var(--md-sys-color-on-surface-variant); font-size: .95rem; line-height: 1.45; }
 .batt-sheet .sheet-actions { padding: 0 20px; }
 
-/* Lớp mờ yêu cầu quyền thông báo trong tab Chuông báo */
-#view-alarm { position: relative; }
-#view-alarm.no-notif-perm > :not(#notif-perm-overlay) {
+/* Lớp mờ yêu cầu quyền thông báo trong tab Chuông báo & Hẹn giờ */
+#view-alarm,
+#view-timer { position: relative; }
+#view-alarm.no-notif-perm > :not(.notif-perm-overlay),
+#view-timer.no-notif-perm > :not(.notif-perm-overlay) {
   filter: grayscale(1);
   opacity: 0.36;
   pointer-events: none;
@@ -2175,7 +2177,8 @@ html.web-landing #web-landing {
   line-height: 1.45;
   color: var(--md-sys-color-on-surface-variant);
 }
-#notif-perm-btn {
+#notif-perm-btn,
+.notif-perm-btn {
   margin-top: 6px;
   min-width: 168px;
   height: 48px;
