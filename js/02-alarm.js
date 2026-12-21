@@ -3135,6 +3135,18 @@
     paintVolumeSlider(cur, max);
     syncLowVolumeCard();
   };
+  function syncNotifPermissionUI() {
+    const granted = !ClockBridge.isAndroid || !ClockBridge.hasNotificationPermission || ClockBridge.hasNotificationPermission();
+    const view = $('#view-alarm');
+    const ov = $('#notif-perm-overlay');
+    if (view) view.classList.toggle('no-notif-perm', !granted);
+    if (ov) ov.hidden = granted;
+  }
+  const notifPermBtn = $('#notif-perm-btn');
+  if (notifPermBtn) notifPermBtn.onclick = () => {
+    ClockBridge.haptic('tick');
+    if (ClockBridge.openNotificationSettings) ClockBridge.openNotificationSettings();
+  };
   window.__onAppResume = () => {
     applyTheme(settings.theme);
     if (window.ClockI18n) ClockI18n.applyDom(settings.language || 'system');
@@ -3142,6 +3154,7 @@
     renderAlarms();
     syncSettingsUI();
     syncLowVolumeCard();
+    syncNotifPermissionUI();
   };
   window.__onAlarmChanged = () => {
     if (Date.now() < suppressAlarmRenderUntil) return;
@@ -3263,6 +3276,7 @@
     if (pt) pt.textContent = ClockI18n.t(titleKey);
     renderAlarms();
     renderSwControls();
+    syncNotifPermissionUI();
   }
 
   function updateSetting(patch) {
@@ -3427,6 +3441,7 @@
   applyLanguage(settings.language || 'system');
   renderAlarms();
   syncLowVolumeCard();
+  syncNotifPermissionUI();
   renderWorld();
   paintTimerInput();
   pullNativeLiveState();
