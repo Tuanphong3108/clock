@@ -1,6 +1,6 @@
-// Localization engine for Clock web & Android UI (vi, en, ja, zh, ko + system)
+// Localization engine for Clock web & Android UI (vi, en, ja, zh-CN, zh-TW, ko + system)
 (function () {
-  const SUPPORTED = ['vi', 'en', 'ja', 'zh', 'ko'];
+  const SUPPORTED = ['vi', 'en', 'ja', 'zh-CN', 'zh-TW', 'ko'];
 
   const DICTS = {
     vi: {
@@ -639,7 +639,7 @@
       mpNoResults: '結果が見つかりません',
       mpNoTracks: 'Media Player に曲がありません',
     },
-    zh: {
+    'zh-CN': {
       appTitle: '时钟',
       tabAlarm: '闹钟',
       menuEdit: '编辑',
@@ -850,6 +850,218 @@
       mpMoreTracks: '还有 {n} 首，输入名称即可搜索',
       mpNoResults: '未找到结果',
       mpNoTracks: 'Media Player 中暂无歌曲',
+    },
+    'zh-TW': {
+      appTitle: '時鐘',
+      tabAlarm: '鬧鐘',
+      menuEdit: '編輯',
+      editSelected: '已選取 {n} 項',
+      editPick: '選取鬧鐘',
+      editNeedSel: '請至少選取 1 個鬧鐘',
+      editDelConfirm: '刪除所選的 {n} 個鬧鐘？',
+      editWeekdays: '重複日期',
+      editDates: '日期',
+      editMore: '更多',
+      editSoundRow: '鬧鐘鈴聲',
+      editVibrateRow: '震動',
+      editSelectAll: '全選',
+      tabWorld: '時鐘',
+      tabWorldFull: '世界時鐘',
+      tabTimer: '計時器',
+      tabStopwatch: '碼錶',
+      menuSettings: '設定',
+      menuUpdate: '檢查更新',
+      settingsTitle: '設定',
+      groupAlarm: '鬧鐘',
+      groupWorld: '時鐘',
+      groupTimer: '計時器',
+      groupAppearance: '外觀',
+      groupApp: '權限與應用程式',
+      stSilence: '自動靜音時間',
+      stSnooze: '延後響鈴長度',
+      stVolume: '鬧鐘音量',
+      stFade: '音量漸強',
+      stVolBtn: '音量鍵功能',
+      stWeekStart: '每週起始日',
+      stClockStyle: '樣式',
+      stShowSeconds: '顯示秒數',
+      stAutoHome: '自動顯示住家時鐘',
+      stAutoHomeDesc: '自動新增住家時區時鐘',
+      stHomeTz: '住家時區',
+      stDateTime: '變更日期和時間',
+      stDateTimeDesc: '開啟系統設定',
+      stTimerSound: '計時器音效',
+      stTimerVibrate: '計時器震動',
+      stTheme: '主題',
+      stLanguage: '語言',
+      stPermFs: '全螢幕通知權限',
+      stBattery: '背景不受限制',
+      battTitle: '背景不受限制',
+      battDesc: '關閉電池最佳化後，即使在省電模式下，鬧鐘、計時器和小工具也能準時運作。',
+      battOk: '關閉最佳化',
+      battLater: '稍後',
+      tpEnter: '輸入時間',
+      stBatteryDesc: '省電模式下也能讓鬧鐘、計時器和小工具準時運作',
+      stTimerDiag: '最近計時器延遲',
+      stCheckUpdate: '檢查更新',
+      langSystem: '跟隨系統',
+      themeSystem: '跟隨系統',
+      themeLight: '淺色',
+      themeDark: '深色',
+      styleDigital: '數位時鐘',
+      styleAnalog: '類比時鐘',
+      volActionVolume: '調整音量',
+      volActionSnooze: '稍後提醒',
+      volActionDismiss: '關閉',
+      lowVolTitle: '鬧鐘音量較低',
+      lowVolDesc: '鬧鐘音量較低，您可能無法聽到',
+      lowVolHide: '不再提示',
+      lowVolBoost: '調高音量',
+      wakeupGroup: '起床',
+      otherGroup: '其他',
+      alarmEmptyTitle: '尚無鬧鐘',
+      alarmEmptyDesc: '點擊 + 新增鬧鐘',
+      locationHeader: '地點',
+      hours: '時',
+      minutes: '分',
+      seconds: '秒',
+      start: '開始',
+      stop: '停止',
+      resume: '繼續',
+      reset: '重設',
+      lap: '計圈',
+      edit: '編輯',
+      cancel: '取消',
+      save: '儲存',
+      done: '完成',
+      del: '刪除',
+      today: '今天',
+      dateHint: '選擇日期',
+      alarmLabel: '標籤',
+      sound: '鈴聲',
+      vibrate: '震動',
+      pickTime: '選擇時間',
+      newTimer: '新增計時器',
+      searchCity: '搜尋城市',
+      sameTime: '時間相同',
+      homeTzTag: '住家時區',
+      homePrefix: '住家',
+      soundTabSound: '音效',
+      soundAddNew: '新增音效',
+      soundYourAudio: '你的音效',
+      soundSystemAudio: '裝置音效',
+      soundSourceTitle: '新增音效來源',
+      soundSourceFile: '裝置檔案',
+      recommended: '推薦',
+      updateTitle: '發現新版本',
+      updateDownload: '下載',
+      webNote: '目前為網頁預覽版。鬧鐘與 Android 權限僅在應用程式內完整運作。',
+      webLandSub: '採用 Material 3 Expressive 設計的 Google 時鐘替代應用程式',
+      webLandF1: 'Android 原生鬧鐘：準時響鈴、專屬鎖定畫面、延後與略過',
+      webLandF2: '可用 Media Player 的歌曲或本機檔案作為鈴聲',
+      webLandF3: '計時器、碼錶與顯示多城市指針的世界時鐘',
+      webLandF4: '主畫面小工具、Live Updates 與預測性返回',
+      webLandDl: '下載',
+      daysShort: ['一', '二', '三', '四', '五', '六', '日'],
+      never: '永不',
+      unitMin: '分鐘',
+      unitSec: '秒',
+      unitHourShort: '小時',
+      presetMin: '分',
+      weekMon: '星期一',
+      weekSat: '星期六',
+      weekSun: '星期日',
+      toastAudioAdded: '已新增音效：{name}',
+      toastAudioError: '無法儲存此音訊檔案',
+      toastLowVolHidden: '已隱藏低音量提醒',
+      toastLowVolBoosted: '已將鬧鐘音量提高至 {pct}%',
+      toastRangeNeedDay: '請至少選擇一週中的一天',
+      toastCityAdded: '已新增 {name} ({tz})',
+      toastCityExists: '{name} 已在清單中',
+      toastHomeTzSet: '已設定住家時區：{tz}',
+      toastTimerDone: '時間到！',
+      permGranted: '已允許',
+      permMissing: '未允許 — 點擊開啟',
+      diagNoData: '尚無資料',
+      diagLatency: '系統延遲 {recv}，響鈴耗時 +{ring}',
+      diagLatencyRecv: '系統延遲 {recv}',
+      updCurrent: '目前：v{ver}',
+      updChecking: '（檢查中...）',
+      updFoundTitle: '發現新版本 {tag}',
+      updFoundVal: '目前：v{ver} · 新版本：{tag}',
+      updFoundToast: '發現新版本 {tag}！',
+      updLatestVal: 'v{ver} · 已是最新',
+      updLatestToast: '您目前使用的是最新版本！',
+      updFailVal: 'v{ver} · 檢查失敗',
+      updFailToast: '暫時無法檢查更新',
+      cityEmptyNone: '找不到符合的城市',
+      tzEmptyNone: '找不到符合的時區',
+      tzSelected: '已選取',
+      locale: 'zh-TW',
+      tomorrow: '明天',
+      notScheduled: '未排程',
+      everyDay: '每天',
+      weekdaysMonFri: '週一至週五',
+      weekdaysMonThu: '週一至週四',
+      weekdaysFriSun: '週五至週日',
+      etaUnderMin: '不到 1 分鐘後響鈴',
+      etaPrefix: '將在 ',
+      etaDay: '{n}天',
+      etaHour: '{n}小時',
+      etaMin: '{n}分鐘',
+      snoozedUntil: '已延後至 {time}',
+      skip: '略過',
+      toastSnoozeCancelled: '已取消延後',
+      toastAlarmSkipped: '已略過 {time} 的鬧鐘',
+      toggleAlarmAria: '切換 {time} 的鬧鐘',
+      prevMonth: '上個月',
+      nextMonth: '下個月',
+      pickStartDate: '選擇開始日期',
+      pickEndDate: '選擇結束日期',
+      labelPlaceholder: '輸入標籤...',
+      soundAlarmPicker: '鬧鐘鈴聲',
+      searchTimezone: '搜尋全球 {n} 個時區',
+      timerLabelSec: '{n}秒計時器',
+      timerLabelMin: '{n}分鐘計時器',
+      timerLabelHour: '{n}小時計時器',
+      soundSilent: '靜音',
+      soundDefault: '預設',
+      soundAlarmSunrise: '日出',
+      soundAlarmChime: '風鈴',
+      soundAlarmDigital: '電子',
+      soundTimerExpired: '計時器已結束',
+      soundTimerDing: '叮',
+      soundTimerKitchen: '廚房',
+      soundTimerPop: '泡泡',
+      soundTimerPulse: '脈衝',
+      soundDeleteAria: '刪除音效',
+      toastSoundDeleted: '已刪除音效',
+      mpRetry: '重試',
+      mpSearchPlaceholder: '搜尋歌曲或播放清單',
+      mpShuffle: '隨機播放',
+      mpSecLiked: '喜歡',
+      mpSecPlaylists: '播放清單',
+      mpSecAlbums: '專輯',
+      mpSecArtists: '演出者',
+      mpSecTracks: '歌曲',
+      mpFrameTitle: '下載 Media Player',
+      mpUntitled: '未命名',
+      mpPickError: '無法選取此音樂',
+      mpAndroidOnlyTitle: '僅限 Android 應用程式',
+      mpAndroidOnlyDesc: '從 Media Player 選取音樂需要使用 Android 版 Clock 應用程式。',
+      mpNotInstalledTitle: '未安裝 Media Player',
+      mpNotInstalledDesc: '請在下方下載 Media Player，安裝後開啟一次，再返回此處選取音樂。',
+      mpDisconnectedTitle: '未連線 Media Player',
+      mpDisconnectedDesc: '請安裝最新版 Media Player 並開啟一次以分享音樂庫。若發生錯誤或檔案遺失，將自動使用預設音效。',
+      mpLikedSongs: '已按讚的歌曲',
+      mpTrackCount: '{n} 首',
+      mpSmartPrefix: '智慧 · ',
+      mpAiPrefix: 'AI · ',
+      mpArtistFallback: '演出者',
+      mpTrackFallback: '歌曲',
+      mpMoreTracks: '還有 {n} 首，輸入名稱即可搜尋',
+      mpNoResults: '找不到結果',
+      mpNoTracks: 'Media Player 中尚無歌曲',
     },
     ko: {
       appTitle: '시계',
@@ -1065,14 +1277,26 @@
     },
   };
 
+  function normalizeLang(raw) {
+    const s = String(raw || '').trim().replace(/_/g, '-').toLowerCase();
+    if (!s || s === 'system') return '';
+    if (s.startsWith('zh')) {
+      if (s.includes('hant') || s.includes('-tw') || s.includes('-hk') || s.includes('-mo')) {
+        return 'zh-TW';
+      }
+      return 'zh-CN';
+    }
+    const short = s.slice(0, 2);
+    return SUPPORTED.includes(short) ? short : '';
+  }
+
   function resolveLang(mode) {
-    const m = String(mode || 'system').trim().toLowerCase();
-    if (SUPPORTED.includes(m)) return m;
+    const m = normalizeLang(mode);
+    if (m) return m;
     const raw = (window.ClockBridge && window.ClockBridge.getSystemLanguage)
       ? window.ClockBridge.getSystemLanguage()
       : (navigator.language || 'en');
-    const code = String(raw || 'en').toLowerCase().slice(0, 2);
-    return SUPPORTED.includes(code) ? code : 'en';
+    return normalizeLang(raw) || 'en';
   }
 
   let currentMode = 'system';
@@ -1101,11 +1325,14 @@
 
   function langDisplayName(mode) {
     const m = String(mode || 'system').trim().toLowerCase();
-    if (m === 'vi') return 'Tiếng Việt';
-    if (m === 'en') return 'English';
-    if (m === 'ja') return '日本語';
-    if (m === 'zh') return '中文';
-    if (m === 'ko') return '한국어';
+    if (m === 'system') return t('langSystem');
+    const norm = normalizeLang(mode);
+    if (norm === 'vi') return 'Tiếng Việt';
+    if (norm === 'en') return 'English';
+    if (norm === 'ja') return '日本語';
+    if (norm === 'zh-CN') return '简体中文';
+    if (norm === 'zh-TW') return '繁體中文';
+    if (norm === 'ko') return '한국어';
     return t('langSystem');
   }
 
@@ -1267,7 +1494,8 @@
       { id: 'vi', label: 'Tiếng Việt' },
       { id: 'en', label: 'English' },
       { id: 'ja', label: '日本語' },
-      { id: 'zh', label: '中文' },
+      { id: 'zh-CN', label: '简体中文' },
+      { id: 'zh-TW', label: '繁體中文' },
       { id: 'ko', label: '한국어' },
     ],
   };
