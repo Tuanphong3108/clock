@@ -2348,8 +2348,8 @@ body.alarm-editing .nav-fab-dock {
   justify-content: space-between;
   container-type: inline-size;
   min-height: 164px;
-  gap: 8px;
-  padding: 14px 12px 12px;
+  gap: 6px;
+  padding: 12px 10px 11px;
   margin: 0;
   border-radius: 28px;
 }
@@ -2371,14 +2371,14 @@ body.alarm-editing .nav-fab-dock {
   display: flex;
   align-items: center;
   width: 100%;
-  line-height: 0.82;
+  line-height: 0.78;
   margin-top: 2px;
-  font-variation-settings: "ROND" 100, "wdth" 28;
+  font-variation-settings: "ROND" 100, "wdth" 25;
 }
 .alarm-card .alarm-time.is-12h {
-  gap: 4px;
+  gap: 10px;
   align-items: stretch;
-  justify-content: space-between;
+  justify-content: center;
 }
 .alarm-card .alarm-time.is-24h {
   gap: 6px;
@@ -2386,39 +2386,39 @@ body.alarm-editing .nav-fab-dock {
   justify-content: center;
 }
 .alarm-card .alarm-time .at-h {
-  font-size: clamp(3.6rem, 56cqw, 6.2rem);
-  font-stretch: 28%;
-  font-variation-settings: "ROND" 100, "wdth" 28, "wght" 360;
-  letter-spacing: -0.025em;
-  line-height: 0.82;
+  font-size: clamp(4.4rem, 68cqw, 7.8rem);
+  font-stretch: 25%;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 280;
+  letter-spacing: -0.03em;
+  line-height: 0.78;
 }
 .alarm-card.on .alarm-time .at-h {
-  font-weight: 560;
-  font-variation-settings: "ROND" 100, "wdth" 28, "wght" 560;
+  font-weight: 430;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 430;
 }
 .alarm-card .alarm-time.is-24h .at-h,
 .alarm-card .alarm-time.is-24h .at-m {
   flex: none;
   text-align: center;
-  font-size: clamp(3.6rem, 56cqw, 6.2rem);
-  font-stretch: 28%;
-  letter-spacing: -0.02em;
-  line-height: 0.82;
+  font-size: clamp(4.4rem, 68cqw, 7.8rem);
+  font-stretch: 25%;
+  letter-spacing: -0.03em;
+  line-height: 0.78;
 }
 .alarm-card.on .alarm-time.is-24h .at-h {
-  font-weight: 560;
-  font-variation-settings: "ROND" 100, "wdth" 28, "wght" 560;
+  font-weight: 430;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 430;
   opacity: 1;
 }
 .alarm-card.on .alarm-time.is-24h .at-m {
   font-weight: 260;
-  font-variation-settings: "ROND" 100, "wdth" 28, "wght" 260;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 260;
   opacity: 0.62;
 }
 .alarm-card:not(.on) .alarm-time.is-24h .at-h,
 .alarm-card:not(.on) .alarm-time.is-24h .at-m {
-  font-weight: 300;
-  font-variation-settings: "ROND" 100, "wdth" 28, "wght" 300;
+  font-weight: 260;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 260;
 }
 .alarm-card:not(.on) .alarm-time.is-24h .at-m {
   opacity: 0.72;
@@ -2427,18 +2427,18 @@ body.alarm-editing .nav-fab-dock {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-items: flex-end;
-  padding: 2px 0 3px 2px;
+  align-items: center;
+  padding: 2px 0 2px;
 }
 .alarm-card .alarm-time.is-12h .at-m {
-  font-size: clamp(2rem, 29cqw, 3.25rem);
-  font-stretch: 36%;
-  font-variation-settings: "ROND" 100, "wdth" 36, "wght" 360;
-  line-height: 0.86;
+  font-size: clamp(2.4rem, 34cqw, 3.8rem);
+  font-stretch: 25%;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 280;
+  line-height: 0.82;
 }
 .alarm-card.on .alarm-time.is-12h .at-m {
-  font-weight: 360;
-  font-variation-settings: "ROND" 100, "wdth" 36, "wght" 360;
+  font-weight: 340;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 340;
   opacity: 0.82;
 }
 .alarm-card .alarm-time .at-ampm {
