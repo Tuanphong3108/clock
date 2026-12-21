@@ -1,5 +1,4 @@
-- Đồng bộ `Google Sans Flex` hỗ trợ trục `wdth` và bổ sung font dự phòng offline `GSFLocal` (`gsf-light`, `gsf-regular`, `gsf-medium`) cho màn chuông báo (`alarm.html`) và hẹn giờ (`timer.html`).
-- `alarm.html`: số giờ mảnh nén (`wdth 25`, bỏ dấu `:`, tách `.t-h` đậm `430` / `.t-m` mảnh `260` mờ `0.65`) và giữ nguyên nút scallop nhấn giữ + vòng tiến trình + hoãn + nền ảnh bìa.
-- `timer.html`: số đếm quá giờ `#overtime` nén kiểu M3E (`wdth 32`, `wght 520`, `letter-spacing: -0.02em`), giữ nguyên nút dừng scallop + 2 vòng sóng + nút `+1:00`.
-- Bổ sung bố cục lưới 2 cột cho tablet và màn ngang (`>= 720px` hoặc landscape `>= 600px`) trên cả hai màn.
+- Widget vỏ sò: bổ sung thứ vào ngày cong ở vị trí 6 giờ (dùng chung `dateLine()`, ví dụ `Thứ 2, 21 thg 12`, `CN, 20 thg 12`, `Mon, Dec 21`, `12月21日 (月)`, `12月21日 周一`, `12月21日 週一`, `12월 21일 (월)`).
+- Nới nhẹ cung chữ cong (`160° → 20°`, tối đa `130°`) để dòng ngày dài hơn vẫn dễ đọc và tự thu cỡ chữ khi cần.
+- Sửa lỗi nhận diện ngôn ngữ `zh-CN` / `zh-TW` trong `WidgetRenderer` (trước đây chỉ check `"zh"` nên bị fallback sai sang tiếng Việt).
 - Đã kiểm tra trên code, chưa test trên máy thật.
