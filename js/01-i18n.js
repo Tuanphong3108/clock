@@ -216,6 +216,7 @@
       mpNoTracks: 'Media Player chưa có bài nào',
       notifPermTitle: 'Yêu cầu quyền thông báo',
       notifPermDesc: 'Cho phép gửi thông báo để chuông báo hiển thị và đổ chuông đúng giờ trên thiết bị của bạn.',
+      timerNotifPermDesc: 'Cho phép gửi thông báo để bộ hẹn giờ hiển thị đếm ngược và báo hết giờ đúng lúc trên thiết bị của bạn.',
       notifPermBtn: 'Cấp quyền',
     },
     en: {
@@ -431,6 +432,7 @@
       mpNoTracks: 'No songs in Media Player yet',
       notifPermTitle: 'Notification permission required',
       notifPermDesc: 'Allow notifications so your alarms can appear and ring on time on this device.',
+      timerNotifPermDesc: 'Allow notifications so your timers can show countdowns and alert you on time on this device.',
       notifPermBtn: 'Grant permission',
     },
     ja: {
@@ -646,6 +648,7 @@
       mpNoTracks: 'Media Player に曲がありません',
       notifPermTitle: '通知の権限が必要です',
       notifPermDesc: 'アラームを時間通りに表示して鳴らすには、通知を許可してください。',
+      timerNotifPermDesc: 'タイマーのカウントダウン表示と終了通知を受け取るには、通知を許可してください。',
       notifPermBtn: '権限を許可',
     },
     'zh-CN': {
@@ -861,6 +864,7 @@
       mpNoTracks: 'Media Player 中暂无歌曲',
       notifPermTitle: '需要通知权限',
       notifPermDesc: '请允许通知，以便闹钟能够在您的设备上准时显示并响铃。',
+      timerNotifPermDesc: '请允许通知，以便计时器能够在您的设备上显示倒计时并准时提醒。',
       notifPermBtn: '授予权限',
     },
     'zh-TW': {
@@ -1076,6 +1080,7 @@
       mpNoTracks: 'Media Player 中尚無歌曲',
       notifPermTitle: '需要通知權限',
       notifPermDesc: '請允許通知，以便鬧鐘能夠在您的裝置上準時顯示並響鈴。',
+      timerNotifPermDesc: '請允許通知，以便計時器能夠在您的裝置上顯示倒數計時並準時提醒。',
       notifPermBtn: '授予權限',
     },
     ko: {
@@ -1291,6 +1296,7 @@
       mpNoTracks: 'Media Player에 곡이 없습니다',
       notifPermTitle: '알림 권한이 필요합니다',
       notifPermDesc: '알람이 기기에서 정시에 표시되고 울리도록 알림을 허용해 주세요.',
+      timerNotifPermDesc: '타이머 카운트다운을 표시하고 정시에 알림을 받으려면 알림을 허용해 주세요.',
       notifPermBtn: '권한 허용',
     },
   };
@@ -1500,6 +1506,9 @@
     setText('#notif-perm-title', t('notifPermTitle'));
     setText('#notif-perm-desc', t('notifPermDesc'));
     setText('#notif-perm-btn', t('notifPermBtn'));
+    setText('#timer-notif-perm-title', t('notifPermTitle'));
+    setText('#timer-notif-perm-desc', t('timerNotifPermDesc'));
+    setText('#timer-notif-perm-btn', t('notifPermBtn'));
   }
 
   window.ClockI18n = {
