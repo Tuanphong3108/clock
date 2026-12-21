@@ -1,2 +1,2 @@
-- Tách hỗ trợ tiếng Trung thành 2 ngôn ngữ: Giản thể (简体中文 / zh-CN) và Phồn thể (繁體中文 / zh-TW) trên giao diện web, cài đặt ngôn ngữ, tên ứng dụng, mô tả widget, thông báo hệ thống, màn hình báo thức (alarm.html), hết hẹn giờ (timer.html) và cấu hình widget.
-- Cập nhật nhận diện ngôn ngữ hệ thống tự động phân biệt Giản thể (CN/SG/Hans) và Phồn thể (TW/HK/MO/Hant), đồng thời giữ tương thích ngược với tuỳ chọn zh cũ.
+- Khi chưa cấp quyền thông báo, tab Chuông báo tự làm xám toàn bộ danh sách chuông và phủ lớp mờ hiển thị thông báo "Yêu cầu quyền thông báo" kèm mô tả ngắn và nút mở trang cấp quyền thông báo của ứng dụng.
+- Hỗ trợ đầy đủ 6 ngôn ngữ cho lớp phủ yêu cầu quyền thông báo và tự động cập nhật trạng thái ngay khi quay lại ứng dụng.
