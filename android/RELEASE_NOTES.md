@@ -1,4 +1,3 @@
-- Ép trục `"wdth" 25` (mức hẹp nhất của Google Sans Flex) và hạ độ đậm số giờ đang bật (`wght: 430`) để thẻ bật không bị thô/dày ngang.
-- Tăng cỡ chữ thẻ báo thức lên `clamp(4.4rem, 68cqw, 7.8rem)` (`line-height: 0.78`) để số cao sát trên dưới, fill đầy thẻ hơn trên cả điện thoại lẫn máy tính bảng.
-- Căn giữa chế độ 12h (`justify-content: center; gap: 10px;`) để bỏ khoảng trống bị tách đôi giữa giờ và phút/SA/CH.
+- Tự chỉnh độ dãn dọc (`scaleY`) của giờ trên thẻ báo thức: thẻ không nhãn dãn `1.18`, thẻ có nhãn/khoảng ngày dãn `1.06` để lấp đầy đều mà không đè chữ.
+- Khôi phục animation tô đậm/nét mỏng (`font-weight`, `font-variation-settings`, `opacity` 0.4s) trực tiếp trên `.at-h` và `.at-m` khi bật/tắt công tắc báo thức (khớp khung giữ DOM 520ms).
 - Đã kiểm tra trên code, chưa test trên máy thật.
