@@ -770,19 +770,34 @@
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
       openBtn.className = 'alarm-open';
-      const sub = document.createElement('span');
-      sub.className = 'alarm-sub';
-      sub.textContent = alarmSubLabel(a);
-      openBtn.append(sub);
       if (a.label) {
         const lbl = document.createElement('span');
         lbl.className = 'alarm-label-line';
         lbl.textContent = a.label;
         openBtn.append(lbl);
+      } else if (a.startDate || a.endDate) {
+        const subTop = document.createElement('span');
+        subTop.className = 'alarm-sub';
+        subTop.textContent = formatDateRange(a.startDate, a.endDate);
+        openBtn.append(subTop);
       }
       const tm = document.createElement('span');
       tm.className = 'alarm-time';
-      setClockText(tm, a.hour, a.minute, { padHour: false });
+      if (ClockBridge.is24Hour()) {
+        tm.classList.add('is-24h');
+        const hEl = document.createElement('span'); hEl.className = 'at-h'; hEl.textContent = pad(a.hour);
+        const sep = document.createElement('span'); sep.className = 'at-sep'; sep.textContent = ':';
+        const mEl = document.createElement('span'); mEl.className = 'at-m'; mEl.textContent = pad(a.minute);
+        tm.append(hEl, sep, mEl);
+      } else {
+        tm.classList.add('is-12h');
+        const hEl = document.createElement('span'); hEl.className = 'at-h'; hEl.textContent = String(h12of(a.hour)).padStart(2, '0');
+        const side = document.createElement('span'); side.className = 'at-side';
+        const mEl = document.createElement('span'); mEl.className = 'at-m'; mEl.textContent = pad(a.minute);
+        const ap = document.createElement('span'); ap.className = 'at-ampm'; ap.textContent = ampmLab()[a.hour >= 12 ? 1 : 0];
+        side.append(mEl, ap);
+        tm.append(hEl, side);
+      }
       openBtn.append(tm);
       let lpTimer = 0, lpMoved = false, lpFired = false, lpX = 0, lpY = 0;
       const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
@@ -843,6 +858,34 @@
         openBtn.append(skipRow);
       }
 
+      const foot = document.createElement('div');
+      foot.className = 'alarm-card-foot';
+      const footLeft = document.createElement('div');
+      footLeft.className = 'alarm-foot-left';
+      const paintFootLeft = (al) => {
+        if (al.days > 0) {
+          const strip = document.createElement('span');
+          strip.className = 'alarm-days-strip';
+          const shortDays = (window.ClockI18n && Array.isArray(ClockI18n.t('daysShort'))) ? ClockI18n.t('daysShort') : DAYS;
+          getOrderedDayIndices().forEach(idx => {
+            const sp = document.createElement('span');
+            const active = !!((al.days >> idx) & 1);
+            sp.className = active ? 'on' : '';
+            const raw = String(shortDays[idx] || '');
+            // Compact weekday letter for the card footer strip
+            sp.textContent = raw.length > 2 ? raw.slice(0, 1) : raw.replace(/^T/, '');
+            strip.append(sp);
+          });
+          footLeft.replaceChildren(strip);
+        } else {
+          const sub = document.createElement('span');
+          sub.className = 'alarm-sub-inline';
+          sub.textContent = alarmSubLabel(al);
+          footLeft.replaceChildren(sub);
+        }
+      };
+      paintFootLeft(a);
+
       const sw = makeSwitch(a.enabled, window.ClockI18n
         ? ClockI18n.t('toggleAlarmAria', { time: fmtTime(a.hour, a.minute) })
         : `Bật hoặc tắt ${fmtTime(a.hour, a.minute)}`);
@@ -853,7 +896,7 @@
         // Giữ nguyên node DOM để switch chạy hết animation spring overshoot 500ms
         card.classList.toggle('on', on);
         card.classList.toggle('future-range', on && !!(updated.startDate && String(updated.startDate).trim() > todayKey));
-        sub.textContent = alarmSubLabel(updated);
+        paintFootLeft(updated);
         suppressAlarmRenderUntil = Date.now() + 550;
         clearTimeout(alarmRenderTimer);
         Alarms.save(updated);
@@ -867,7 +910,8 @@
       chk.className = 'alarm-check';
       chk.innerHTML = '<md-checkbox aria-hidden="true" tabindex="-1"></md-checkbox>';
       chk.firstChild.checked = editMode && editSel.has(String(a.id));
-      card.append(openBtn, sw, chk);
+      foot.append(footLeft, sw, chk);
+      card.append(openBtn, foot);
       card.classList.toggle('editing', editMode);
       card.classList.toggle('selected', editMode && editSel.has(String(a.id)));
       card.dataset.id = String(a.id);
@@ -1520,6 +1564,214 @@
     closeCustomTimePicker();
   };
 
+  // --- Inline Collapsible Time Picker inside Alarm Editor Bottom Sheet ---
+  let bsUnit = 'hour'; // 'hour' | 'minute'
+  let bsKeyboard = false;
+  let bsDialOpen = false;
+  let bsDragActive = false;
+
+  function buildBsDial() {
+    const dial = $('#bs-tp-dial');
+    if (!dial) return;
+    dial.querySelectorAll('.tp-dial-num').forEach(el => el.remove());
+    const cx = 120, cy = 120;
+    const isHour = bsUnit === 'hour';
+    const is24 = ClockBridge.is24Hour();
+    const items = isHour
+      ? [
+          ...Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 12 : i, label: is24 ? pad(i === 0 ? 12 : i) : String(i === 0 ? 12 : i), idx: i, r: 90, inner: false })),
+          ...(is24 ? Array.from({ length: 12 }, (_, i) => ({ val: i === 0 ? 0 : i + 12, label: pad(i === 0 ? 0 : i + 12), idx: i, r: 58, inner: true })) : []),
+        ]
+      : Array.from({ length: 12 }, (_, i) => ({ val: i * 5, label: pad(i * 5), idx: i, r: 90, inner: false }));
+    items.forEach(it => {
+      const ang = (it.idx * 30 - 90) * (Math.PI / 180);
+      const span = document.createElement('span');
+      span.className = 'tp-dial-num' + (it.inner ? ' inner' : '');
+      span.dataset.val = String(it.val);
+      span.textContent = it.label;
+      span.style.left = (cx + it.r * Math.cos(ang)).toFixed(1) + 'px';
+      span.style.top = (cy + it.r * Math.sin(ang)).toFixed(1) + 'px';
+      dial.append(span);
+    });
+  }
+
+  function paintBsTimePicker(rebuildDial = false) {
+    const hBtn = $('#bs-tp-hour'), mBtn = $('#bs-tp-min');
+    const hIn = $('#bs-tp-hour-in'), mIn = $('#bs-tp-min-in');
+    if (!hBtn || !mBtn) return;
+    if (rebuildDial) buildBsDial();
+    const is24 = ClockBridge.is24Hour();
+    const hShow = is24 ? pad(sheetHour) : String(h12of(sheetHour)).padStart(2, '0');
+    hBtn.textContent = hShow;
+    mBtn.textContent = pad(sheetMinute);
+    $('#bs-tp-ampm').hidden = is24;
+    $('#bs-tp-am').textContent = ampmLab()[0];
+    $('#bs-tp-pm').textContent = ampmLab()[1];
+    $('#bs-tp-am').classList.toggle('on', sheetHour < 12);
+    $('#bs-tp-pm').classList.toggle('on', sheetHour >= 12);
+    hIn.value = hShow;
+    mIn.value = pad(sheetMinute);
+    hBtn.classList.toggle('active', bsUnit === 'hour');
+    mBtn.classList.toggle('active', bsUnit === 'minute');
+    hBtn.hidden = bsKeyboard;
+    mBtn.hidden = bsKeyboard;
+    hIn.hidden = !bsKeyboard;
+    mIn.hidden = !bsKeyboard;
+    const dialWrap = $('#bs-tp-dial-wrap');
+    if (dialWrap) dialWrap.hidden = !bsDialOpen;
+    const dial = $('#bs-tp-dial');
+    if (dial) dial.hidden = bsKeyboard;
+    const modeIcon = $('#bs-tp-mode-btn .material-symbols-rounded');
+    if (modeIcon) modeIcon.textContent = bsKeyboard ? 'schedule' : 'keyboard';
+    paintSheetDays();
+    if (!bsDialOpen || bsKeyboard || !dial) return;
+    const cx = 120, cy = 120;
+    const isHour = bsUnit === 'hour';
+    const val = isHour ? (is24 ? sheetHour : h12of(sheetHour)) : sheetMinute;
+    const isInner = is24 && isHour && (val === 0 || val >= 13);
+    const radius = isInner ? 58 : 90;
+    const deg = isHour ? ((val % 12) * 30) : (val * 6);
+    const rad = (deg - 90) * (Math.PI / 180);
+    const hand = $('#bs-tp-dial-hand');
+    hand.style.height = radius + 'px';
+    hand.style.transform = `translateX(-50%) rotate(${deg - 180}deg)`;
+    const sel = $('#bs-tp-dial-selector');
+    sel.style.left = (cx + radius * Math.cos(rad)).toFixed(1) + 'px';
+    sel.style.top = (cy + radius * Math.sin(rad)).toFixed(1) + 'px';
+    dial.querySelectorAll('.tp-dial-num').forEach(el => {
+      el.classList.toggle('selected', Number(el.dataset.val) === val);
+    });
+  }
+
+  function handleBsDialPointer(clientX, clientY, isFinal = false) {
+    const dial = $('#bs-tp-dial');
+    const rect = dial.getBoundingClientRect();
+    const dx = clientX - (rect.left + rect.width / 2);
+    const dy = clientY - (rect.top + rect.height / 2);
+    const dist = Math.hypot(dx, dy);
+    let deg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+    if (deg < 0) deg += 360;
+    if (bsUnit === 'hour') {
+      const idx = Math.round(deg / 30) % 12;
+      const is24 = ClockBridge.is24Hour();
+      const isInner = is24 && dist < rect.width * 0.31;
+      const nextH = is24
+        ? (isInner ? (idx === 0 ? 0 : idx + 12) : (idx === 0 ? 12 : idx))
+        : (idx % 12) + (sheetHour >= 12 ? 12 : 0);
+      if (nextH !== sheetHour) {
+        sheetHour = nextH;
+        ClockBridge.haptic('tick');
+        paintBsTimePicker(false);
+      }
+      if (isFinal) {
+        bsUnit = 'minute';
+        paintBsTimePicker(true);
+      }
+    } else {
+      const nextM = Math.round(deg / 6) % 60;
+      if (nextM !== sheetMinute) {
+        sheetMinute = nextM;
+        ClockBridge.haptic('tick');
+        paintBsTimePicker(false);
+      }
+    }
+  }
+
+  const bsDialEl = $('#bs-tp-dial');
+  if (bsDialEl) {
+    bsDialEl.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      bsDragActive = true;
+      bsDialEl.classList.add('dragging');
+      try { bsDialEl.setPointerCapture(e.pointerId); } catch {}
+      handleBsDialPointer(e.clientX, e.clientY, false);
+    });
+    bsDialEl.addEventListener('pointermove', e => {
+      if (!bsDragActive) return;
+      handleBsDialPointer(e.clientX, e.clientY, false);
+    });
+    const endBsDial = e => {
+      if (!bsDragActive) return;
+      bsDragActive = false;
+      bsDialEl.classList.remove('dragging');
+      handleBsDialPointer(e.clientX, e.clientY, true);
+    };
+    bsDialEl.addEventListener('pointerup', endBsDial);
+    bsDialEl.addEventListener('pointercancel', endBsDial);
+  }
+
+  function bsHourFromInput(raw) {
+    const n = parseInt(raw, 10) || 0;
+    if (ClockBridge.is24Hour()) return Math.max(0, Math.min(23, n));
+    return (Math.max(1, Math.min(12, n || 12)) % 12) + (sheetHour >= 12 ? 12 : 0);
+  }
+  function syncBsKeyboardInputs() {
+    const rawH = ($('#bs-tp-hour-in').value || '').replace(/\D/g, '');
+    const rawM = ($('#bs-tp-min-in').value || '').replace(/\D/g, '');
+    if (rawH !== '') sheetHour = bsHourFromInput(rawH);
+    if (rawM !== '') sheetMinute = Math.max(0, Math.min(59, parseInt(rawM, 10) || 0));
+  }
+  $('#bs-tp-hour').onclick = () => {
+    ClockBridge.haptic('tick');
+    if (bsDialOpen && bsUnit === 'hour' && !bsKeyboard) { bsDialOpen = false; }
+    else { bsDialOpen = true; bsUnit = 'hour'; bsKeyboard = false; }
+    paintBsTimePicker(true);
+  };
+  $('#bs-tp-min').onclick = () => {
+    ClockBridge.haptic('tick');
+    if (bsDialOpen && bsUnit === 'minute' && !bsKeyboard) { bsDialOpen = false; }
+    else { bsDialOpen = true; bsUnit = 'minute'; bsKeyboard = false; }
+    paintBsTimePicker(true);
+  };
+  $('#bs-tp-am').onclick = () => { ClockBridge.haptic('tick'); sheetHour = sheetHour % 12; paintBsTimePicker(false); };
+  $('#bs-tp-pm').onclick = () => { ClockBridge.haptic('tick'); sheetHour = (sheetHour % 12) + 12; paintBsTimePicker(false); };
+  $('#bs-tp-hour-in').oninput = e => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
+    e.target.value = digits;
+    if (digits !== '') sheetHour = bsHourFromInput(digits);
+    if (digits.length === 2) {
+      e.target.value = ClockBridge.is24Hour() ? pad(sheetHour) : String(h12of(sheetHour)).padStart(2, '0');
+      $('#bs-tp-min-in').focus();
+      $('#bs-tp-min-in').select();
+    }
+    paintSheetDays();
+  };
+  $('#bs-tp-min-in').oninput = e => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
+    e.target.value = digits;
+    if (digits !== '') sheetMinute = Math.max(0, Math.min(59, parseInt(digits, 10) || 0));
+    if (digits.length === 2) e.target.value = pad(sheetMinute);
+    paintSheetDays();
+  };
+  $('#bs-tp-mode-btn').onclick = () => {
+    ClockBridge.haptic('tick');
+    if (bsKeyboard) syncBsKeyboardInputs();
+    bsKeyboard = !bsKeyboard;
+    paintBsTimePicker(!bsKeyboard);
+    if (bsKeyboard) {
+      setTimeout(() => {
+        const target = bsUnit === 'minute' ? $('#bs-tp-min-in') : $('#bs-tp-hour-in');
+        target.focus();
+        target.select();
+      }, 40);
+    }
+  };
+
+  function syncBsVibrateBtn(on) {
+    $('#sheet-vibrate').checked = !!on;
+    const vb = $('#sheet-vibrate-btn');
+    if (vb) {
+      vb.classList.toggle('on', !!on);
+      vb.setAttribute('aria-pressed', String(!!on));
+    }
+  }
+  $('#sheet-vibrate-btn').onclick = () => {
+    const next = !$('#sheet-vibrate').checked;
+    ClockBridge.haptic(next ? 'toggle_on' : 'toggle_off');
+    syncBsVibrateBtn(next);
+  };
+  $('#sheet-label-input').oninput = e => { sheetLabel = e.target.value; };
+
   function openAlarmSheet(a) {
     editingAlarm = a;
     const dflt = new Date(Date.now() + 3600_000);
@@ -1531,37 +1783,27 @@
     sheetLabel = a?.label || '';
     sheetSound = a?.sound || 'default';
     sheetShuffle = !!a?.shuffle;
-    setClockText($('#sheet-time-display'), sheetHour, sheetMinute);
-    $('#sheet-label-val').textContent = sheetLabel || (window.ClockI18n ? ClockI18n.t('tabAlarm') : 'Chuông báo');
+    bsUnit = 'hour';
+    bsKeyboard = false;
+    bsDialOpen = false;
+    $('#sheet-label-input').value = sheetLabel;
     $('#sheet-sound-val').textContent = soundName(sheetSound);
-    $('#sheet-vibrate').checked = a?.vibrate ?? true;
+    syncBsVibrateBtn(a?.vibrate ?? true);
     $('#sheet-del').hidden = !a;
     renderSheetDays();
+    paintBsTimePicker(false);
     $('#alarm-sheet').hidden = false;
   }
-  function closeAlarmSheet() { hideAnimated($('#alarm-sheet'), 'sheet'); }
+  function closeAlarmSheet() {
+    bsDragActive = false;
+    const d = $('#bs-tp-dial'); if (d) d.classList.remove('dragging');
+    hideAnimated($('#alarm-sheet'), 'sheet');
+  }
   $('#alarm-sheet').onclick = e => { if (e.target === $('#alarm-sheet')) closeAlarmSheet(); };
-  $('#sheet-edit-time').onclick = () => {
-    ClockBridge.haptic('tick');
-    openCustomTimePicker();
-  };
-  $('#sheet-time-display').onclick = () => {
-    ClockBridge.haptic('tick');
-    openCustomTimePicker();
-  };
   $('#sheet-date-btn').onclick = () => {
     ClockBridge.haptic('tick');
     openDateRangeDialog();
   };
-  $('#sheet-label-row').onclick = () => openPromptDialog(
-    window.ClockI18n ? ClockI18n.t('alarmLabel') : 'Tên chuông báo',
-    sheetLabel,
-    window.ClockI18n ? ClockI18n.t('labelPlaceholder') : 'Nhập tên...',
-    val => {
-      sheetLabel = val;
-      $('#sheet-label-val').textContent = val || (window.ClockI18n ? ClockI18n.t('tabAlarm') : 'Chuông báo');
-    }
-  );
   $('#sheet-sound-row').onclick = () => {
     // Ẩn bottom sheet khi mở màn hình chọn âm thanh, chọn xong hoặc back sẽ tự hiện lại
     returnToAlarmSheet = true;
@@ -1579,6 +1821,7 @@
     renderAlarms();
   };
   $('#sheet-save').onclick = () => {
+    if (bsKeyboard) syncBsKeyboardInputs();
     const dayState = sheetDayState();
     const saveMask = effectiveSheetMask();
     if (dayState.mode === 'range' && saveMask === 0) {
@@ -1593,7 +1836,7 @@
       days: saveMask,
       startDate: sheetStartDate || '',
       endDate: sheetEndDate || '',
-      label: sheetLabel,
+      label: ($('#sheet-label-input').value || '').trim(),
       sound: sheetSound,
       shuffle: !!sheetShuffle,
       vibrate: $('#sheet-vibrate').checked,
@@ -1687,6 +1930,19 @@
     }).join('');
   }
 
+  function dayNightIconEl(tz, now) {
+    let h = 12;
+    try { h = cityHM(tz, now).h; } catch {}
+    const isDay = h >= 6 && h < 18;
+    const el = document.createElement('span');
+    el.className = 'world-daynight ' + (isDay ? 'day' : 'night');
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = isDay
+      ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    return el;
+  }
+
   function renderWorld() {
     renderWorldClockTime();
     const now = new Date();
@@ -1698,7 +1954,6 @@
         const homePrefix = window.ClockI18n ? ClockI18n.t('homePrefix') : 'Nhà';
         const homeTzTag = window.ClockI18n ? ClockI18n.t('homeTzTag') : 'Múi giờ nhà';
         const homeName = cityMeta ? `${homePrefix} · ${cityMeta.name}` : `${homePrefix} · ${homeTz}`;
-        const timeStr = formatCityTime(homeTz, now);
         const diffText = formatTzDiff(homeTz, now);
         const diffLabel = diffText ? `${diffText} · ${homeTzTag}` : homeTzTag;
 
@@ -1706,6 +1961,7 @@
         homeCard.className = 'world-card';
         homeCard.style.cursor = 'pointer';
         homeCard.onclick = () => openTimezonePickerPage();
+        const lead = dayNightIconEl(homeTz, now);
         const left = document.createElement('div');
         left.className = 'world-city';
         left.innerHTML = `<strong></strong><span></span>`;
@@ -1714,16 +1970,16 @@
         const t = document.createElement('span');
         t.className = 'world-card-time';
         setCityTime(t, homeTz, now);
-        homeCard.append(left, t);
+        homeCard.append(lead, left, t);
         cards.push(homeCard);
       } catch {}
     }
     worldClocks.forEach((c, idx) => {
       const card = document.createElement('div');
       card.className = 'world-card';
-      const timeStr = formatCityTime(c.tz, now);
       const diffLabel = formatTzDiff(c.tz, now);
 
+      const lead = dayNightIconEl(c.tz, now);
       const left = document.createElement('div');
       left.className = 'world-city';
       left.innerHTML = `<strong></strong><span></span>`;
@@ -1731,7 +1987,7 @@
       left.lastElementChild.textContent = diffLabel;
 
       const right = document.createElement('div');
-      right.style.cssText = 'display:flex;align-items:center;gap:8px';
+      right.style.cssText = 'display:flex;align-items:center;gap:6px;flex:none';
       const t = document.createElement('span');
       t.className = 'world-card-time';
       setCityTime(t, c.tz, now);
@@ -1745,7 +2001,7 @@
         renderWorld();
       };
       right.append(t, del);
-      card.append(left, right);
+      card.append(lead, left, right);
       cards.push(card);
     });
     $('#world-list').replaceChildren(...cards);
@@ -2077,12 +2333,18 @@
 
   function paintTimerInput() {
     const s = timerDigits.padStart(6, '0');
-    $('#t-hh').textContent = s.slice(0, 2);
-    $('#t-mm').textContent = s.slice(2, 4);
-    $('#t-ss').textContent = s.slice(4, 6);
+    const hh = s.slice(0, 2), mm = s.slice(2, 4), ss = s.slice(4, 6);
+    $('#t-hh').textContent = hh;
+    $('#t-mm').textContent = mm;
+    $('#t-ss').textContent = ss;
+    const hasH = Number(hh) > 0;
+    const hasM = hasH || Number(mm) > 0;
     const hasVal = Number(s) > 0;
     $('#timer-start-btn').classList.toggle('ready', hasVal);
-    $$('.timer-col').forEach(c => c.classList.toggle('active', hasVal));
+    const cols = $$('.timer-col');
+    if (cols[0]) cols[0].classList.toggle('active', hasH);
+    if (cols[1]) cols[1].classList.toggle('active', hasM);
+    if (cols[2]) cols[2].classList.toggle('active', hasVal);
   }
   $('#timer-keypad').onclick = e => {
     const btn = e.target.closest('button[data-k]');
@@ -2402,33 +2664,42 @@
         </svg>
         <div class="timer-ring-inner">
           <div class="timer-ring-time${fmtTimerInApp(leftSec).length > 5 ? ' has-hours' : ''}">${fmtTimerInApp(leftSec)}</div>
-          <button type="button" class="timer-ring-toggle"><span class="material-symbols-rounded">${t.running ? 'pause' : 'play_arrow'}</span></button>
         </div>`;
-      ring.querySelector('.timer-ring-toggle').onclick = () => {
+
+      const acts = document.createElement('div');
+      acts.className = 'timer-card-actions';
+      const tog = document.createElement('button');
+      tog.type = 'button';
+      tog.className = 'timer-toggle-pill ' + (t.running ? 'running' : 'paused');
+      tog.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">${t.running ? 'pause' : 'play_arrow'}</span><span></span>`;
+      tog.lastElementChild.textContent = t.running ? tt('stop', 'Dừng') : tt('resume', 'Tiếp tục');
+      tog.onclick = () => {
+        ClockBridge.haptic('tick');
         timerToggle(t);
         renderTimers();
         syncTimerLiveNotif();
       };
-
-      const acts = document.createElement('div');
-      acts.className = 'timer-card-actions';
       const add = document.createElement('button');
       add.type = 'button'; add.className = 'timer-add-min'; add.textContent = '+1:00';
       add.onclick = () => {
+        ClockBridge.haptic('tick');
         timerAddMin(t);
         renderTimers();
         syncTimerLiveNotif();
       };
+      acts.append(tog, add);
+
       const rst = document.createElement('button');
-      rst.type = 'button'; rst.className = 'timer-reset-btn';
-      rst.innerHTML = '<span class="material-symbols-rounded">replay</span>';
+      rst.type = 'button'; rst.className = 'timer-reset-wide';
+      rst.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">replay</span><span></span>';
+      rst.lastElementChild.textContent = tt('reset', 'Đặt lại');
       rst.onclick = () => {
+        ClockBridge.haptic('tick');
         timerReset(t);
         renderTimers();
         syncTimerLiveNotif();
       };
-      acts.append(add, rst);
-      card.append(head, ring, acts);
+      card.append(head, ring, acts, rst);
       return card;
     }));
     ensureWavyLoop();
@@ -2495,8 +2766,30 @@
     return swElapsed + (swRunning && swStartAt > 0 ? Math.max(0, Date.now() - swStartAt) : 0);
   }
   function paintSwTime() {
+    const ms = currentSwMs();
+    const p1 = $('#sw-p1'), p2 = $('#sw-p2'), p3 = $('#sw-p3');
+    if (p1 && p2 && p3) {
+      const totalSec = Math.floor(ms / 1000);
+      const hh = Math.floor(totalSec / 3600);
+      const mm = Math.floor((totalSec % 3600) / 60);
+      const ss = totalSec % 60;
+      const cs = Math.floor(ms / 10) % 100;
+      const sep3 = p3.previousElementSibling;
+      if (hh > 0) {
+        p1.textContent = pad(hh);
+        p2.textContent = pad(mm);
+        p3.textContent = pad(ss);
+        if (sep3) sep3.textContent = ':';
+      } else {
+        p1.textContent = pad(mm);
+        p2.textContent = pad(ss);
+        p3.textContent = pad(cs);
+        if (sep3) sep3.textContent = '.';
+      }
+      return;
+    }
     const timeEl = $('#sw-time');
-    if (timeEl) timeEl.textContent = fmtSw(currentSwMs());
+    if (timeEl) timeEl.textContent = fmtSw(ms);
   }
   function stopSwLoop() {
     if (swRafId) {
@@ -2580,10 +2873,15 @@
   function renderSwControls() {
     const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
     const main = $('#sw-main-btn');
-    main.textContent = swRunning ? tr('stop') : (swElapsed > 0 ? tr('resume') : tr('start'));
+    const lbl = swRunning ? tr('stop') : (swElapsed > 0 ? tr('resume') : tr('start'));
+    const ico = swRunning ? 'pause' : 'play_arrow';
+    main.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">${ico}</span><span class="lbl"></span>`;
+    main.lastElementChild.textContent = lbl;
     main.className = 'sw-pill ' + (swRunning ? 'stop' : 'primary');
-    $('#sw-reset-btn').hidden = swElapsed === 0 && !swRunning;
-    $('#sw-lap-btn').hidden = !swRunning;
+    const resetBtn = $('#sw-reset-btn');
+    const lapBtn = $('#sw-lap-btn');
+    if (resetBtn) resetBtn.disabled = swElapsed === 0 && !swRunning;
+    if (lapBtn) lapBtn.disabled = !swRunning;
   }
   function renderLaps() {
     $('#sw-laps-section').hidden = swLaps.length === 0;
@@ -2617,7 +2915,7 @@
   function swReset() {
     swRunning = false; swStartAt = 0; swElapsed = 0; swLaps = [];
     stopSwLoop();
-    $('#sw-time').textContent = '00:00.00';
+    paintSwTime();
     saveStopwatch();
     renderSwControls();
     renderLaps();
