@@ -1,4 +1,4 @@
-- Giao diện máy tính bảng & màn hình ngang (>= 720px): chuyển thanh điều hướng 4 tab và nút `+` sang cạnh trái theo hàng dọc (nút `+` nằm trên cùng).
-- Đổi thẻ báo thức trên màn hình rộng thành hình vuông (`aspect-ratio: 1 / 1`) với kích thước số giờ/phút cân đối.
-- Thu gọn khoảng cách giữa giờ và phút ở định dạng 24h để không bị tách xa nhau.
+- Sửa lỗi chữ giờ/phút trên thẻ báo thức đang bật bị phình ngang (thêm trục `"wdth" 28` / `"wdth" 36` vào `font-variation-settings` để không ghi đè `font-stretch`).
+- Chuyển cỡ chữ thẻ báo thức sang CSS Container Queries (`cqw`) để số tự co giãn và fill cân đối trên cả điện thoại, máy tính bảng lẫn web desktop.
+- Giảm padding thừa và căn giữa khối giờ/nhãn cho gọn gàng hơn.
 - Đã kiểm tra trên code, chưa test trên máy thật.
