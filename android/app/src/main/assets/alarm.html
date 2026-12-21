@@ -616,41 +616,50 @@
       const hh = String(is24 ? h : ((h % 12) || 12)).padStart(2, '0');
       return { digits: [hh[0], hh[1], mm[0], mm[1]], pm: !is24 && h >= 12 };
     };
-    // Nhảy từng phút một: mỗi phút chữ số hàng đơn vị nảy 1 nấc; khi 9 -> 0 thì hàng chục nảy theo (tương tự giờ)
+    // Cuộn mượt như bánh xe iOS: hàng đơn vị chạy liên tục theo từng phút, hàng chục/giờ chỉ nhích khi hàng thấp hơn quay về 0.
+    // Tổng thời gian tăng chậm theo số phút (báo lại càng lâu thì cuộn càng nhanh từng nấc) để không bắt người dùng chờ lâu.
     const rollClock = async (steps, base) => {
       const tEl = $('#t'); clearInterval(tickTimer);
-      const cur = timeParts(base);
+      const seq = []; for (let n = 0; n <= steps; n++) seq.push(timeParts(new Date(base.getTime() + n * 60000)));
       const hEl = document.createElement('span'); hEl.className = 't-h';
       const mEl = document.createElement('span'); mEl.className = 't-m';
-      const wheels = cur.digits.map((c, k) => {
+      const wheels = [0, 1, 2, 3].map(k => {
+        const vals = [seq[0].digits[k]], cum = [0];
+        for (let n = 1; n <= steps; n++) { const v = seq[n].digits[k]; if (v !== seq[n - 1].digits[k]) vals.push(v); cum.push(vals.length - 1); }
         const w = document.createElement('span'); w.className = 't-wheel';
-        const col = document.createElement('span'); const bEl = document.createElement('b'); bEl.textContent = c; col.append(bEl);
-        w.append(col); (k < 2 ? hEl : mEl).append(w); return { col, val: c };
+        const col = document.createElement('span');
+        vals.forEach(v => { const bEl = document.createElement('b'); bEl.textContent = v; col.append(bEl); });
+        w.append(col); (k < 2 ? hEl : mEl).append(w); return { col, cum, last: vals.length - 1 };
       });
       tEl.replaceChildren(hEl, mEl);
       let pmEl = null;
-      if (cur.pm || timeParts(new Date(base.getTime() + steps * 60000)).pm) {
+      const pm0 = seq[0].pm, pm1 = seq[steps].pm;
+      if (pm0 || pm1) {
         pmEl = document.createElement('small'); pmEl.className = 'ampm'; pmEl.textContent = L.pm || 'PM';
-        pmEl.style.transition = 'opacity .35s'; pmEl.style.opacity = cur.pm ? '0.82' : '0'; tEl.append(pmEl);
+        pmEl.style.transition = 'opacity .5s'; pmEl.style.opacity = pm0 ? '0.82' : '0'; tEl.append(pmEl);
+        setTimeout(() => { pmEl.style.opacity = pm1 ? '0.82' : '0'; }, 400);
       }
-      const per = Math.max(90, Math.min(320, Math.round(2800 / Math.max(1, steps))));
-      const bump = (w, ch) => new Promise(res => {
-        const bEl = document.createElement('b'); bEl.textContent = ch; w.col.append(bEl);
-        w.col.style.transition = 'transform ' + Math.round(per * 0.9) + 'ms cubic-bezier(.3,1.7,.5,1)';
-        w.col.style.transform = 'translateY(-1.1em)';
-        setTimeout(() => {
-          w.col.style.transition = 'none'; w.col.replaceChildren(bEl); w.col.style.transform = ''; w.val = ch; res();
-        }, Math.round(per * 0.9) + 20);
-      });
+      const T = Math.max(1100, Math.min(2600, 1100 + steps * 45));
+      const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const smooth = x => x * x * (3 - 2 * x);
       await sleep(80);
-      for (let n = 1; n <= steps; n++) {
-        const t = timeParts(new Date(base.getTime() + n * 60000));
-        const jobs = [];
-        t.digits.forEach((ch, k) => { if (ch !== wheels[k].val) jobs.push(bump(wheels[k], ch)); });
-        if (pmEl) pmEl.style.opacity = t.pm ? '0.82' : '0';
-        await Promise.all(jobs);
-        await sleep(Math.max(0, per - Math.round(per * 0.9) - 20));
-      }
+      await new Promise(res => {
+        const t0 = performance.now();
+        const frame = now => {
+          const pr = Math.min(1, (now - t0) / T);
+          const x = ease(pr) * steps, n = Math.min(steps - 1, Math.floor(x)), f = x - n;
+          wheels.forEach((w, k) => {
+            let pos;
+            if (steps === 0) pos = 0;
+            else if (k === 3) pos = w.cum[n] + (w.cum[n + 1] - w.cum[n]) * f;
+            else pos = w.cum[n] + (w.cum[n + 1] - w.cum[n]) * smooth(Math.max(0, Math.min(1, (f - 0.55) / 0.45)));
+            if (pr >= 1) pos = w.last;
+            w.col.style.transform = 'translateY(' + (-pos * 1.1) + 'em)';
+          });
+          if (pr < 1) requestAnimationFrame(frame); else res();
+        };
+        requestAnimationFrame(frame);
+      });
     };
     const leaveUi = () => { document.body.classList.add('leaving'); };
     const moveClockToCenter = () => {

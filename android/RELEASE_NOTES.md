@@ -1,2 +1,2 @@
-- Màn hình báo thức: khi **Báo lại**, toàn bộ UI ẩn đi, đồng hồ trượt xuống giữa màn hình, hiện "Báo lại vào" rồi phần phút nảy từng nấc mỗi phút (báo lại 10 phút thì nảy 10 lần, 9 về 0 thì hàng chục nảy theo) rồi giữ 1 giây mới đóng.
+- Màn hình báo thức: khi **Báo lại**, toàn bộ UI ẩn đi, đồng hồ trượt xuống giữa màn hình, hiện "Báo lại vào" rồi các chữ số cuộn mượt liên tục như bánh xe iOS (hàng chục/giờ nhích khi hàng thấp quay về 0), tốc độ tăng theo số phút báo lại để không phải chờ lâu, rồi giữ 1 giây mới đóng.
 - Khi **giữ để tắt** đủ lâu, vòng tròn ở giữa bung phủ kín màn hình, nền reset về mặc định, hiện "Đã tắt báo thức" rồi mới đóng (đủ 6 ngôn ngữ).
