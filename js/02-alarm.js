@@ -786,9 +786,8 @@
       if (ClockBridge.is24Hour()) {
         tm.classList.add('is-24h');
         const hEl = document.createElement('span'); hEl.className = 'at-h'; hEl.textContent = pad(a.hour);
-        const sep = document.createElement('span'); sep.className = 'at-sep'; sep.textContent = ':';
         const mEl = document.createElement('span'); mEl.className = 'at-m'; mEl.textContent = pad(a.minute);
-        tm.append(hEl, sep, mEl);
+        tm.append(hEl, mEl);
       } else {
         tm.classList.add('is-12h');
         const hEl = document.createElement('span'); hEl.className = 'at-h'; hEl.textContent = String(h12of(a.hour)).padStart(2, '0');
@@ -1539,13 +1538,19 @@
     }
   };
 
-  function openCustomTimePicker() {
+  function openCustomTimePicker(startKeyboard = false) {
     tpHour = sheetHour;
     tpMinute = sheetMinute;
     tpUnit = 'hour';
-    tpKeyboard = false;
-    paintTimePicker(true);
+    tpKeyboard = !!startKeyboard;
+    paintTimePicker(!tpKeyboard);
     $('#time-picker-overlay').hidden = false;
+    if (tpKeyboard) {
+      setTimeout(() => {
+        const target = $('#tp-hour-in');
+        if (target) { target.focus(); target.select(); }
+      }, 60);
+    }
   }
   function closeCustomTimePicker() {
     tpDragActive = false;
@@ -1558,8 +1563,7 @@
     if (tpKeyboard) syncKeyboardInputsToState();
     sheetHour = tpHour;
     sheetMinute = tpMinute;
-    setClockText($('#sheet-time-display'), sheetHour, sheetMinute);
-    paintSheetDays();
+    paintBsTimePicker(false);
     ClockBridge.haptic('tick');
     closeCustomTimePicker();
   };
@@ -1745,16 +1749,7 @@
   };
   $('#bs-tp-mode-btn').onclick = () => {
     ClockBridge.haptic('tick');
-    if (bsKeyboard) syncBsKeyboardInputs();
-    bsKeyboard = !bsKeyboard;
-    paintBsTimePicker(!bsKeyboard);
-    if (bsKeyboard) {
-      setTimeout(() => {
-        const target = bsUnit === 'minute' ? $('#bs-tp-min-in') : $('#bs-tp-hour-in');
-        target.focus();
-        target.select();
-      }, 40);
-    }
+    openCustomTimePicker(true);
   };
 
   function syncBsVibrateBtn(on) {
@@ -1785,13 +1780,13 @@
     sheetShuffle = !!a?.shuffle;
     bsUnit = 'hour';
     bsKeyboard = false;
-    bsDialOpen = false;
+    bsDialOpen = true;
     $('#sheet-label-input').value = sheetLabel;
     $('#sheet-sound-val').textContent = soundName(sheetSound);
     syncBsVibrateBtn(a?.vibrate ?? true);
     $('#sheet-del').hidden = !a;
     renderSheetDays();
-    paintBsTimePicker(false);
+    paintBsTimePicker(true);
     $('#alarm-sheet').hidden = false;
   }
   function closeAlarmSheet() {
