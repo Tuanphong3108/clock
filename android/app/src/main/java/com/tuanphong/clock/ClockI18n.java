@@ -27,6 +27,17 @@ final class ClockI18n {
         return "";
     }
 
+    /** Nhãn buổi chiều theo ngôn ngữ ứng dụng (chế độ 12 giờ). */
+    static String pmLabel(Context c) {
+        switch (resolveLang(c)) {
+            case "vi": return "CH";
+            case "ja": return "午後";
+            case "zh-CN": case "zh-TW": return "下午";
+            case "ko": return "오후";
+            default: return "PM";
+        }
+    }
+
     static String resolveLang(Context c) {
         String mode = "system";
         try {

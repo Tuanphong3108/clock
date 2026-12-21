@@ -1,3 +1,2 @@
-- Sửa lỗi hở khe 4px phía trên thanh tìm kiếm dính (sticky) trong tab Media Player khi cuộn danh sách.
-- Bỏ viền outline khi nhấn vào ô tìm kiếm trong tab Media Player.
-- Tự động cuộn lên đầu danh sách mỗi khi nhập hoặc xóa từ khóa tìm kiếm trong tab Media Player.
+- Widget (đồng hồ số, xếp chồng, thế giới) và dòng báo thức tiếp theo hiện chữ giờ chiều khi máy dùng 12 giờ.
+- Nhãn buổi chiều theo ngôn ngữ ứng dụng: Tiếng Việt "CH", English "PM", 中文 "下午", 日本語 "午後", 한국어 "오후" (UI, màn hình khóa, thông báo, bộ chọn giờ SA/CH).

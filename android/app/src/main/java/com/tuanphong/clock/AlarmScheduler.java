@@ -421,6 +421,6 @@ final class AlarmScheduler {
     static String fmtClock(Context c, int h, int m) {
         if (android.text.format.DateFormat.is24HourFormat(c)) return String.format(java.util.Locale.US, "%02d:%02d", h, m);
         int h12 = h % 12 == 0 ? 12 : h % 12;
-        return String.format(java.util.Locale.US, "%d:%02d", h12, m) + (h >= 12 ? " PM" : "");
+        return String.format(java.util.Locale.US, "%d:%02d", h12, m) + (h >= 12 ? " " + ClockI18n.pmLabel(c) : "");
     }
 }

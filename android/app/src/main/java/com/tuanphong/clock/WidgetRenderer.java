@@ -124,6 +124,25 @@ final class WidgetRenderer {
         int h12 = h % 12 == 0 ? 12 : h % 12;
         return String.format(java.util.Locale.US, "%d:%02d", h12, m);
     }
+    /** Nhãn PM (theo ngôn ngữ) khi 12 giờ và buổi chiều; rỗng nếu không cần. */
+    private static String pmOf(Context c, Calendar k, boolean is24) {
+        return (!is24 && k.get(Calendar.HOUR_OF_DAY) >= 12) ? ClockI18n.pmLabel(c) : "";
+    }
+    /** Vẽ giờ canh giữa kèm chữ PM nhỏ bên phải (nếu có). */
+    private static void centerPm(Canvas cv, String s, String pm, float cx, float cy, Paint p) {
+        if (pm.isEmpty()) { center(cv, s, cx, cy, p); return; }
+        Paint q = new Paint(p);
+        q.setTextSize(p.getTextSize() * 0.3f);
+        q.setTextAlign(Paint.Align.LEFT);
+        Paint t = new Paint(p);
+        t.setTextAlign(Paint.Align.LEFT);
+        float tw = t.measureText(s), gap = p.getTextSize() * 0.06f, pw = q.measureText(pm);
+        float x0 = cx - (tw + gap + pw) / 2f;
+        Rect r = new Rect(); t.getTextBounds(s, 0, s.length(), r);
+        float base = cy - r.exactCenterY();
+        cv.drawText(s, x0, base, t);
+        cv.drawText(pm, x0 + tw + gap, base, q);
+    }
     private static java.util.Locale localeFor(Context c) {
         String lang = ClockI18n.resolveLang(c);
         switch (lang) {
@@ -179,7 +198,8 @@ final class WidgetRenderer {
             if (i == null) return null;
             Calendar k = Calendar.getInstance();
             k.setTimeInMillis(i.getTriggerTime());
-            return wdShort(c)[k.get(Calendar.DAY_OF_WEEK) - 1] + " " + timeStr(k, is24);
+            String pmA = pmOf(c, k, is24);
+            return wdShort(c)[k.get(Calendar.DAY_OF_WEEK) - 1] + " " + timeStr(k, is24) + (pmA.isEmpty() ? "" : " " + pmA);
         } catch (Exception e) { return null; }
     }
     private static void alarmIcon(Canvas cv, float cx, float cy, float s, int color) {
@@ -212,18 +232,20 @@ final class WidgetRenderer {
         }
         String ds = dateLine(c, now);
         String ts = timeStr(now, is24);
+        String pm = pmOf(c, now, is24);
+        float pmK = pm.isEmpty() ? 1f : 0.8f;
         if (!stacked) {
             fit(date, ds, sw * 0.8f, sh * 0.09f);
             center(cv, ds, cx, top + sh * (alarm != null ? 0.2f : 0.27f), date);
-            fit(time, ts, sw * 0.82f, Math.min(sh * 0.36f, sw * 0.3f));
-            center(cv, ts, cx, top + sh * (alarm != null ? 0.5f : 0.58f), time);
+            fit(time, ts, sw * 0.82f * pmK, Math.min(sh * 0.36f, sw * 0.3f));
+            centerPm(cv, ts, pm, cx, top + sh * (alarm != null ? 0.5f : 0.58f), time);
         } else {
             fit(date, ds, sw * 0.84f, sh * 0.05f);
             center(cv, ds, cx, top + sh * 0.12f, date);
             String[] hm = ts.split(":");
-            fit(time, "00", sw * 0.7f, sh * 0.27f);
+            fit(time, "00", sw * 0.7f * pmK, sh * 0.27f);
             center(cv, hm[0], cx, top + sh * (alarm != null ? 0.36f : 0.4f), time);
-            center(cv, hm[1], cx, top + sh * (alarm != null ? 0.62f : 0.66f), time);
+            centerPm(cv, hm[1], pm, cx, top + sh * (alarm != null ? 0.62f : 0.66f), time);
         }
         if (alarm != null) {
             fit(al, alarm, sw * 0.5f, sh * (stacked ? 0.05f : 0.085f));
@@ -328,8 +350,9 @@ final class WidgetRenderer {
             String ts = timeStr(k, is24);
             fit(name, o.optString("name"), tw * 0.84f, h * 0.12f);
             center(cv, o.optString("name"), cx, h * 0.2f, name);
-            fit(time, "00:00", tw * 0.86f, h * 0.36f);
-            center(cv, ts, cx, h * 0.5f, time);
+            String pmW = pmOf(c, k, is24);
+            fit(time, "00:00", tw * 0.86f * (pmW.isEmpty() ? 1f : 0.75f), h * 0.36f);
+            centerPm(cv, ts, pmW, cx, h * 0.5f, time);
             fit(day, wds[4], tw * 0.7f, h * 0.12f);
             center(cv, wds[k.get(Calendar.DAY_OF_WEEK) - 1], cx, h * 0.8f, day);
         }

@@ -169,7 +169,7 @@
   }
   function formatCityTime(tz, now = new Date()) {
     const { h, m } = cityHM(tz, now);
-    return ClockBridge.is24Hour() ? `${h}:${pad(m)}` : `${h12of(h)}:${pad(m)}${h >= 12 ? ' PM' : ''}`;
+    return ClockBridge.is24Hour() ? `${h}:${pad(m)}` : `${h12of(h)}:${pad(m)}${h >= 12 ? ' ' + pmLab() : ''}`;
   }
   // Giờ thành phố có chữ PM nhỏ khi máy dùng 12 giờ
   function setCityTime(el, tz, now) {
@@ -289,7 +289,11 @@
   const pad = n => String(n).padStart(2, '0');
   // Giờ theo chế độ 12/24 giờ của máy. 12 giờ: buổi chiều (từ 12:00) thêm chữ PM nhỏ.
   const h12of = h => (h % 12) || 12;
-  const fmtTime = (h, m) => ClockBridge.is24Hour() ? `${pad(h)}:${pad(m)}` : `${h12of(h)}:${pad(m)}${h >= 12 ? ' PM' : ''}`;
+  // Nhãn AM/PM theo ngôn ngữ app (vi: SA/CH, en: AM/PM, ...)
+  const AMPM = { vi: ['SA', 'CH'], en: ['AM', 'PM'], ja: ['午前', '午後'], 'zh-CN': ['上午', '下午'], 'zh-TW': ['上午', '下午'], ko: ['오전', '오후'] };
+  const ampmLab = () => { let l = 'vi'; try { l = window.ClockI18n.getLang(); } catch (e) {} return AMPM[l] || AMPM.en; };
+  const pmLab = () => ampmLab()[1];
+  const fmtTime = (h, m) => ClockBridge.is24Hour() ? `${pad(h)}:${pad(m)}` : `${h12of(h)}:${pad(m)}${h >= 12 ? ' ' + pmLab() : ''}`;
   // Ghi giờ vào phần tử: 24h thì "hh:mm"; 12h thì "h:mm" + <span.ampm>PM</span> nếu là buổi chiều
   function setClockText(el, h, m, opts) {
     const o = opts || {};
@@ -298,7 +302,7 @@
     el.textContent = `${hh}:${pad(m)}${o.suffix || ''}`;
     if (!is24 && h >= 12) {
       const s = document.createElement('span');
-      s.className = 'ampm'; s.textContent = 'PM';
+      s.className = 'ampm'; s.textContent = pmLab();
       el.append(s);
     }
   }
@@ -1333,6 +1337,7 @@
     $('#tp-hour-box').textContent = hShow;
     $('#tp-min-box').textContent = pad(tpMinute);
     $('#tp-ampm').hidden = is24;
+    $('#tp-am').textContent = ampmLab()[0]; $('#tp-pm').textContent = ampmLab()[1];
     $('#tp-am').classList.toggle('on', tpHour < 12);
     $('#tp-pm').classList.toggle('on', tpHour >= 12);
     $('#tp-hour-in').value = is24 ? pad(tpHour) : hShow;
