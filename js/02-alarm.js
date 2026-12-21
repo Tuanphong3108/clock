@@ -1415,6 +1415,7 @@
     $('#tp-min-in').hidden = !tpKeyboard;
     $('#tp-dial').hidden = tpKeyboard;
     $('#tp-title').textContent = tpKeyboard ? (window.ClockI18n ? ClockI18n.t('tpEnter') : 'Nhập thời gian') : (window.ClockI18n ? ClockI18n.t('pickTime') : 'Chọn giờ');
+    $('#tp-mode-btn').hidden = tpKeyboard;
     const modeIcon = $('#tp-mode-btn .material-symbols-rounded');
     if (modeIcon) modeIcon.textContent = tpKeyboard ? 'schedule' : 'keyboard';
     $('#tp-mode-btn').setAttribute('aria-label', tpKeyboard ? 'Chuyển sang mặt đồng hồ' : 'Nhập bàn phím');
@@ -1736,14 +1737,16 @@
   }
   $('#bs-tp-hour').onclick = () => {
     ClockBridge.haptic('tick');
-    if (bsDialOpen && bsUnit === 'hour' && !bsKeyboard) { bsDialOpen = false; }
-    else { bsDialOpen = true; bsUnit = 'hour'; bsKeyboard = false; }
+    bsDialOpen = true;
+    bsUnit = 'hour';
+    bsKeyboard = false;
     paintBsTimePicker(true);
   };
   $('#bs-tp-min').onclick = () => {
     ClockBridge.haptic('tick');
-    if (bsDialOpen && bsUnit === 'minute' && !bsKeyboard) { bsDialOpen = false; }
-    else { bsDialOpen = true; bsUnit = 'minute'; bsKeyboard = false; }
+    bsDialOpen = true;
+    bsUnit = 'minute';
+    bsKeyboard = false;
     paintBsTimePicker(true);
   };
   $('#bs-tp-am').onclick = () => { ClockBridge.haptic('tick'); sheetHour = sheetHour % 12; paintBsTimePicker(false); };
