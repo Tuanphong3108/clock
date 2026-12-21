@@ -2374,6 +2374,15 @@ body.alarm-editing .nav-fab-dock {
   line-height: 0.78;
   margin-top: 2px;
   font-variation-settings: "ROND" 100, "wdth" 25;
+  transform-origin: center;
+  transition: transform 0.35s var(--m3e-default-effects), opacity 0.32s var(--m3e-default-effects);
+}
+.alarm-card:has(.alarm-label-line) .alarm-time,
+.alarm-card:has(.alarm-sub) .alarm-time {
+  transform: scaleY(1.06);
+}
+.alarm-card:not(:has(.alarm-label-line)):not(:has(.alarm-sub)) .alarm-time {
+  transform: scaleY(1.18);
 }
 .alarm-card .alarm-time.is-12h {
   gap: 10px;
@@ -2384,6 +2393,10 @@ body.alarm-editing .nav-fab-dock {
   gap: 6px;
   align-items: baseline;
   justify-content: center;
+}
+.alarm-card .alarm-time .at-h,
+.alarm-card .alarm-time .at-m {
+  transition: font-weight 0.4s var(--m3e-default-effects), font-variation-settings 0.4s var(--m3e-default-effects), opacity 0.32s var(--m3e-default-effects);
 }
 .alarm-card .alarm-time .at-h {
   font-size: clamp(4.4rem, 68cqw, 7.8rem);
