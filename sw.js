@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'clock-ampm-lang-1';
+const CACHE_VERSION = 'v2026_12_21_offline_fix';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './css/fonts/gsf-latin.woff2',
   './css/fonts/gsf-latin-ext.woff2',
   './css/fonts/gsf-vietnamese.woff2',
+  './js/00-icons.js',
   './js/00-splash.js',
   './js/24-m3e-loader.js',
   './js/01-i18n.js',
@@ -27,11 +28,7 @@ const CDN_HOSTS = new Set([
   'tuanphong3108.github.io'
 ]);
 
-const FONT_CSS_PRECACHE = [
-  'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&display=swap',
-  'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap',
-  'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200'
-];
+const FONT_CSS_PRECACHE = [];
 
 const CACHEABLE_DESTINATIONS = new Set(['script', 'style', 'font', 'image', 'worker']);
 
@@ -39,25 +36,6 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL_CACHE);
     await cache.addAll(APP_SHELL.map(u => new Request(u, { cache: 'reload' })));
-    const rt = await caches.open(RUNTIME_CACHE);
-    await Promise.all(FONT_CSS_PRECACHE.map(async (url) => {
-      try {
-        const res = await fetch(url, { mode: 'cors' });
-        if (res && res.ok) {
-          const txt = await res.clone().text();
-          await rt.put(url, res);
-          const urls = Array.from(new Set((txt.match(/https:\/\/fonts\.gstatic\.com\/[^)'"\s]+/g) || [])));
-          await Promise.all(urls.map(u =>
-            rt.match(u).then(h => h || fetch(u, { mode: 'cors' }).then(r => r.ok && rt.put(u, r))).catch(() => {})
-          ));
-          return;
-        }
-      } catch (e) {}
-      try {
-        const res = await fetch(new Request(url, { mode: 'no-cors' }));
-        await rt.put(url, res);
-      } catch (e) {}
-    }));
     await self.skipWaiting();
   })());
 });
