@@ -270,6 +270,13 @@ public class MainActivity extends Activity {
         evalJs("window.__onAppResume && window.__onAppResume()");
     }
 
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_NOTIF) {
+            evalJs("window.__onAppResume && window.__onAppResume()");
+        }
+    }
+
     @Override protected void onDestroy() {
         stopPreviewPlayer();
         if (volumeReceiver != null) {
@@ -801,6 +808,28 @@ public class MainActivity extends Activity {
                     return;
                 } catch (Throwable ignored) {}
                 try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Throwable ignored) {}
+            });
+        }
+        @JavascriptInterface public boolean hasNotificationPermission() {
+            try {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    return false;
+                }
+                return notificationManager == null || notificationManager.areNotificationsEnabled();
+            } catch (Exception e) {
+                return true;
+            }
+        }
+        @JavascriptInterface public void openNotificationSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(i);
+                } catch (Exception e) {
+                    openAppDetailsSettings();
+                }
             });
         }
         @JavascriptInterface public boolean hasFullScreenIntentPermission() {
