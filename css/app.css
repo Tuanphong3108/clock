@@ -2381,7 +2381,13 @@ body.alarm-editing .nav-fab-dock {
 .alarm-card:has(.alarm-sub) .alarm-time {
   transform: scaleY(1.06);
 }
-.alarm-card:not(:has(.alarm-label-line)):not(:has(.alarm-sub)) .alarm-time {
+.alarm-card:has(.alarm-skip-row) .alarm-time {
+  transform: scaleY(1);
+}
+.alarm-card:has(.alarm-skip-row) .alarm-open {
+  gap: 6px;
+}
+.alarm-card:not(:has(.alarm-label-line)):not(:has(.alarm-sub)):not(:has(.alarm-skip-row)) .alarm-time {
   transform: scaleY(1.18);
 }
 .alarm-card .alarm-time.is-12h {
