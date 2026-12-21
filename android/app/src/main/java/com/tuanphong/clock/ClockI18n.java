@@ -9,34 +9,55 @@ import java.util.Locale;
 
 /**
  * Centralized localization helper for Android notifications and channels.
- * Supported languages: vi, en, ja, zh, ko (with "system" auto-detection).
+ * Supported languages: vi, en, ja, zh-CN, zh-TW, ko (with "system" auto-detection).
  */
 final class ClockI18n {
     private ClockI18n() {}
 
+    static String normalizeLang(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim().replace('_', '-').toLowerCase(Locale.US);
+        if ("vi".equals(s) || "en".equals(s) || "ja".equals(s) || "ko".equals(s)) return s;
+        if (s.startsWith("zh")) {
+            if (s.contains("hant") || s.contains("-tw") || s.contains("-hk") || s.contains("-mo")) {
+                return "zh-TW";
+            }
+            return "zh-CN";
+        }
+        return "";
+    }
+
     static String resolveLang(Context c) {
         String mode = "system";
         try {
-            mode = AlarmScheduler.getSettings(c).optString("language", "system").trim().toLowerCase(Locale.US);
+            mode = AlarmScheduler.getSettings(c).optString("language", "system").trim();
         } catch (Exception ignored) {}
-        if ("vi".equals(mode) || "en".equals(mode) || "ja".equals(mode) || "zh".equals(mode) || "ko".equals(mode)) {
-            return mode;
-        }
+        String norm = normalizeLang(mode);
+        if (!norm.isEmpty()) return norm;
         String sys = getSystemLanguage();
-        if ("vi".equals(sys) || "en".equals(sys) || "ja".equals(sys) || "zh".equals(sys) || "ko".equals(sys)) {
-            return sys;
-        }
-        return "en";
+        String normSys = normalizeLang(sys);
+        return normSys.isEmpty() ? "en" : normSys;
     }
 
     static String getSystemLanguage() {
         try {
-            String lang = Locale.getDefault().getLanguage();
+            Locale loc = Locale.getDefault();
+            String lang = loc.getLanguage();
             if (lang != null) {
                 String l = lang.toLowerCase(Locale.US);
                 if (l.startsWith("vi")) return "vi";
                 if (l.startsWith("ja")) return "ja";
-                if (l.startsWith("zh")) return "zh";
+                if (l.startsWith("zh")) {
+                    String script = loc.getScript();
+                    String country = loc.getCountry();
+                    if ("Hant".equalsIgnoreCase(script)
+                            || "TW".equalsIgnoreCase(country)
+                            || "HK".equalsIgnoreCase(country)
+                            || "MO".equalsIgnoreCase(country)) {
+                        return "zh-TW";
+                    }
+                    return "zh-CN";
+                }
                 if (l.startsWith("ko")) return "ko";
                 if (l.startsWith("en")) return "en";
             }
@@ -49,7 +70,9 @@ final class ClockI18n {
         switch (lang) {
             case "vi": return vi(key);
             case "ja": return ja(key);
+            case "zh-CN":
             case "zh": return zh(key);
+            case "zh-TW": return zhTw(key);
             case "ko": return ko(key);
             default:   return en(key);
         }
@@ -177,6 +200,35 @@ final class ClockI18n {
             case "missed_title": return "错过的闹钟";
             case "missed_body": return "闹钟响铃超过 %d 分钟已自动停止";
             case "silent": return "静音";
+            default: return k;
+        }
+    }
+
+    private static String zhTw(String k) {
+        switch (k) {
+            case "ch_ring": return "鬧鐘";
+            case "ch_upcoming": return "即將響鈴的鬧鐘";
+            case "ch_live": return "即時提醒（計時器與碼錶）";
+            case "ch_live_desc": return "即時顯示正在執行的計時器和碼錶";
+            case "alarm": return "鬧鐘";
+            case "timer": return "計時器";
+            case "timer_done": return "時間到！";
+            case "stopwatch": return "碼錶";
+            case "running": return "執行中";
+            case "counting_down": return "倒數計時中";
+            case "paused": return "已暫停";
+            case "upcoming_title": return "即將響鈴的鬧鐘";
+            case "snoozed_until": return "已延後至 %s";
+            case "skip": return "略過";
+            case "stop": return "停止";
+            case "dismiss": return "關閉";
+            case "snooze": return "稍後提醒";
+            case "pause": return "暫停";
+            case "resume": return "繼續";
+            case "reset": return "重設";
+            case "missed_title": return "錯過的鬧鐘";
+            case "missed_body": return "鬧鐘響鈴超過 %d 分鐘已自動停止";
+            case "silent": return "靜音";
             default: return k;
         }
     }
