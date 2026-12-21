@@ -1,2 +1,1 @@
-- Widget đồng hồ kim mặt **Vỏ sò**: đổi ô ngày có nền tròn sang **chữ xếp cong không nền** (như `21 thg 12`, `Dec 21`, `12月21日`, `12월 21일`) nằm gọn bên trong mặt đồng hồ, đối diện 180° với chấm kim giây và liên tục xoay theo từng giây (Android 12+).
-- Hỗ trợ đầy đủ 6 ngôn ngữ (`vi`, `en`, `ja`, `zh-CN`, `zh-TW`, `ko`) và bỏ phần ngày xoay khỏi mặt **Cỏ ba lá** cho đúng thiết kế Google Clock.
+- Widget đồng hồ kim mặt **Vỏ sò**: thu bán kính vòng chữ ngày xếp cong vào trong (`38.5 → 33.5`) và giảm nhẹ cỡ chữ (`6.8 → 6.2`) để chữ luôn nằm gọn trong lòng mặt đồng hồ, không còn chạm/tràn ra rãnh vỏ sò ở mọi góc xoay.
