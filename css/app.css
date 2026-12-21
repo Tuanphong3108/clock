@@ -2201,3 +2201,631 @@ html.web-landing #web-landing {
   height: 48px;
   padding: 0 24px;
 }
+
+/* =====================================================================
+   Material 3 Expressive Google Clock Redesign Pass
+   (keeps 100% Material You dynamic colors via --md-sys-color-* tokens)
+   ===================================================================== */
+
+/* 1. Floating Pill Bottom Nav (active expands icon+label) + Inline Square-Rounded FAB */
+.nav-fab-dock {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(14px + var(--safe-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: calc(100vw - 20px);
+  transition: translate 0.45s var(--m3e-fast-spatial);
+}
+body.alarm-editing .nav-fab-dock {
+  translate: -50% calc(100% + 56px);
+  pointer-events: none;
+}
+.nav-fab-dock .bottom-nav {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  translate: none;
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+}
+.nav-fab-dock .nav-item {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 999px;
+  transition: padding 0.32s var(--m3e-fast-spatial), background 0.25s var(--m3e-default-effects), color 0.2s, gap 0.32s var(--m3e-fast-spatial);
+}
+.nav-fab-dock .nav-pill {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  transition: transform 0.3s var(--m3e-fast-spatial), background 0.2s;
+}
+.nav-fab-dock .nav-label {
+  max-width: 0;
+  opacity: 0;
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: max-width 0.32s var(--m3e-fast-spatial), opacity 0.2s ease;
+}
+.nav-fab-dock .nav-item.active {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  padding: 0 18px 0 14px;
+  gap: 7px;
+}
+.nav-fab-dock .nav-item.active .nav-pill {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  color: inherit;
+}
+.nav-fab-dock .nav-item.active .nav-label {
+  max-width: 140px;
+  opacity: 1;
+}
+.nav-fab-dock .bottom-nav.scrubbing .nav-item.active:not(.scrub) {
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.nav-fab-dock .bottom-nav.scrubbing .nav-item.active:not(.scrub) .nav-pill {
+  width: 28px;
+}
+.nav-fab-dock .fab {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  flex: none;
+  translate: none;
+}
+.nav-fab-dock .fab .material-symbols-rounded { font-size: 28px; }
+
+/* 2. Alarm Cards (2-col tall expressive cards with stacked H + MM/AM + footer weekday strip) */
+.alarm-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.alarm-list > .alarm-card,
+.alarm-list > .alarm-card:first-child,
+.alarm-list > .alarm-card:last-child,
+.alarm-card.on {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 164px;
+  gap: 12px;
+  padding: 16px 14px 13px;
+  margin: 0;
+  border-radius: 28px;
+}
+.alarm-card .alarm-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+}
+.alarm-card .alarm-label-line,
+.alarm-card .alarm-sub {
+  margin: 0;
+  max-width: 100%;
+}
+.alarm-card .alarm-time {
+  display: inline-flex;
+  align-items: flex-start;
+  line-height: 0.92;
+  margin-top: 2px;
+}
+.alarm-card .alarm-time.is-12h {
+  gap: 2px;
+  align-items: stretch;
+}
+.alarm-card .alarm-time .at-h {
+  font-size: clamp(3.3rem, 15.5vw, 4.25rem);
+  font-stretch: 40%;
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+}
+.alarm-card .alarm-time.is-24h .at-sep {
+  font-size: clamp(2.6rem, 12vw, 3.4rem);
+  font-stretch: 50%;
+  line-height: 0.86;
+  margin: 0 1px;
+  opacity: 0.8;
+}
+.alarm-card .alarm-time.is-24h .at-m {
+  font-size: clamp(3.3rem, 15.5vw, 4.25rem);
+  font-stretch: 40%;
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+}
+.alarm-card .alarm-time .at-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 2px 0 3px 2px;
+}
+.alarm-card .alarm-time.is-12h .at-m {
+  font-size: clamp(1.95rem, 8.8vw, 2.45rem);
+  font-stretch: 46%;
+  line-height: 0.92;
+}
+.alarm-card .alarm-time .at-ampm {
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-stretch: 90%;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+.alarm-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+}
+.alarm-foot-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.alarm-days-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  font-size: 0.68rem;
+  font-stretch: 75%;
+  font-variation-settings: "ROND" 100;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.alarm-days-strip span {
+  opacity: 0.34;
+  font-weight: 450;
+}
+.alarm-days-strip span.on {
+  opacity: 1;
+  font-weight: 780;
+}
+.alarm-sub-inline {
+  font-size: 0.76rem;
+  font-weight: 500;
+  font-variation-settings: "ROND" 100;
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alarm-card.editing .alarm-card-foot > .c-switch { display: none; }
+.alarm-card.editing .alarm-card-foot > .alarm-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: -6px -6px -6px 0;
+}
+
+/* 3. World Clock — Circular Day/Night Indicator */
+.world-card {
+  gap: 14px;
+  padding: 16px 18px;
+}
+.world-city {
+  flex: 1;
+  min-width: 0;
+}
+.world-daynight {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.world-daynight.day {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.world-daynight.night {
+  background: var(--md-sys-color-surface-high);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 4. Timers Input (inline HH:MM:SS, NO tick slider) & Running Card (wavy ring + Pause/+1:00 + wide Reset) */
+.timer-input-view {
+  gap: 16px;
+  padding-top: 12px;
+}
+.timer-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  max-width: 380px;
+}
+.timer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.timer-col span {
+  font-size: clamp(2.8rem, 13.5vw, 3.8rem);
+  font-weight: 440;
+  font-variation-settings: "ROND" 100;
+  line-height: 1;
+  opacity: 0.36;
+  color: var(--md-sys-color-on-surface);
+  transition: opacity 0.2s, font-weight 0.2s;
+}
+.timer-col.active span {
+  opacity: 1;
+  font-weight: 560;
+}
+.timer-col small {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  opacity: 0.65;
+}
+.timer-colon {
+  font-size: clamp(2.4rem, 11vw, 3.2rem);
+  line-height: 1;
+  padding-bottom: 18px;
+  opacity: 0.38;
+  user-select: none;
+}
+.timer-start-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 64px;
+  border-radius: 32px;
+}
+.timer-start-pill .material-symbols-rounded { font-size: 26px; }
+.timer-card-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+}
+.timer-toggle-pill {
+  flex: 1;
+  height: 58px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 1rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  cursor: pointer;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  transition: transform 0.3s var(--m3e-fast-spatial), border-radius 0.3s var(--m3e-radius-ease), background 0.2s;
+}
+.timer-toggle-pill.paused {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.timer-toggle-pill:active { transform: scale(0.95); border-radius: 18px; }
+.timer-add-min {
+  flex: 1;
+  height: 58px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.timer-reset-wide {
+  width: 100%;
+  max-width: 300px;
+  height: 54px;
+  border-radius: 999px;
+  border: 1.5px solid var(--md-sys-color-outline-variant);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 560 0.98rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  cursor: pointer;
+  transition: transform 0.3s var(--m3e-fast-spatial), background 0.2s, border-radius 0.3s var(--m3e-radius-ease);
+}
+.timer-reset-wide:active {
+  transform: scale(0.96);
+  background: var(--md-sys-color-surface-high);
+  border-radius: 18px;
+}
+
+/* 5. Stopwatch — Vertical Stacked Time + 3 Pill Buttons in One Row */
+.sw-stage {
+  gap: 26px;
+  padding-top: 20px;
+}
+.sw-big-time.sw-stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: clamp(4.2rem, 20vw, 5.4rem);
+  font-weight: 500;
+  font-variation-settings: "ROND" 100;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+}
+.sw-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.sw-row-1 .sw-ico {
+  font-size: clamp(2.1rem, 9.5vw, 2.7rem);
+  color: var(--md-sys-color-primary);
+  margin-right: 4px;
+}
+.sw-row .sw-sep {
+  opacity: 0.55;
+  min-width: 0.42em;
+  text-align: center;
+}
+.sw-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 380px;
+}
+.sw-controls .sw-pill {
+  flex: 1;
+  height: 54px;
+  border-radius: 999px;
+  padding: 0 12px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.sw-controls .sw-pill.secondary {
+  height: 54px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.sw-controls .sw-pill.outlined {
+  height: 54px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  border: 1.5px solid var(--md-sys-color-outline-variant);
+}
+.sw-controls .sw-pill.primary,
+.sw-controls .sw-pill.stop {
+  flex: 1.25;
+  height: 54px;
+  border-radius: 999px;
+}
+.sw-controls .sw-pill:disabled {
+  opacity: 0.36;
+  cursor: default;
+  transform: none;
+}
+
+/* 6. Alarm Editor Bottom Sheet (inline time boxes + collapsible dial + day chips + Name + Sound/Vibrate + Actions) */
+.alarm-editor-sheet {
+  gap: 12px;
+  padding: 12px 18px calc(20px + var(--safe-bottom));
+}
+.bs-tp-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.bs-tp-box {
+  min-width: 96px;
+  height: 64px;
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-high);
+  color: var(--md-sys-color-on-surface);
+  font: 500 2.45rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.25s var(--m3e-fast-spatial);
+}
+.bs-tp-box.active {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-color: var(--md-sys-color-primary);
+}
+.bs-tp-box:active { transform: scale(0.95); }
+input.bs-tp-box { width: 96px; cursor: text; }
+.bs-tp-colon {
+  font: 500 2.2rem var(--app-font);
+  color: var(--md-sys-color-on-surface-variant);
+  user-select: none;
+}
+.bs-tp-ampm {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 4px;
+}
+.bs-tp-ampm[hidden] { display: none; }
+.bs-tp-ampm-btn {
+  min-width: 48px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-high);
+  color: var(--md-sys-color-on-surface-variant);
+  font: 600 0.78rem var(--app-font);
+  cursor: pointer;
+}
+.bs-tp-ampm-btn.on {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.bs-tp-dial-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 2px;
+}
+.bs-tp-dial-wrap[hidden] { display: none; }
+.bs-tp-dial {
+  width: 240px;
+  height: 240px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--md-sys-color-surface-high);
+}
+.bs-tp-mode-btn {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.bs-days-row { gap: 6px; }
+.bs-days-row button {
+  height: 44px;
+  border-radius: 14px;
+  background: var(--md-sys-color-surface-high);
+}
+.bs-days-row button[aria-pressed="true"] {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: 14px;
+}
+.bs-name-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--md-sys-color-outline-variant);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: 500 0.98rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  transition: border-color 0.2s;
+}
+.bs-name-input:focus { border-color: var(--md-sys-color-primary); }
+.bs-sound-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bs-sound-pill {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 560 0.94rem var(--app-font);
+  font-variation-settings: "ROND" 100;
+  cursor: pointer;
+  transition: transform 0.25s var(--m3e-fast-spatial);
+}
+.bs-sound-pill .stack-val {
+  color: inherit;
+  max-width: none;
+  font-size: 0.94rem;
+}
+.bs-sound-pill:active { transform: scale(0.97); }
+.bs-vibrate-btn {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 16px;
+  flex: none;
+  background: var(--md-sys-color-surface-high);
+  color: var(--md-sys-color-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.25s var(--m3e-fast-spatial), border-radius 0.25s var(--m3e-radius-ease);
+}
+.bs-vibrate-btn.on {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: 16px;
+}
+.bs-vibrate-btn:active { transform: scale(0.92); border-radius: 26px; }
+.bs-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.bs-del-btn {
+  color: var(--md-sys-color-error);
+  background: var(--md-sys-color-surface-high);
+  flex: none;
+}
+.bs-cancel-btn {
+  flex: 0.85;
+  height: 52px;
+  border-radius: 999px;
+}
+.bs-save-btn {
+  flex: 1.5;
+  height: 52px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.bs-save-btn .material-symbols-rounded { font-size: 20px; }
