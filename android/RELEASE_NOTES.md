@@ -1,2 +1,2 @@
-- Khi chưa cấp quyền thông báo, tab Chuông báo tự làm xám toàn bộ danh sách chuông và phủ lớp mờ hiển thị thông báo "Yêu cầu quyền thông báo" kèm mô tả ngắn và nút mở trang cấp quyền thông báo của ứng dụng.
-- Hỗ trợ đầy đủ 6 ngôn ngữ cho lớp phủ yêu cầu quyền thông báo và tự động cập nhật trạng thái ngay khi quay lại ứng dụng.
+- Áp dụng hiệu ứng làm xám và lớp mờ yêu cầu quyền thông báo tương tự cho tab Hẹn giờ (Timer) khi chưa cấp quyền thông báo, kèm mô tả riêng và nút mở trang cấp quyền thông báo của ứng dụng.
+- Hỗ trợ đầy đủ 6 ngôn ngữ cho lớp phủ quyền thông báo của tab Hẹn giờ và đồng bộ tự động khi quay lại ứng dụng.
