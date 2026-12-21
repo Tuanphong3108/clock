@@ -90,6 +90,37 @@ final class WidgetRenderer {
         return bmp;
     }
 
+    /** Vẽ kim giây kèm ô ngày tháng đối diện (180°) để AnalogClock tự xoay liên tục theo từng giây. */
+    static Bitmap secondHandWithDate(Context c, String face, int size, long nowMs) {
+        initFonts(c);
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bmp);
+        Pal pal = palette(c);
+        float u = size / 100f;
+        float cx = 50f * u, cy = 50f * u;
+        Calendar k = Calendar.getInstance();
+        k.setTimeInMillis(nowMs);
+        String day = String.valueOf(k.get(Calendar.DAY_OF_MONTH));
+
+        if ("scallop".equals(face)) {
+            cv.drawCircle(cx, 10f * u, 3.2f * u, fill(pal.accent));
+            float by = 86f * u, br = 7.8f * u;
+            cv.drawCircle(cx, by, br, fill(pal.num));
+            Paint t = text(medium, pal.onNum);
+            fit(t, day, br * 1.45f, 9.2f * u);
+            center(cv, day, cx, by, t);
+        } else {
+            cv.drawLine(cx, 57f * u, cx, 7.5f * u, stroke(pal.text, 1.1f * u));
+            cv.drawCircle(cx, cy, 2.6f * u, fill(pal.accent));
+            float by = 80f * u, br = 7.4f * u;
+            cv.drawCircle(cx, by, br, fill(pal.num));
+            Paint t = text(medium, pal.onNum);
+            fit(t, day, br * 1.45f, 8.8f * u);
+            center(cv, day, cx, by, t);
+        }
+        return bmp;
+    }
+
     // ---------- helpers ----------
     private static Paint text(Typeface tf, int color) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
@@ -324,9 +355,25 @@ final class WidgetRenderer {
         if (face.equals("scallop")) {
             double a = Math.toRadians(secDeg - 90);
             cv.drawCircle(cx + (float) Math.cos(a) * R * 0.8f, cy + (float) Math.sin(a) * R * 0.8f, R * 0.064f, fill(pal.accent));
+            double oa = a + Math.PI;
+            float bx = cx + (float) Math.cos(oa) * R * 0.72f, by = cy + (float) Math.sin(oa) * R * 0.72f, br = R * 0.156f;
+            cv.drawCircle(bx, by, br, fill(pal.num));
+            String day = String.valueOf(now.get(Calendar.DAY_OF_MONTH));
+            Paint dt = text(medium, pal.onNum);
+            fit(dt, day, br * 1.45f, R * 0.184f);
+            center(cv, day, bx, by, dt);
         } else {
             hand(cv, cx, cy, secDeg, -R * 0.14f, R * 0.85f, stroke(pal.text, R * 0.022f));
             cv.drawCircle(cx, cy, R * 0.052f, fill(pal.accent));
+            if (face.equals("clover")) {
+                double oa = Math.toRadians(secDeg - 90) + Math.PI;
+                float bx = cx + (float) Math.cos(oa) * R * 0.6f, by = cy + (float) Math.sin(oa) * R * 0.6f, br = R * 0.148f;
+                cv.drawCircle(bx, by, br, fill(pal.num));
+                String day = String.valueOf(now.get(Calendar.DAY_OF_MONTH));
+                Paint dt = text(medium, pal.onNum);
+                fit(dt, day, br * 1.45f, R * 0.176f);
+                center(cv, day, bx, by, dt);
+            }
         }
     }
 
