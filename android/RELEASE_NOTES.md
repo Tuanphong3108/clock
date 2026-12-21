@@ -1,4 +1,3 @@
-- Widget vỏ sò: bổ sung thứ vào ngày cong ở vị trí 6 giờ (dùng chung `dateLine()`, ví dụ `Thứ 2, 21 thg 12`, `CN, 20 thg 12`, `Mon, Dec 21`, `12月21日 (月)`, `12月21日 周一`, `12月21日 週一`, `12월 21일 (월)`).
-- Nới nhẹ cung chữ cong (`160° → 20°`, tối đa `130°`) để dòng ngày dài hơn vẫn dễ đọc và tự thu cỡ chữ khi cần.
-- Sửa lỗi nhận diện ngôn ngữ `zh-CN` / `zh-TW` trong `WidgetRenderer` (trước đây chỉ check `"zh"` nên bị fallback sai sang tiếng Việt).
+- Sửa lỗi bấm 2 lần vào ô giờ hoặc phút trong bảng chỉnh chuông báo làm ẩn mặt đồng hồ xoay (`#bs-tp-dial-wrap`).
+- Ẩn nút chuyển sang mặt đồng hồ kéo số (`#tp-mode-btn`) khi đang ở hộp thoại nhập giờ thủ công bằng bàn phím.
 - Đã kiểm tra trên code, chưa test trên máy thật.
