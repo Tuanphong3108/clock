@@ -10,7 +10,8 @@
 
   <!-- Custom MD3 Expressive Switch & Icons (100% offline, không phụ thuộc CDN) -->
   <link rel="stylesheet" href="css/app.css">
-  <script src="js/00-icons.js" defer></script>
+  <!-- Material Web Components (bản đầy đủ, chạy offline) -->
+  <script src="vendor/mwc.js" defer></script>
   <script>
     (function () {
       try {
@@ -452,7 +453,7 @@
               <input id="mp-search" type="search" placeholder="Tìm bài hát hoặc danh sách phát" autocomplete="off" enterkeyhint="search">
             </label>
             <label class="mp-check">
-              <input type="checkbox" id="mp-shuffle" class="c-checkbox">
+              <md-checkbox id="mp-shuffle" touch-target="wrapper"></md-checkbox>
               <span>Phát ngẫu nhiên (Shuffle)</span>
             </label>
           </div>

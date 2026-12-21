@@ -1,3 +1,2 @@
-- Đóng gói sẵn toàn bộ 49 icon Material Symbols Rounded dạng SVG cục bộ (`js/00-icons.js`), hết hẳn lỗi hiện chữ `more_vert`, `close`, `check`, `add`, `alarm`, `hourglass_empty`... khi mở app offline.
-- Thay `md-checkbox` tải từ CDN bằng checkbox Material 3 Expressive viết bằng CSS thuần để chạy 100% offline, không phụ thuộc mạng ngoài.
-- Dọn `sw.js`: bỏ bước precache Google Fonts và fallback `no-cors` lỗi, thêm `js/00-icons.js` vào app shell và nâng cache version.
+- Icon dùng lại đúng **Material Symbols Rounded** (font biến thiên đã cắt gọn ~54KB, chạy offline): chuyển outline ↔ filled có animation mượt (thanh điều hướng, icon đang chọn).
+- Thêm trọn bộ **Material Web Components** (`vendor/mwc.js`) chạy offline; checkbox dùng `md-checkbox` thật (ô chọn "Phát ngẫu nhiên", chế độ Sửa chuông báo).

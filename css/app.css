@@ -113,7 +113,17 @@ html[data-theme="light"] .toast {
 .toast.out { opacity: 0; transform: translateX(-50%) scale(.9); transition: opacity .3s ease, transform .3s ease; }
 html[data-theme="light"] .alarm-card.on { box-shadow: 0 4px 16px color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent); }
 
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('fonts/material-symbols-rounded.woff2') format('woff2');
+}
+/* Material Symbols Rounded (biến thiên FILL/wght/opsz, đã cắt chỉ còn icon dùng trong app, chạy offline) */
 .material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
   font-style: normal;
   font-size: 24px;
   line-height: 1;
@@ -126,13 +136,18 @@ html[data-theme="light"] .alarm-card.on { box-shadow: 0 4px 16px color-mix(in sr
   white-space: nowrap;
   overflow: hidden;
   vertical-align: middle;
-  transition: transform 0.35s var(--mp-spring-spatial);
+  letter-spacing: normal;
+  text-transform: none;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  transition: font-variation-settings 0.3s var(--mp-spring-spatial, ease), transform 0.35s var(--mp-spring-spatial);
 }
-.material-symbols-rounded:not(.ms-ready) { color: transparent; }
-.material-symbols-rounded .ms-ico { width: 1em; height: 1em; display: block; flex: none; }
-.material-symbols-rounded .ms-fill { display: none; }
-html.is-android-app .material-symbols-rounded .ms-outline { display: none; }
-html.is-android-app .material-symbols-rounded .ms-fill { display: block; }
+html.is-android-app .material-symbols-rounded {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
 
 * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
 
@@ -1141,38 +1156,27 @@ html, body {
   color: var(--md-sys-color-on-surface);
   user-select: none;
 }
-.mp-check .c-checkbox {
-  appearance: none;
-  -webkit-appearance: none;
+.mp-check md-checkbox {
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 10px 8px 10px 4px;
-  border: 2px solid var(--md-sys-color-on-surface-variant);
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-  position: relative;
-  transition: background-color 0.16s var(--m3e-default-effects), border-color 0.16s var(--m3e-default-effects), transform 0.22s var(--m3e-fast-spatial);
+  --md-checkbox-selected-container-color: var(--md-sys-color-primary);
+  --md-checkbox-selected-hover-container-color: var(--md-sys-color-primary);
+  --md-checkbox-selected-focus-container-color: var(--md-sys-color-primary);
+  --md-checkbox-selected-pressed-container-color: var(--md-sys-color-primary);
+  --md-checkbox-selected-icon-color: var(--md-sys-color-on-primary);
+  --md-checkbox-selected-hover-icon-color: var(--md-sys-color-on-primary);
+  --md-checkbox-selected-focus-icon-color: var(--md-sys-color-on-primary);
+  --md-checkbox-selected-pressed-icon-color: var(--md-sys-color-on-primary);
+  --md-checkbox-outline-color: var(--md-sys-color-on-surface-variant);
+  --md-checkbox-hover-outline-color: var(--md-sys-color-on-surface);
+  --md-checkbox-focus-outline-color: var(--md-sys-color-primary);
+  --md-checkbox-pressed-outline-color: var(--md-sys-color-on-surface);
+  --md-checkbox-selected-hover-state-layer-color: var(--md-sys-color-primary);
+  --md-checkbox-selected-focus-state-layer-color: var(--md-sys-color-primary);
+  --md-checkbox-selected-pressed-state-layer-color: var(--md-sys-color-on-surface);
+  --md-checkbox-hover-state-layer-color: var(--md-sys-color-on-surface);
+  --md-checkbox-pressed-state-layer-color: var(--md-sys-color-primary);
 }
-.mp-check .c-checkbox:active { transform: scale(0.9); }
-.mp-check .c-checkbox:checked {
-  background: var(--md-sys-color-primary);
-  border-color: var(--md-sys-color-primary);
-}
-.mp-check .c-checkbox::after {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 1px;
-  width: 5px;
-  height: 10px;
-  border: solid var(--md-sys-color-on-primary);
-  border-width: 0 2.4px 2.4px 0;
-  transform: rotate(45deg) scale(0);
-  transition: transform 0.18s var(--m3e-fast-spatial);
-}
-.mp-check .c-checkbox:checked::after { transform: rotate(45deg) scale(1); }
+.alarm-check md-checkbox { pointer-events: none; }
 .sound-search {
   display: flex; align-items: center; gap: 10px; height: 52px; margin: 4px 0 6px; padding: 0 16px;
   border-radius: 999px; background: var(--md-sys-color-surface-high); color: var(--md-sys-color-on-surface-variant);
@@ -1256,8 +1260,7 @@ html, body {
 }
 .sound-name { flex: 1; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sound-check { color: var(--md-sys-color-primary); }
-.sound-check .ms-outline { display: none !important; }
-.sound-check .ms-fill { display: block !important; }
+.sound-check .material-symbols-rounded, .sound-check.material-symbols-rounded { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
 
 /* --- Popup Menu --- */
 .popup-menu {
@@ -1743,13 +1746,11 @@ html, body { height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavio
 .bottom-nav.scrubbing .nav-scrub-pill { opacity: 1; scale: 1; }
 .bottom-nav.scrubbing .nav-scrub-bubble { opacity: 1; scale: 1; }
 .bottom-nav.scrubbing .nav-item.active:not(.scrub) .nav-pill { background: transparent; width: 52px; }
-.bottom-nav.scrubbing .nav-item.active:not(.scrub) .ms-outline { display: block !important; }
-.bottom-nav.scrubbing .nav-item.active:not(.scrub) .ms-fill { display: none !important; }
+.bottom-nav.scrubbing .nav-item.active:not(.scrub) .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
 .bottom-nav.scrubbing .nav-item.active:not(.scrub) { color: var(--md-sys-color-on-surface-variant); }
 .bottom-nav.scrubbing .nav-item.scrub { color: var(--md-sys-color-on-surface); }
 .bottom-nav.scrubbing .nav-item.scrub .nav-pill { background: transparent; }
-.bottom-nav.scrubbing .nav-item.scrub .ms-outline { display: none !important; }
-.bottom-nav.scrubbing .nav-item.scrub .ms-fill { display: block !important; }
+.bottom-nav.scrubbing .nav-item.scrub .material-symbols-rounded { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
 .bottom-nav.scrubbing .nav-item.scrub .nav-label { font-weight: 650; }
 
 /* ===== Không chọn chữ khi nhấn giữ, trừ ô nhập liệu ===== */
@@ -1807,8 +1808,7 @@ html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
 
 /* Icon thanh điều hướng: luôn outline (Rounded), chỉ fill khi đang chọn hoặc đang nhấn giữ/kéo qua.
    (html.is-android-app ép FILL 1 cho mọi icon nên phải ghi đè riêng cho tab chưa chọn) */
-.bottom-nav .nav-item:not(.active):not(.scrub) .ms-outline { display: block !important; }
-.bottom-nav .nav-item:not(.active):not(.scrub) .ms-fill { display: none !important; }
+.bottom-nav .nav-item:not(.active):not(.scrub) .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
 
 /* Chọn thứ bị khoá do dải ngày (1 ngày, hoặc thứ không nằm trong dải dưới 7 ngày) */
 .days-row button.dim, .days-row button:disabled { opacity: 0.38; pointer-events: none; }
@@ -1862,15 +1862,9 @@ html.lo-active [popover]:not(#loading-overlay) { display: none !important; }
 /* ===== Chế độ Sửa chuông báo ===== */
 .alarm-check { display: none; }
 .alarm-card.editing > .c-switch { display: none; }
-.alarm-card.editing > .alarm-check {
-  display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
-  width: 28px; height: 28px; border-radius: 10px; box-sizing: border-box;
-  border: 2px solid var(--md-sys-color-outline); color: transparent;
-  transition: background .2s, border-color .2s, color .2s, border-radius .25s var(--m3e-fast-spatial);
-}
-.alarm-check .material-symbols-rounded { font-size: 20px; font-variation-settings: 'wght' 700; }
+.alarm-card.editing > .alarm-check { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; margin: -6px -6px 0 0; }
+.alarm-check md-checkbox { --md-checkbox-container-size: 22px; }
 .alarm-card.selected { outline: 3px solid var(--md-sys-color-primary); outline-offset: -3px; }
-.alarm-card.selected > .alarm-check { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 50%; }
 .bottom-nav, .fab { transition: translate .45s var(--m3e-fast-spatial), transform .3s var(--m3e-fast-spatial), border-radius .3s var(--m3e-fast-spatial); }
 body.alarm-editing .bottom-nav { translate: 0 calc(100% + 48px); pointer-events: none; }
 body.alarm-editing .fab { translate: 0 calc(100% + 140px); pointer-events: none; }

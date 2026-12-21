@@ -865,7 +865,8 @@
       });
       const chk = document.createElement('span');
       chk.className = 'alarm-check';
-      chk.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span>';
+      chk.innerHTML = '<md-checkbox aria-hidden="true" tabindex="-1"></md-checkbox>';
+      chk.firstChild.checked = editMode && editSel.has(String(a.id));
       card.append(openBtn, sw, chk);
       card.classList.toggle('editing', editMode);
       card.classList.toggle('selected', editMode && editSel.has(String(a.id)));
@@ -895,6 +896,7 @@
     $$('#view-alarm .alarm-card').forEach(c => {
       c.classList.toggle('editing', editMode);
       c.classList.toggle('selected', editMode && editSel.has(c.dataset.id));
+      { const mc = c.querySelector('.alarm-check md-checkbox'); if (mc) mc.checked = editMode && editSel.has(c.dataset.id); }
     });
     $$('#alarm-edit-bar button').forEach(b => { b.disabled = n === 0; });
     const all = $('#edit-all-btn');
