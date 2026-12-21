@@ -46,7 +46,8 @@ footer button:active{border-radius:16px;scale:.97}
 <footer id="foot" hidden><button id="cancel">Hủy</button><button id="ok">Xong</button></footer>
 <script>
 const $=s=>document.querySelector(s), I=JSON.parse(WidgetCfg.info()), K=I.kind;
-const LANG=['vi','en','ja','zh','ko'].includes(I.lang)?I.lang:'vi';
+const normLang=raw=>{const s=String(raw||'').trim().replace(/_/g,'-').toLowerCase();if(s.startsWith('zh'))return(s.includes('hant')||s.includes('-tw')||s.includes('-hk')||s.includes('-mo'))?'zh-tw':'zh-cn';return['vi','en','ja','ko'].includes(s)?s:''};
+const LANG=normLang(I.lang)||'vi';
 document.documentElement.lang=LANG;
 const I18N={
   vi:{cities:'Chọn thành phố',face:'Chọn mặt đồng hồ',style:'Chọn kiểu đồng hồ',cancel:'Huỷ',ok:'Xong',
@@ -58,9 +59,12 @@ const I18N={
   ja:{cities:'都市を選択',face:'文字盤を選択',style:'スタイルを選択',cancel:'キャンセル',ok:'完了',
     faces:[['scallop','スカラップ'],['numbers','数字'],['date','日付'],['clover','クローバー']],
     styles:[['solid','塗りつぶし'],['clear','透明']]},
-  zh:{cities:'选择城市',face:'选择表盘',style:'选择时钟样式',cancel:'取消',ok:'完成',
+  'zh-cn':{cities:'选择城市',face:'选择表盘',style:'选择时钟样式',cancel:'取消',ok:'完成',
     faces:[['scallop','扇贝'],['numbers','数字'],['date','日期'],['clover','四叶草']],
     styles:[['solid','实心'],['clear','透明']]},
+  'zh-tw':{cities:'選擇城市',face:'選擇錶面',style:'選擇時鐘樣式',cancel:'取消',ok:'完成',
+    faces:[['scallop','扇貝'],['numbers','數字'],['date','日期'],['clover','四葉草']],
+    styles:[['solid','實心'],['clear','透明']]},
   ko:{cities:'도시 선택',face:'시계 모드 선택',style:'시계 스타일 선택',cancel:'취소',ok:'완료',
     faces:[['scallop','스캘럽'],['numbers','숫자'],['date','날짜'],['clover','클로버']],
     styles:[['solid','솔리드'],['clear','투명']]},
