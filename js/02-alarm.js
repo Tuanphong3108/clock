@@ -3137,16 +3137,22 @@
   };
   function syncNotifPermissionUI() {
     const granted = !ClockBridge.isAndroid || !ClockBridge.hasNotificationPermission || ClockBridge.hasNotificationPermission();
-    const view = $('#view-alarm');
-    const ov = $('#notif-perm-overlay');
-    if (view) view.classList.toggle('no-notif-perm', !granted);
-    if (ov) ov.hidden = granted;
+    ['#view-alarm', '#view-timer'].forEach(sel => {
+      const view = $(sel);
+      if (view) view.classList.toggle('no-notif-perm', !granted);
+    });
+    ['#notif-perm-overlay', '#timer-notif-perm-overlay'].forEach(sel => {
+      const ov = $(sel);
+      if (ov) ov.hidden = granted;
+    });
   }
-  const notifPermBtn = $('#notif-perm-btn');
-  if (notifPermBtn) notifPermBtn.onclick = () => {
-    ClockBridge.haptic('tick');
-    if (ClockBridge.openNotificationSettings) ClockBridge.openNotificationSettings();
-  };
+  ['#notif-perm-btn', '#timer-notif-perm-btn'].forEach(sel => {
+    const btn = $(sel);
+    if (btn) btn.onclick = () => {
+      ClockBridge.haptic('tick');
+      if (ClockBridge.openNotificationSettings) ClockBridge.openNotificationSettings();
+    };
+  });
   window.__onAppResume = () => {
     applyTheme(settings.theme);
     if (window.ClockI18n) ClockI18n.applyDom(settings.language || 'system');
