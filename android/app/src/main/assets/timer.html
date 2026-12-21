@@ -461,12 +461,18 @@
       vi: { title: 'Hẹn giờ', badge: 'Hết giờ', defLabel: 'Hết giờ hẹn!', stopAria: 'Dừng hẹn giờ', stopHint: 'Chạm để dừng' },
       en: { title: 'Timer', badge: "Time's up", defLabel: "Time's up!", stopAria: 'Stop timer', stopHint: 'Tap to stop' },
       ja: { title: 'タイマー', badge: '時間終了', defLabel: '時間です！', stopAria: 'タイマーを停止', stopHint: 'タップして停止' },
-      zh: { title: '计时器', badge: '时间到', defLabel: '时间到！', stopAria: '停止计时器', stopHint: '点击停止' },
+      'zh-cn': { title: '计时器', badge: '时间到', defLabel: '时间到！', stopAria: '停止计时器', stopHint: '点击停止' },
+      'zh-tw': { title: '計時器', badge: '時間到', defLabel: '時間到！', stopAria: '停止計時器', stopHint: '點擊停止' },
       ko: { title: '타이머', badge: '시간 종료', defLabel: '시간 종료!', stopAria: '타이머 중지', stopHint: '탭하여 중지' },
     };
+    const normLang = raw => {
+      const s = String(raw || '').trim().replace(/_/g, '-').toLowerCase();
+      if (s.startsWith('zh')) return (s.includes('hant') || s.includes('-tw') || s.includes('-hk') || s.includes('-mo')) ? 'zh-tw' : 'zh-cn';
+      return I18N[s] ? s : '';
+    };
     const params = new URLSearchParams(location.hash.slice(1));
-    const lc = String(params.get('lang') || '').toLowerCase();
-    const langCode = I18N[lc] ? lc : 'vi';
+    const lc = normLang(params.get('lang'));
+    const langCode = lc || 'vi';
     const L = I18N[langCode];
     document.documentElement.lang = langCode;
     document.title = L.title;
