@@ -2852,7 +2852,12 @@
     }
   };
   $('#mp-refresh').onclick = () => renderMedia(true);
-  $('#mp-search').oninput = e => { mpQuery = e.target.value; renderMedia(false); };
+  $('#mp-search').oninput = e => {
+    mpQuery = e.target.value;
+    renderMedia(false);
+    const sc = $('#sound-page .sound-scroll');
+    if (sc) sc.scrollTop = 0;
+  };
 
   function openSoundPicker(title, current, cb, fromAlarmSheet = false, bulkAlarm = false) {
     soundPickKind = (fromAlarmSheet || bulkAlarm) ? 'alarm' : 'timer';
