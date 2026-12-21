@@ -1,2 +1,5 @@
-- Tắt dãn dọc `scaleY(1.18)` khi thẻ báo thức hiện nút **Bỏ qua** / chip **Hoãn đến** (`.alarm-skip-row`), đưa về `scaleY(1)` và tăng nhẹ `gap` để số không còn bị đẩy sát mép trên thẻ.
+- Đồng bộ `Google Sans Flex` hỗ trợ trục `wdth` và bổ sung font dự phòng offline `GSFLocal` (`gsf-light`, `gsf-regular`, `gsf-medium`) cho màn chuông báo (`alarm.html`) và hẹn giờ (`timer.html`).
+- `alarm.html`: số giờ mảnh nén (`wdth 25`, bỏ dấu `:`, tách `.t-h` đậm `430` / `.t-m` mảnh `260` mờ `0.65`) và giữ nguyên nút scallop nhấn giữ + vòng tiến trình + hoãn + nền ảnh bìa.
+- `timer.html`: số đếm quá giờ `#overtime` nén kiểu M3E (`wdth 32`, `wght 520`, `letter-spacing: -0.02em`), giữ nguyên nút dừng scallop + 2 vòng sóng + nút `+1:00`.
+- Bổ sung bố cục lưới 2 cột cho tablet và màn ngang (`>= 720px` hoặc landscape `>= 600px`) trên cả hai màn.
 - Đã kiểm tra trên code, chưa test trên máy thật.
