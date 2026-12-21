@@ -284,6 +284,8 @@
     },
     isIgnoringBatteryOptimizations: () => (A && typeof A.isIgnoringBatteryOptimizations === 'function') ? !!A.isIgnoringBatteryOptimizations() : false,
     requestIgnoreBatteryOptimizations: () => A && A.requestIgnoreBatteryOptimizations && A.requestIgnoreBatteryOptimizations(),
+    hasNotificationPermission: () => (A && typeof A.hasNotificationPermission === 'function') ? !!A.hasNotificationPermission() : true,
+    openNotificationSettings: () => A && A.openNotificationSettings && A.openNotificationSettings(),
     hasFullScreenIntentPermission: () => (A && typeof A.hasFullScreenIntentPermission === 'function') ? A.hasFullScreenIntentPermission() : true,
     openFullScreenIntentSettings: () => A && A.openFullScreenIntentSettings && A.openFullScreenIntentSettings(),
     openDateTimeSettings: () => A && A.openDateTimeSettings && A.openDateTimeSettings(),
