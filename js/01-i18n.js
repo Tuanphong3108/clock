@@ -1413,7 +1413,7 @@
     [1, 5, 10, 15].forEach((m, i) => {
       if (presets[i]) presets[i].textContent = `${m}${t('presetMin')}`;
     });
-    setText('#timer-start-btn', t('start'));
+    setText('#timer-start-btn .lbl', t('start'));
     setText('#sw-reset-btn', t('reset'));
     setText('#sw-lap-btn', t('lap'));
 
@@ -1464,14 +1464,13 @@
     setText('#st-check-update strong', t('stCheckUpdate'));
 
     // Alarm sheet & dialogs
-    setText('#sheet-edit-time', t('edit'));
-    setText('#sheet-label-row .stack-label', t('alarmLabel'));
-    setText('#sheet-sound-row .stack-label', t('sound'));
-    const vibLbl = document.querySelector('#sheet-vibrate')?.closest('.stack-row')?.querySelector('.stack-label');
-    if (vibLbl) vibLbl.textContent = t('vibrate');
-    setText('#sheet-del', t('del'));
+    setPlaceholder('#sheet-label-input', t('alarmLabel'));
+    const vibBtn = document.querySelector('#sheet-vibrate-btn');
+    if (vibBtn) { vibBtn.setAttribute('aria-label', t('vibrate')); vibBtn.setAttribute('title', t('vibrate')); }
+    const delBtn = document.querySelector('#sheet-del');
+    if (delBtn) { delBtn.setAttribute('aria-label', t('del')); delBtn.setAttribute('title', t('del')); }
     setText('#sheet-cancel', t('cancel'));
-    setText('#sheet-save', t('save'));
+    setText('#sheet-save .lbl', t('save'));
     setText('#tp-title', t('pickTime'));
     setText('#tp-cancel', t('cancel'));
     setText('#tp-ok', t('done'));
