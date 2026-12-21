@@ -1,4 +1,3 @@
-- Sửa lỗi chữ giờ/phút trên thẻ báo thức đang bật bị phình ngang (thêm trục `"wdth" 28` / `"wdth" 36` vào `font-variation-settings` để không ghi đè `font-stretch`).
-- Chuyển cỡ chữ thẻ báo thức sang CSS Container Queries (`cqw`) để số tự co giãn và fill cân đối trên cả điện thoại, máy tính bảng lẫn web desktop.
-- Giảm padding thừa và căn giữa khối giờ/nhãn cho gọn gàng hơn.
+- Đổi vùng sáng khi nhấn giữ/vuốt chuyển tab (`.nav-scrub-pill`) thành hình tròn cân đối với icon (`46px` điện thoại, `42px` màn nhỏ, `48px` máy tính bảng).
+- Hỗ trợ vuốt chuyển tab theo chiều dọc trên thanh điều hướng máy tính bảng/màn hình rộng (`>= 720px`) và đưa bong bóng tên tab sang bên phải icon đang trượt qua.
 - Đã kiểm tra trên code, chưa test trên máy thật.
