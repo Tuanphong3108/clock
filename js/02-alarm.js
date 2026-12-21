@@ -594,18 +594,37 @@
     const bubble = document.createElement('div'); bubble.className = 'nav-scrub-bubble';
     nav.append(pill, bubble);
     let timer = null, on = false, sx = 0, sy = 0, idx = -1, pid = null;
-    const centers = () => items.map(n => { const r = n.getBoundingClientRect(); return r.left + r.width / 2; });
-    const nearest = x => { const c = centers(); let b = 0; c.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(c[b] - x)) b = i; }); return b; };
-    function move(x) {
-      const c = centers(), nr = nav.getBoundingClientRect();
-      const cx = Math.max(c[0], Math.min(c[c.length - 1], x));
-      pill.style.translate = `${cx - nr.left - pill.offsetWidth / 2}px 0`;
-      const i = nearest(x);
+    const isVert = () => getComputedStyle(nav).flexDirection === 'column';
+    const centers = vert => items.map(n => {
+      const r = n.getBoundingClientRect();
+      return vert ? (r.top + r.height / 2) : (r.left + r.width / 2);
+    });
+    const nearest = (pos, vert) => {
+      const c = centers(vert);
+      let b = 0;
+      c.forEach((v, i) => { if (Math.abs(v - pos) < Math.abs(c[b] - pos)) b = i; });
+      return b;
+    };
+    function move(x, y) {
+      const vert = isVert();
+      const pos = vert ? y : x;
+      const c = centers(vert), nr = nav.getBoundingClientRect();
+      const cp = Math.max(c[0], Math.min(c[c.length - 1], pos));
+      if (vert) {
+        pill.style.translate = `${(nr.width - pill.offsetWidth) / 2}px ${cp - nr.top - pill.offsetHeight / 2}px`;
+      } else {
+        pill.style.translate = `${cp - nr.left - pill.offsetWidth / 2}px ${(nr.height - pill.offsetHeight) / 2}px`;
+      }
+      const i = nearest(pos, vert);
       if (i !== idx) {
         idx = i;
         items.forEach((n, k) => n.classList.toggle('scrub', k === i));
         bubble.textContent = items[i].querySelector('.nav-label').textContent;
-        bubble.style.translate = `${c[i] - nr.left - bubble.offsetWidth / 2}px 0`;
+        if (vert) {
+          bubble.style.translate = `0 ${c[i] - nr.top - bubble.offsetHeight / 2}px`;
+        } else {
+          bubble.style.translate = `${c[i] - nr.left - bubble.offsetWidth / 2}px 0`;
+        }
         ClockBridge.haptic('tick');
       }
     }
@@ -614,7 +633,7 @@
       nav.classList.add('scrubbing');
       idx = -1;
       pill.style.transition = 'none'; bubble.style.transition = 'none';   // lần đầu đặt thẳng vào chỗ, không trượt từ góc
-      move(sx);
+      move(sx, sy);
       void pill.offsetWidth;
       pill.style.transition = ''; bubble.style.transition = '';
       // Không setPointerCapture: cảm ứng đã tự bắt vào nút lúc chạm, sự kiện nổi bọt lên nav. Gọi capture sang nav sẽ nhả capture cũ, sinh lostpointercapture nổi bọt lên và tắt chế độ ngay.
@@ -643,12 +662,12 @@
     });
     nav.addEventListener('pointermove', e => {
       if (e.pointerId !== pid) return;
-      if (on) { move(e.clientX); return; }
+      if (on) { move(e.clientX, e.clientY); return; }
       if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) {   // chạm rồi di chuyển là kích hoạt luôn, không cần giữ
         clearTimeout(timer);
         ClockBridge.haptic('long');
         enter();
-        move(e.clientX);
+        move(e.clientX, e.clientY);
       }
     });
     nav.addEventListener('pointerup', e => { if (e.pointerId === pid) exit(true); });
