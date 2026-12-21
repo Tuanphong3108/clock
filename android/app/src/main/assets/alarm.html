@@ -472,8 +472,14 @@
       vi: { locale: 'vi-VN', title: 'Báo thức', hold: 'Giữ để tắt', holdAria: 'Giữ để tắt báo thức', stopping: 'Đang tắt…', snooze: 'Báo lại', snoozeMin: n => `Báo lại (${n} phút)` },
       en: { locale: 'en-US', title: 'Alarm', hold: 'Hold to dismiss', holdAria: 'Hold to dismiss alarm', stopping: 'Dismissing…', snooze: 'Snooze', snoozeMin: n => `Snooze (${n} min)` },
       ja: { locale: 'ja-JP', title: 'アラーム', hold: '長押しで停止', holdAria: '長押ししてアラームを停止', stopping: '停止中…', snooze: 'スヌーズ', snoozeMin: n => `スヌーズ (${n}分)` },
-      zh: { locale: 'zh-CN', title: '闹钟', hold: '长按关闭', holdAria: '长按关闭闹钟', stopping: '正在关闭…', snooze: '稍后提醒', snoozeMin: n => `稍后提醒（${n} 分钟）` },
+      'zh-cn': { locale: 'zh-CN', title: '闹钟', hold: '长按关闭', holdAria: '长按关闭闹钟', stopping: '正在关闭…', snooze: '稍后提醒', snoozeMin: n => `稍后提醒（${n} 分钟）` },
+      'zh-tw': { locale: 'zh-TW', title: '鬧鐘', hold: '長按關閉', holdAria: '長按關閉鬧鐘', stopping: '正在關閉…', snooze: '稍後提醒', snoozeMin: n => `稍後提醒（${n} 分鐘）` },
       ko: { locale: 'ko-KR', title: '알람', hold: '길게 눌러 해제', holdAria: '길게 눌러 알람 해제', stopping: '해제 중…', snooze: '다시 알림', snoozeMin: n => `다시 알림 (${n}분)` },
+    };
+    const normLang = raw => {
+      const s = String(raw || '').trim().replace(/_/g, '-').toLowerCase();
+      if (s.startsWith('zh')) return (s.includes('hant') || s.includes('-tw') || s.includes('-hk') || s.includes('-mo')) ? 'zh-tw' : 'zh-cn';
+      return I18N[s] ? s : '';
     };
     let langCode = 'vi';
     let parsedSnooze = 0;
@@ -481,8 +487,8 @@
       const raw = location.hash.slice(1);
       if (raw.includes('label=') || raw.includes('snooze=') || raw.includes('lang=')) {
         const params = new URLSearchParams(raw);
-        const lc = String(params.get('lang') || '').toLowerCase();
-        if (I18N[lc]) langCode = lc;
+        const lc = normLang(params.get('lang'));
+        if (lc) langCode = lc;
         $('#l').textContent = (params.get('label') || '').trim();
         const sn = parseInt(params.get('snooze') || '', 10);
         if (sn > 0) parsedSnooze = sn;
