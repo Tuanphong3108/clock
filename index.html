@@ -8,14 +8,9 @@
   <meta id="color-scheme-meta" name="color-scheme" content="dark light">
   <title>Đồng hồ</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-
-  <!-- Custom MD3 Expressive Switch (không phụ thuộc @material/web) -->
-  <script type="module" src="https://esm.run/@material/web/checkbox/checkbox.js"></script>
-
+  <!-- Custom MD3 Expressive Switch & Icons (100% offline, không phụ thuộc CDN) -->
   <link rel="stylesheet" href="css/app.css">
+  <script src="js/00-icons.js" defer></script>
   <script>
     (function () {
       try {
@@ -457,7 +452,7 @@
               <input id="mp-search" type="search" placeholder="Tìm bài hát hoặc danh sách phát" autocomplete="off" enterkeyhint="search">
             </label>
             <label class="mp-check">
-              <md-checkbox id="mp-shuffle" touch-target="wrapper"></md-checkbox>
+              <input type="checkbox" id="mp-shuffle" class="c-checkbox">
               <span>Phát ngẫu nhiên (Shuffle)</span>
             </label>
           </div>
