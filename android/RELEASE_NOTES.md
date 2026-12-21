@@ -1,1 +1,2 @@
-Đồng hồ thế giới: giờ từng thành phố theo chế độ 12/24 giờ của máy (12 giờ có PM nhỏ).
+- Tách hỗ trợ tiếng Trung thành 2 ngôn ngữ: Giản thể (简体中文 / zh-CN) và Phồn thể (繁體中文 / zh-TW) trên giao diện web, cài đặt ngôn ngữ, tên ứng dụng, mô tả widget, thông báo hệ thống, màn hình báo thức (alarm.html), hết hẹn giờ (timer.html) và cấu hình widget.
+- Cập nhật nhận diện ngôn ngữ hệ thống tự động phân biệt Giản thể (CN/SG/Hans) và Phồn thể (TW/HK/MO/Hant), đồng thời giữ tương thích ngược với tuỳ chọn zh cũ.
