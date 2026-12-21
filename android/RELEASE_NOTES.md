@@ -1,3 +1,2 @@
-- Tự chỉnh độ dãn dọc (`scaleY`) của giờ trên thẻ báo thức: thẻ không nhãn dãn `1.18`, thẻ có nhãn/khoảng ngày dãn `1.06` để lấp đầy đều mà không đè chữ.
-- Khôi phục animation tô đậm/nét mỏng (`font-weight`, `font-variation-settings`, `opacity` 0.4s) trực tiếp trên `.at-h` và `.at-m` khi bật/tắt công tắc báo thức (khớp khung giữ DOM 520ms).
+- Tắt dãn dọc `scaleY(1.18)` khi thẻ báo thức hiện nút **Bỏ qua** / chip **Hoãn đến** (`.alarm-skip-row`), đưa về `scaleY(1)` và tăng nhẹ `gap` để số không còn bị đẩy sát mép trên thẻ.
 - Đã kiểm tra trên code, chưa test trên máy thật.
