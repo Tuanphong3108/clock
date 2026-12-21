@@ -143,7 +143,7 @@ final class WidgetRenderer {
         String label = shortDate(c, k);
 
         cv.drawCircle(cx, 10f * u, 3.2f * u, fill(pal.accent));
-        drawCurvedDate(cv, label, cx, cy, 38.5f * u, 6.8f * u, pal.num);
+        drawCurvedDate(cv, label, cx, cy, 33.5f * u, 6.2f * u, pal.num);
         return bmp;
     }
 
@@ -382,7 +382,7 @@ final class WidgetRenderer {
             cv.save();
             cv.rotate(secDeg, cx, cy);
             cv.drawCircle(cx, cy - R * 0.8f, R * 0.064f, fill(pal.accent));
-            drawCurvedDate(cv, shortDate(c, now), cx, cy, R * 0.77f, R * 0.136f, pal.num);
+            drawCurvedDate(cv, shortDate(c, now), cx, cy, R * 0.67f, R * 0.124f, pal.num);
             cv.restore();
         } else {
             hand(cv, cx, cy, secDeg, -R * 0.14f, R * 0.85f, stroke(pal.text, R * 0.022f));
