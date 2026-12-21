@@ -2376,9 +2376,9 @@ body.alarm-editing .nav-fab-dock {
   justify-content: space-between;
 }
 .alarm-card .alarm-time.is-24h {
-  gap: 4px;
+  gap: 6px;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: center;
 }
 .alarm-card .alarm-time .at-h {
   font-size: clamp(4.2rem, 22vw, 5.75rem);
@@ -2388,7 +2388,7 @@ body.alarm-editing .nav-fab-dock {
 }
 .alarm-card .alarm-time.is-24h .at-h,
 .alarm-card .alarm-time.is-24h .at-m {
-  flex: 1;
+  flex: none;
   text-align: center;
   font-size: clamp(4.3rem, 22.5vw, 5.85rem);
   font-stretch: 28%;
@@ -2878,3 +2878,87 @@ input.bs-tp-box { width: 96px; cursor: text; }
   gap: 6px;
 }
 .bs-save-btn .material-symbols-rounded { font-size: 20px; }
+
+/* 8. Tablet & Desktop Layout (>= 720px): Left Vertical Navigation Rail + Square Alarm Cards */
+@media (min-width: 720px) {
+  .app-shell {
+    max-width: 1040px;
+    padding-left: calc(112px + var(--safe-left));
+    padding-right: max(24px, var(--safe-right));
+  }
+  .app-shell > .tab-views {
+    padding-bottom: calc(48px + var(--safe-bottom));
+  }
+  .nav-fab-dock {
+    left: max(18px, var(--safe-left));
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+    width: auto;
+    max-width: none;
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+  body.alarm-editing .nav-fab-dock {
+    translate: calc(-100% - 48px) -50%;
+  }
+  .nav-fab-dock .bottom-nav {
+    flex-direction: column;
+    width: 78px;
+    padding: 8px 6px;
+    border-radius: 36px;
+    gap: 6px;
+  }
+  .nav-fab-dock .nav-item,
+  .nav-fab-dock .nav-item.active {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    padding: 8px 4px;
+    gap: 4px;
+    border-radius: 20px;
+  }
+  .nav-fab-dock .nav-label {
+    max-width: 100%;
+    opacity: 1;
+    font-size: 0.7rem;
+    text-align: center;
+  }
+  .nav-fab-dock .bottom-nav.scrubbing .nav-item,
+  .nav-fab-dock .bottom-nav.scrubbing .nav-item.active {
+    width: 100%;
+    padding: 8px 4px;
+    gap: 0;
+  }
+  .nav-fab-dock .fab {
+    width: 58px;
+    height: 58px;
+    border-radius: 20px;
+  }
+  .alarm-list {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 210px));
+    gap: 12px;
+  }
+  .alarm-list > .alarm-card,
+  .alarm-list > .alarm-card:first-child,
+  .alarm-list > .alarm-card:last-child,
+  .alarm-card.on {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    padding: 16px 14px 14px;
+  }
+  .alarm-card .alarm-open {
+    flex: 1;
+    justify-content: center;
+  }
+  .alarm-card .alarm-time .at-h {
+    font-size: 4.5rem;
+  }
+  .alarm-card .alarm-time.is-24h .at-h,
+  .alarm-card .alarm-time.is-24h .at-m {
+    font-size: 4.35rem;
+  }
+  .alarm-card .alarm-time.is-12h .at-m {
+    font-size: 2.3rem;
+  }
+}
