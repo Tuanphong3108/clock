@@ -1,3 +1,2 @@
-- Sửa lỗi bấm 2 lần vào ô giờ hoặc phút trong bảng chỉnh chuông báo làm ẩn mặt đồng hồ xoay (`#bs-tp-dial-wrap`).
-- Ẩn nút chuyển sang mặt đồng hồ kéo số (`#tp-mode-btn`) khi đang ở hộp thoại nhập giờ thủ công bằng bàn phím.
-- Đã kiểm tra trên code, chưa test trên máy thật.
+- Màn hình báo thức: khi **Báo lại**, toàn bộ UI ẩn đi, đồng hồ trượt xuống giữa màn hình, hiện "Báo lại vào" rồi từng chữ số cuộn như bánh xe chọn giờ iOS tới giờ báo lại, giữ 1 giây rồi mới đóng.
+- Khi **giữ để tắt** đủ lâu, vòng tròn ở giữa bung phủ kín màn hình, nền reset về mặc định, hiện "Đã tắt báo thức" rồi mới đóng (đủ 6 ngôn ngữ).

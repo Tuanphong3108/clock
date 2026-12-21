@@ -24,8 +24,9 @@ public class RingActivity extends Activity {
     private LinearLayout fallback;
     private boolean isTimer;
     private final BroadcastReceiver closer = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { finish(); }
+        @Override public void onReceive(Context c, Intent i) { if (!keepOpen) finish(); }
     };
+    private boolean keepOpen;
     private final BroadcastReceiver nowPlayingReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { pushNowPlaying(); }
     };
@@ -174,7 +175,8 @@ public class RingActivity extends Activity {
         b.setOnClickListener(v -> r.run());
         return b;
     }
-    private void send(String action) {
+    private void send(String action) { send(action, true); }
+    private void send(String action, boolean close) {
         if (isTimer && RingService.STOP.equals(action)) {
             LiveStateStore.stopExpiredTimers(this);
             MainActivity.notifyWebLiveSync();
@@ -183,7 +185,12 @@ public class RingActivity extends Activity {
         startService(new Intent(this, RingService.class)
                 .setAction(action)
                 .putExtra("mode", isTimer ? "timer" : "alarm"));
-        finish();
+        if (close) finish();
+    }
+    private void keepAndSend(String action) {
+        keepOpen = true;
+        send(action, false);
+        web.postDelayed(this::finish, 7000); // chốt an toàn nếu JS không gọi finishNow()
     }
     private void addMinuteAndClose() {
         LiveStateStore.addMinuteToExpiredTimer(this);
@@ -201,6 +208,10 @@ public class RingActivity extends Activity {
         @JavascriptInterface public void ready() { runOnUiThread(() -> fallback.setVisibility(android.view.View.GONE)); }
         @JavascriptInterface public void stop() { runOnUiThread(() -> send(RingService.STOP)); }
         @JavascriptInterface public void snooze() { runOnUiThread(() -> send(RingService.SNOOZE)); }
+        /** Tắt/báo lại nhưng giữ màn hình mở để chạy animation; JS gọi finishNow() khi xong. */
+        @JavascriptInterface public void stopKeep() { runOnUiThread(() -> keepAndSend(RingService.STOP)); }
+        @JavascriptInterface public void snoozeKeep() { runOnUiThread(() -> keepAndSend(RingService.SNOOZE)); }
+        @JavascriptInterface public void finishNow() { runOnUiThread(RingActivity.this::finish); }
         @JavascriptInterface public void addMinute() { runOnUiThread(RingActivity.this::addMinuteAndClose); }
     }
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
