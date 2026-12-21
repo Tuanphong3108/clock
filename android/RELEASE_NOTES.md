@@ -1,1 +1,3 @@
-- Widget đồng hồ kim mặt **Vỏ sò**: lùi cả chấm tròn kim giây (`y: 13.5 → 16.5`, bán kính `33.5`) và vòng chữ ngày xếp cong (`r: 33.5 → 30.5`, cỡ chữ `6.2 → 6.0`) vào sâu hơn chút nữa cho cân đối hẳn trong lòng vỏ sò.
+- Đóng gói sẵn toàn bộ 49 icon Material Symbols Rounded dạng SVG cục bộ (`js/00-icons.js`), hết hẳn lỗi hiện chữ `more_vert`, `close`, `check`, `add`, `alarm`, `hourglass_empty`... khi mở app offline.
+- Thay `md-checkbox` tải từ CDN bằng checkbox Material 3 Expressive viết bằng CSS thuần để chạy 100% offline, không phụ thuộc mạng ngoài.
+- Dọn `sw.js`: bỏ bước precache Google Fonts và fallback `no-cors` lỗi, thêm `js/00-icons.js` vào app shell và nâng cache version.
