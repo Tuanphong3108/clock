@@ -379,11 +379,9 @@
   #sn-msg.show { opacity: 1; translate: 0 0; }
   #off-msg { top: 50%; font-size: 1.6rem; color: var(--md-sys-color-on-surface); translate: 0 -50%; }
   #off-msg.show { opacity: 1; }
-  .t-wheel { display: inline-block; height: 0.84em; overflow: hidden; vertical-align: bottom;
-    -webkit-mask-image: linear-gradient(transparent 0, #000 22%, #000 78%, transparent 100%);
-            mask-image: linear-gradient(transparent 0, #000 22%, #000 78%, transparent 100%); }
+  .t-wheel { display: inline-block; height: 1.1em; margin: -0.13em 0; overflow: hidden; vertical-align: bottom; }
   .t-wheel > span { display: block; will-change: transform; }
-  .t-wheel > span > b { display: block; height: 0.84em; line-height: 0.84em; font-weight: inherit; }
+  .t-wheel > span > b { display: block; height: 1.1em; line-height: 1.1em; font-weight: inherit; }
   #burst { position: fixed; z-index: 2; border-radius: 50%; background: var(--md-sys-color-primary); pointer-events: none;
     transform: scale(1); transition: transform 0.7s cubic-bezier(.5,0,.2,1), opacity 0.55s ease; }
   #burst.fade { opacity: 0; }
@@ -639,7 +637,7 @@
       const bump = (w, ch) => new Promise(res => {
         const bEl = document.createElement('b'); bEl.textContent = ch; w.col.append(bEl);
         w.col.style.transition = 'transform ' + Math.round(per * 0.9) + 'ms cubic-bezier(.3,1.7,.5,1)';
-        w.col.style.transform = 'translateY(-0.84em)';
+        w.col.style.transform = 'translateY(-1.1em)';
         setTimeout(() => {
           w.col.style.transition = 'none'; w.col.replaceChildren(bEl); w.col.style.transform = ''; w.val = ch; res();
         }, Math.round(per * 0.9) + 20);
