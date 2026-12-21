@@ -1,2 +1,2 @@
-- Widget đồng hồ kim mặt Vỏ sò (scallop) và Cỏ ba lá (clover): thêm ô ngày trong tháng nằm đối diện kim giây (180°) và liên tục di chuyển theo từng giây bằng lớp `AnalogClock` gốc của hệ thống (Android 12+), không tốn pin chạy nền.
-- Cập nhật bản xem trước trong màn hình cấu hình widget đồng bộ với giao diện thật và tự làm mới số ngày khi qua ngày mới.
+- Widget đồng hồ kim mặt **Vỏ sò**: đổi ô ngày có nền tròn sang **chữ xếp cong không nền** (như `21 thg 12`, `Dec 21`, `12月21日`, `12월 21일`) nằm gọn bên trong mặt đồng hồ, đối diện 180° với chấm kim giây và liên tục xoay theo từng giây (Android 12+).
+- Hỗ trợ đầy đủ 6 ngôn ngữ (`vi`, `en`, `ja`, `zh-CN`, `zh-TW`, `ko`) và bỏ phần ngày xoay khỏi mặt **Cỏ ba lá** cho đúng thiết kế Google Clock.
