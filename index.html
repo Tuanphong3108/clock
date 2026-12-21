@@ -184,7 +184,9 @@
         <div id="timer-input-view" class="timer-input-view">
           <div class="timer-display">
             <div class="timer-col"><span id="t-hh">00</span><small>Giờ</small></div>
+            <span class="timer-colon" aria-hidden="true">:</span>
             <div class="timer-col"><span id="t-mm">00</span><small>Phút</small></div>
+            <span class="timer-colon" aria-hidden="true">:</span>
             <div class="timer-col"><span id="t-ss">00</span><small>Giây</small></div>
           </div>
           <div class="preset-chips">
@@ -193,7 +195,6 @@
             <button type="button" class="chip-btn" data-preset="600">10ph</button>
             <button type="button" class="chip-btn" data-preset="900">15ph</button>
           </div>
-          <button type="button" id="timer-start-btn" class="timer-start-pill">Bắt đầu</button>
           <div class="keypad" id="timer-keypad">
             <button type="button" data-k="1">1</button>
             <button type="button" data-k="2">2</button>
@@ -208,6 +209,7 @@
             <button type="button" data-k="0">0</button>
             <button type="button" data-k="back" aria-label="Xóa"><span class="material-symbols-rounded">backspace</span></button>
           </div>
+          <button type="button" id="timer-start-btn" class="timer-start-pill"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span><span class="lbl">Bắt đầu</span></button>
         </div>
         <div id="timer-running-view" class="timer-running-list" hidden></div>
 
@@ -226,7 +228,17 @@
       <!-- TAB 4: BẤM GIỜ -->
       <section id="view-stopwatch" class="tab-view" aria-label="Bấm giờ" hidden>
         <div class="sw-stage">
-          <div id="sw-time" class="sw-big-time">00:00.00</div>
+          <div id="sw-time" class="sw-big-time sw-stacked" aria-live="off">
+            <div class="sw-row sw-row-1"><span class="material-symbols-rounded sw-ico" aria-hidden="true">timer</span><span id="sw-p1">00</span></div>
+            <div class="sw-row sw-row-2"><span class="sw-sep">:</span><span id="sw-p2">00</span></div>
+            <div class="sw-row sw-row-3"><span class="sw-sep">.</span><span id="sw-p3">00</span></div>
+          </div>
+
+          <div class="sw-controls" id="sw-controls">
+            <button type="button" id="sw-lap-btn" class="sw-pill secondary" disabled>Vòng</button>
+            <button type="button" id="sw-reset-btn" class="sw-pill outlined" disabled>Đặt lại</button>
+            <button type="button" id="sw-main-btn" class="sw-pill primary"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span><span class="lbl">Bắt đầu</span></button>
+          </div>
 
           <div id="sw-laps-section" class="sw-laps-section" hidden>
             <div class="sw-laps-nav">
@@ -235,40 +247,34 @@
             </div>
             <div id="sw-laps-row" class="sw-laps-row"></div>
           </div>
-
-          <div class="sw-controls" id="sw-controls">
-            <button type="button" id="sw-main-btn" class="sw-pill primary">Bắt đầu</button>
-            <button type="button" id="sw-reset-btn" class="sw-pill secondary" hidden>Đặt lại</button>
-            <button type="button" id="sw-lap-btn" class="sw-pill secondary" hidden>Vòng</button>
-          </div>
         </div>
       </section>
     </main>
 
-    <!-- Primary Expressive Square FAB -->
-    <button type="button" id="fab" class="fab" aria-label="Thêm">
-      <span class="material-symbols-rounded">add</span>
-    </button>
-
-    <!-- Bottom Navigation Bar (4 tabs) -->
-    <nav class="bottom-nav" aria-label="Điều hướng chính">
-      <button type="button" class="nav-item active" data-tab="alarm">
-        <span class="nav-pill"><span class="material-symbols-rounded">alarm</span></span>
-        <span class="nav-label">Chuông báo</span>
+    <!-- Floating Bottom Navigation Pill + inline Square-Rounded FAB -->
+    <div class="nav-fab-dock">
+      <nav class="bottom-nav" aria-label="Điều hướng chính">
+        <button type="button" class="nav-item active" data-tab="alarm">
+          <span class="nav-pill"><span class="material-symbols-rounded">alarm</span></span>
+          <span class="nav-label">Chuông báo</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="world">
+          <span class="nav-pill"><span class="material-symbols-rounded">public</span></span>
+          <span class="nav-label">Đồng hồ</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="timer">
+          <span class="nav-pill"><span class="material-symbols-rounded">hourglass_empty</span></span>
+          <span class="nav-label">Hẹn giờ</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="stopwatch">
+          <span class="nav-pill"><span class="material-symbols-rounded">timer</span></span>
+          <span class="nav-label">Bấm giờ</span>
+        </button>
+      </nav>
+      <button type="button" id="fab" class="fab" aria-label="Thêm">
+        <span class="material-symbols-rounded">add</span>
       </button>
-      <button type="button" class="nav-item" data-tab="world">
-        <span class="nav-pill"><span class="material-symbols-rounded">public</span></span>
-        <span class="nav-label">Đồng hồ</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="timer">
-        <span class="nav-pill"><span class="material-symbols-rounded">hourglass_empty</span></span>
-        <span class="nav-label">Hẹn giờ</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="stopwatch">
-        <span class="nav-pill"><span class="material-symbols-rounded">timer</span></span>
-        <span class="nav-label">Bấm giờ</span>
-      </button>
-    </nav>
+    </div>
 
     <div id="alarm-edit-bar" class="edit-bar" hidden>
       <div class="edit-bar-in">
@@ -498,39 +504,49 @@
 
   <!-- Custom MD3E Bottom Sheet: Alarm Editor -->
   <div id="alarm-sheet" class="c-overlay sheet" hidden>
-    <div class="c-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-time-display">
+    <div class="c-sheet alarm-editor-sheet" role="dialog" aria-modal="true" aria-labelledby="bs-tp-hour">
       <div class="sheet-handle"></div>
-      <div class="sheet-time-row">
-        <span id="sheet-time-display" class="sheet-big-time">06:00</span>
-        <button type="button" id="sheet-edit-time" class="pill-btn tonal">Chỉnh sửa</button>
+      <div class="bs-tp-row">
+        <button type="button" id="bs-tp-hour" class="bs-tp-box active" aria-label="Giờ">06</button>
+        <input type="text" id="bs-tp-hour-in" class="bs-tp-box" inputmode="numeric" maxlength="2" aria-label="Nhập giờ" hidden>
+        <span class="bs-tp-colon" aria-hidden="true">:</span>
+        <button type="button" id="bs-tp-min" class="bs-tp-box" aria-label="Phút">00</button>
+        <input type="text" id="bs-tp-min-in" class="bs-tp-box" inputmode="numeric" maxlength="2" aria-label="Nhập phút" hidden>
+        <div id="bs-tp-ampm" class="bs-tp-ampm" role="group" aria-label="AM/PM" hidden>
+          <button type="button" id="bs-tp-am" class="bs-tp-ampm-btn">AM</button>
+          <button type="button" id="bs-tp-pm" class="bs-tp-ampm-btn">PM</button>
+        </div>
       </div>
-      <div id="sheet-days" class="days-row" role="group" aria-label="Chọn ngày lặp lại"></div>
+      <div id="bs-tp-dial-wrap" class="bs-tp-dial-wrap" hidden>
+        <div id="bs-tp-dial" class="tp-dial bs-tp-dial" aria-label="Mặt đồng hồ chọn giờ">
+          <div class="tp-dial-center"></div>
+          <div id="bs-tp-dial-hand" class="tp-dial-hand"></div>
+          <div id="bs-tp-dial-selector" class="tp-dial-selector"></div>
+        </div>
+        <button type="button" id="bs-tp-mode-btn" class="icon-btn small bs-tp-mode-btn" aria-label="Chuyển kiểu nhập" title="Nhập bàn phím">
+          <span class="material-symbols-rounded">keyboard</span>
+        </button>
+      </div>
+      <div id="sheet-days" class="days-row bs-days-row" role="group" aria-label="Chọn ngày lặp lại"></div>
       <div class="sheet-status-row">
         <span id="sheet-status-text">Hôm nay</span>
         <button type="button" id="sheet-date-btn" class="date-hint date-btn"><span class="material-symbols-rounded" aria-hidden="true">event</span><span id="sheet-date-val">Hẹn báo thức</span></button>
       </div>
-      <div class="sheet-stack">
-        <button type="button" class="stack-row" id="sheet-label-row">
-          <span class="material-symbols-rounded">label</span>
-          <span class="stack-label">Tên chuông báo</span>
-          <span class="stack-val" id="sheet-label-val">Chuông báo</span>
-        </button>
-        <button type="button" class="stack-row" id="sheet-sound-row">
-          <span class="material-symbols-rounded">notifications_active</span>
-          <span class="stack-label">Âm thanh</span>
+      <input type="text" id="sheet-label-input" class="bs-name-input" placeholder="Tên chuông báo" maxlength="80" autocomplete="off">
+      <div class="bs-sound-row">
+        <button type="button" class="bs-sound-pill" id="sheet-sound-row">
+          <span class="material-symbols-rounded" aria-hidden="true">music_note</span>
           <span class="stack-val" id="sheet-sound-val">Mặc định</span>
         </button>
-        <div class="stack-row">
-          <span class="material-symbols-rounded">vibration</span>
-          <span class="stack-label">Rung</span>
-          <label class="c-switch"><input type="checkbox" id="sheet-vibrate" aria-label="Rung"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
-        </div>
+        <button type="button" class="bs-vibrate-btn on" id="sheet-vibrate-btn" aria-pressed="true" aria-label="Rung" title="Rung">
+          <span class="material-symbols-rounded" aria-hidden="true">vibration</span>
+        </button>
+        <input type="checkbox" id="sheet-vibrate" checked hidden>
       </div>
-      <div class="sheet-actions">
-        <button type="button" id="sheet-del" class="pill-btn danger">Xoá</button>
-        <div class="actions-spacer"></div>
-        <button type="button" id="sheet-cancel" class="pill-btn tonal">Huỷ</button>
-        <button type="button" id="sheet-save" class="pill-btn primary">Lưu</button>
+      <div class="sheet-actions bs-actions">
+        <button type="button" id="sheet-del" class="icon-btn bs-del-btn" aria-label="Xoá" title="Xoá"><span class="material-symbols-rounded">delete</span></button>
+        <button type="button" id="sheet-cancel" class="pill-btn outlined bs-cancel-btn">Huỷ</button>
+        <button type="button" id="sheet-save" class="pill-btn primary bs-save-btn"><span class="material-symbols-rounded" aria-hidden="true">check</span><span class="lbl">Lưu</span></button>
       </div>
     </div>
   </div>
