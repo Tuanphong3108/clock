@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">時鐘</string>
+    <string name="widget_analog_label">類比時鐘</string>
+    <string name="widget_digital_label">數位時鐘</string>
+    <string name="widget_stacked_label">堆疊時鐘</string>
+    <string name="widget_world_label">世界時鐘</string>
+    <string name="widget_analog_desc">可選錶面的類比時鐘</string>
+    <string name="widget_digital_desc">顯示日期與下次鬧鐘的數位時鐘</string>
+    <string name="widget_stacked_desc">小時與分鐘上下堆疊的數位時鐘</string>
+    <string name="widget_world_desc">查看多個城市的目前時間</string>
+</resources>
