@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.Icon;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.widget.RemoteViews;
@@ -47,6 +49,10 @@ final class WidgetUpdater {
                         : f.equals("clover") ? R.layout.widget_analog_clover : R.layout.widget_analog_scallop;
                 RemoteViews a = new RemoteViews(c.getPackageName(), layout);
                 if (f.equals("date")) a.setImageViewBitmap(R.id.date_bg, WidgetRenderer.dateDial(c, 480, System.currentTimeMillis()));
+                if ((f.equals("scallop") || f.equals("clover")) && Build.VERSION.SDK_INT >= 31) {
+                    a.setIcon(R.id.analog, "setSecondHand",
+                            Icon.createWithBitmap(WidgetRenderer.secondHandWithDate(c, f, 480, System.currentTimeMillis())));
+                }
                 a.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 9000, new Intent(c, MainActivity.class),
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
                 m.updateAppWidget(id, a);
@@ -66,8 +72,8 @@ final class WidgetUpdater {
         for (Class<?> cls : PROVIDERS) {
             String kind = kindOf(cls.getName());
             for (int id : m.getAppWidgetIds(new ComponentName(c, cls))) {
-                // Analog tự chạy kim nên khỏi vẽ lại, trừ mặt "Ngày" cần đổi số ngày
-                if ("analog".equals(kind) && !"date".equals(WidgetStore.get(c, id, kind).optString("face", "scallop"))) continue;
+                // Analog tự chạy kim nên khỏi vẽ lại, trừ mặt "Ngày", "Vỏ sò", "Cỏ ba lá" cần đổi số ngày
+                if ("analog".equals(kind) && "numbers".equals(WidgetStore.get(c, id, kind).optString("face", "scallop"))) continue;
                 update(c, m, id, kind);
             }
         }
