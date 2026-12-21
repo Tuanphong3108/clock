@@ -142,7 +142,7 @@ final class WidgetRenderer {
         k.setTimeInMillis(nowMs);
         String label = shortDate(c, k);
 
-        cv.drawCircle(cx, 10f * u, 3.2f * u, fill(pal.accent));
+        cv.drawCircle(cx, 13.5f * u, 3.2f * u, fill(pal.accent));
         drawCurvedDate(cv, label, cx, cy, 33.5f * u, 6.2f * u, pal.num);
         return bmp;
     }
@@ -381,7 +381,7 @@ final class WidgetRenderer {
         if (face.equals("scallop")) {
             cv.save();
             cv.rotate(secDeg, cx, cy);
-            cv.drawCircle(cx, cy - R * 0.8f, R * 0.064f, fill(pal.accent));
+            cv.drawCircle(cx, cy - R * 0.73f, R * 0.064f, fill(pal.accent));
             drawCurvedDate(cv, shortDate(c, now), cx, cy, R * 0.67f, R * 0.124f, pal.num);
             cv.restore();
         } else {
