@@ -49,7 +49,7 @@ final class WidgetUpdater {
                         : f.equals("clover") ? R.layout.widget_analog_clover : R.layout.widget_analog_scallop;
                 RemoteViews a = new RemoteViews(c.getPackageName(), layout);
                 if (f.equals("date")) a.setImageViewBitmap(R.id.date_bg, WidgetRenderer.dateDial(c, 480, System.currentTimeMillis()));
-                if ((f.equals("scallop") || f.equals("clover")) && Build.VERSION.SDK_INT >= 31) {
+                if (f.equals("scallop") && Build.VERSION.SDK_INT >= 31) {
                     a.setIcon(R.id.analog, "setSecondHand",
                             Icon.createWithBitmap(WidgetRenderer.secondHandWithDate(c, f, 480, System.currentTimeMillis())));
                 }
@@ -72,8 +72,9 @@ final class WidgetUpdater {
         for (Class<?> cls : PROVIDERS) {
             String kind = kindOf(cls.getName());
             for (int id : m.getAppWidgetIds(new ComponentName(c, cls))) {
-                // Analog tự chạy kim nên khỏi vẽ lại, trừ mặt "Ngày", "Vỏ sò", "Cỏ ba lá" cần đổi số ngày
-                if ("analog".equals(kind) && "numbers".equals(WidgetStore.get(c, id, kind).optString("face", "scallop"))) continue;
+                // Analog tự chạy kim nên khỏi vẽ lại, trừ mặt "Ngày" và "Vỏ sò" cần đổi ngày
+                String af = WidgetStore.get(c, id, kind).optString("face", "scallop");
+                if ("analog".equals(kind) && !"date".equals(af) && !"scallop".equals(af)) continue;
                 update(c, m, id, kind);
             }
         }
