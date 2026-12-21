@@ -90,43 +90,25 @@ final class WidgetRenderer {
         return bmp;
     }
 
-    /** Định dạng ngày ngắn gọn cho chữ cong trên mặt đồng hồ Vỏ sò (đủ 6 ngôn ngữ). */
+    /** Định dạng ngày kèm thứ cho chữ cong trên mặt đồng hồ Vỏ sò (đủ 6 ngôn ngữ). */
     private static String shortDate(Context c, Calendar k) {
-        String lang = ClockI18n.resolveLang(c);
-        int d = k.get(Calendar.DAY_OF_MONTH), m = k.get(Calendar.MONTH) + 1;
-        switch (lang) {
-            case "vi": return d + " thg " + m;
-            case "ja":
-            case "zh":
-            case "zh-CN":
-            case "zh-TW": return m + "月" + d + "日";
-            case "ko": return m + "월 " + d + "일";
-            default: {
-                try {
-                    java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("MMM d", java.util.Locale.ENGLISH);
-                    fmt.setTimeZone(k.getTimeZone());
-                    return fmt.format(k.getTime());
-                } catch (Exception e) {
-                    return m + "/" + d;
-                }
-            }
-        }
+        return dateLine(c, k);
     }
 
     /** Vẽ chữ ngày tháng xếp cong (không nền) ở vị trí đối diện kim giây (6 giờ) trên mặt Vỏ sò. */
     private static void drawCurvedDate(Canvas cv, String label, float cx, float cy, float arcR, float textSize, int color) {
         Paint t = text(medium, color);
         t.setTextSize(textSize);
-        t.setLetterSpacing(0.06f);
-        float maxArcLen = (float) (arcR * Math.toRadians(110));
+        t.setLetterSpacing(0.05f);
+        float maxArcLen = (float) (arcR * Math.toRadians(130));
         float w = t.measureText(label);
         if (w > maxArcLen && w > 0) {
             t.setTextSize(textSize * (maxArcLen / w));
         }
         Path arc = new Path();
         RectF oval = new RectF(cx - arcR, cy - arcR, cx + arcR, cy + arcR);
-        // Đi ngược chiều kim đồng hồ từ 150° sang 30° qua 90° (6 giờ) để chữ đọc xuôi từ trái sang phải, đỉnh chữ hướng vào tâm
-        arc.addArc(oval, 150f, -120f);
+        // Đi ngược chiều kim đồng hồ từ 160° sang 20° qua 90° (6 giờ) để chữ đọc xuôi từ trái sang phải, đỉnh chữ hướng vào tâm
+        arc.addArc(oval, 160f, -140f);
         cv.drawTextOnPath(label, arc, 0f, 0f, t);
     }
 
@@ -205,7 +187,9 @@ final class WidgetRenderer {
         switch (lang) {
             case "en": return java.util.Locale.ENGLISH;
             case "ja": return java.util.Locale.JAPANESE;
-            case "zh": return java.util.Locale.SIMPLIFIED_CHINESE;
+            case "zh":
+            case "zh-CN": return java.util.Locale.SIMPLIFIED_CHINESE;
+            case "zh-TW": return java.util.Locale.TRADITIONAL_CHINESE;
             case "ko": return java.util.Locale.KOREAN;
             default: return new java.util.Locale("vi", "VN");
         }
@@ -214,7 +198,9 @@ final class WidgetRenderer {
         switch (ClockI18n.resolveLang(c)) {
             case "en": return new String[]{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
             case "ja": return new String[]{"日", "月", "火", "水", "木", "金", "土"};
-            case "zh": return new String[]{"周日", "周一", "周二", "周三", "周四", "周五", "周六"};
+            case "zh":
+            case "zh-CN": return new String[]{"周日", "周一", "周二", "周三", "周四", "周五", "周六"};
+            case "zh-TW": return new String[]{"週日", "週一", "週二", "週三", "週四", "週五", "週六"};
             case "ko": return new String[]{"일", "월", "화", "수", "목", "금", "토"};
             default: return WD_SHORT;
         }
@@ -223,7 +209,9 @@ final class WidgetRenderer {
         switch (ClockI18n.resolveLang(c)) {
             case "en": return new String[]{"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
             case "ja": return new String[]{"日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"};
-            case "zh": return new String[]{"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"};
+            case "zh":
+            case "zh-CN": return new String[]{"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"};
+            case "zh-TW": return new String[]{"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"};
             case "ko": return new String[]{"일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"};
             default: return WD_FULL;
         }
@@ -239,7 +227,9 @@ final class WidgetRenderer {
             java.text.SimpleDateFormat fmt;
             switch (lang) {
                 case "ja": fmt = new java.text.SimpleDateFormat("M月d日 (E)", java.util.Locale.JAPANESE); break;
-                case "zh": fmt = new java.text.SimpleDateFormat("M月d日 E", java.util.Locale.SIMPLIFIED_CHINESE); break;
+                case "zh":
+                case "zh-CN": fmt = new java.text.SimpleDateFormat("M月d日 E", java.util.Locale.SIMPLIFIED_CHINESE); break;
+                case "zh-TW": fmt = new java.text.SimpleDateFormat("M月d日 E", java.util.Locale.TRADITIONAL_CHINESE); break;
                 case "ko": fmt = new java.text.SimpleDateFormat("M월 d일 (E)", java.util.Locale.KOREAN); break;
                 default: fmt = new java.text.SimpleDateFormat("EEE, MMM d", localeFor(c)); break;
             }
