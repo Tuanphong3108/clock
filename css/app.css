@@ -3020,3 +3020,24 @@ input.bs-tp-box { width: 96px; cursor: text; }
 
 /* Giảm độ trễ cảm ứng: bỏ chờ nhấp đúp, phản hồi nhấn tức thì */
 button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, md-checkbox, .pill-btn { touch-action: manipulation; }
+
+/* Số giờ/phút giống Google Clock: cao hơn, giờ và phút cùng độ đậm, phút canh sát đỉnh giờ */
+.alarm-card .alarm-time .at-h,
+.alarm-card .alarm-time.is-24h .at-h,
+.alarm-card .alarm-time.is-24h .at-m { font-size: clamp(4.8rem, 76cqw, 8.6rem); }
+.alarm-card .alarm-time.is-12h .at-m { font-size: clamp(2.9rem, 42cqw, 4.6rem); }
+.alarm-card.on .alarm-time .at-h,
+.alarm-card.on .alarm-time.is-24h .at-h,
+.alarm-card.on .alarm-time.is-24h .at-m,
+.alarm-card.on .alarm-time.is-12h .at-m {
+  font-weight: 460;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 460;
+  opacity: 1;
+}
+.alarm-card:not(.on) .alarm-time .at-h,
+.alarm-card:not(.on) .alarm-time .at-m {
+  font-weight: 300;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 300;
+}
+.alarm-card .alarm-time.is-12h { gap: 6px; }
+.alarm-card .alarm-time .at-side { padding: 0; }
