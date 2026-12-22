@@ -2648,7 +2648,11 @@
     if ($('#timer-sheet').hidden) $('#timer-input-view').hidden = true;
     $('#timer-running-view').hidden = false;
     if (currentTab === 'timer') $('#fab').hidden = false;
-    $('#timer-running-view').replaceChildren(...timers.map(t => {
+    // Thẻ đang hoạt động (hết giờ đang kêu, rồi đang chạy) lên đầu; tạm dừng xuống dưới. Từ 2 thẻ trở lên thì xếp 2 cột như tab Chuông báo
+    const timerRank = t => (t.expired ? 0 : t.running ? 1 : 2);
+    const shownTimers = timers.map((t, i) => ({ t, i })).sort((a, b) => timerRank(a.t) - timerRank(b.t) || a.i - b.i).map(x => x.t);
+    $('#timer-running-view').classList.toggle('multi', shownTimers.length >= 2);
+    $('#timer-running-view').replaceChildren(...shownTimers.map(t => {
       const card = document.createElement('div');
       card.className = 'timer-card' + (t.expired ? ' expired' : '');
       card.dataset.timerId = String(t.id);

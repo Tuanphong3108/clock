@@ -3066,3 +3066,25 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
 }
+
+/* Hẹn giờ: từ 2 thẻ trở lên xếp 2 cột (thu nhỏ theo bề rộng thẻ) */
+.timer-running-list.multi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.timer-running-list.multi .timer-card {
+  container-type: inline-size;
+  padding: 12px 12px 14px;
+  gap: 10px;
+  border-radius: 28px;
+}
+.timer-running-list.multi .timer-card-head { font-size: 0.85rem; }
+.timer-running-list.multi .timer-label-btn { font-size: 0.88rem; padding: 4px 6px; margin-left: -6px; }
+.timer-running-list.multi .timer-ring,
+.timer-running-list.multi .timer-expired-circle { width: 100%; height: auto; aspect-ratio: 1; max-width: 224px; }
+.timer-running-list.multi .timer-ring-time { font-size: 21cqw; }
+.timer-running-list.multi .timer-ring-time.has-hours { font-size: 15cqw; }
+.timer-running-list.multi .timer-expired-time { font-size: 19cqw; }
+.timer-running-list.multi .timer-expired-time.has-hours { font-size: 13cqw; }
+.timer-running-list.multi .timer-stop-sq { width: 18px; height: 18px; border-radius: 5px; }
+.timer-running-list.multi .timer-card-actions { flex-direction: column; gap: 8px; max-width: none; }
+.timer-running-list.multi .timer-toggle-pill,
+.timer-running-list.multi .timer-add-min { flex: none; width: 100%; height: 44px; font-size: 0.92rem; }
+.timer-running-list.multi .timer-reset-wide { max-width: none; height: 40px; font-size: 0.88rem; }
