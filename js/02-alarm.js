@@ -3211,10 +3211,20 @@
         () => mpPick('mp_liked', likedLabel, { k: 'liked', n: likedLabel, p: likedPaths }),
         { variant: 'pl-liked' })
     ] : []));
+    const formatMpArtist = raw => {
+      const s = String(raw || '').trim();
+      if (!s || /^(unknown artist|chưa biết tác giả|không rõ nghệ sĩ|nghệ sĩ không xác định|アーティスト不明|未知作者|未知艺术家|未知藝術家|未知演出者|알 수 없는 아티스트)$/i.test(s)) {
+        return tr('unknownArtist');
+      }
+      if (/^(various artists?|nhiều nghệ sĩ|オムニバス|様々なアーティスト|さまざまなアーティスト|群星|群星\s*\/\s*合輯|合輯|合集|여러 아티스트|다양한 아티스트)$/i.test(s)) {
+        return tr('variousArtists');
+      }
+      return s;
+    };
     const pls = (lib.playlists || []).filter(p => match(p.n));
-    const als = (lib.albums || []).filter(a => match(a.n, a.a));
+    const als = (lib.albums || []).filter(a => match(a.n, a.a, a.a ? formatMpArtist(a.a) : ''));
     const ars = (lib.artists || []).filter(ar => match(ar.n));
-    const trs = (lib.tracks || []).filter(t => match(t.t, t.a, t.al));
+    const trs = (lib.tracks || []).filter(t => match(t.t, t.a, formatMpArtist(t.a), t.al));
     const plFallback = tr('mpSecPlaylists');
     const alFallback = tr('mpSecAlbums');
     const arFallback = tr('mpArtistFallback');
@@ -3232,7 +3242,8 @@
     $('#mp-al-title').hidden = !als.length;
     $('#mp-al-list').replaceChildren(...als.slice(0, MP_MAX_GROUPS).map(a => {
       const id = 'mp_al_' + mpHash(String(a.id));
-      const sub = `${a.a ? a.a + ' · ' : ''}${tr('mpTrackCount', { n: a.p.length })}`;
+      const artistLabel = a.a ? formatMpArtist(a.a) : '';
+      const sub = `${artistLabel ? artistLabel + ' · ' : ''}${tr('mpTrackCount', { n: a.p.length })}`;
       return mpRow('album', a.n || alFallback, sub, id,
         () => mpPick(id, a.n || alFallback, { k: 'album', n: a.n || '', pl: String(a.id), p: a.p }),
         { coverPath: a.p && a.p[0], variant: 'pl' });
@@ -3248,7 +3259,7 @@
     const shown = trs.slice(0, MP_MAX_ROWS);
     $('#mp-tr-list').replaceChildren(...shown.map(t => {
       const id = 'mp_t_' + mpHash(String(t.p));
-      return mpRow('music_note', t.t, (!t.a || /^unknown artist$/i.test(String(t.a).trim())) ? (window.ClockI18n ? ClockI18n.t('unknownArtist') : 'Chưa biết tác giả') : t.a, id,
+      return mpRow('music_note', t.t, formatMpArtist(t.a), id,
         () => mpPick(id, t.t || trFallback, { k: 't', n: t.t || '', p: [t.p] }),
         { coverPath: t.p });
     }));
