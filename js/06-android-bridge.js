@@ -280,7 +280,7 @@
       else { webVol = v; try { localStorage.setItem('clock-web-vol', String(v)); } catch {} }
     },
     haptic: kind => {
-      if (A && typeof A.haptic === 'function') { try { A.haptic(kind); } catch {} }
+      if (A && typeof A.haptic === 'function') { requestAnimationFrame(() => { try { A.haptic(kind); } catch {} }); }
     },
     isIgnoringBatteryOptimizations: () => (A && typeof A.isIgnoringBatteryOptimizations === 'function') ? !!A.isIgnoringBatteryOptimizations() : false,
     requestIgnoreBatteryOptimizations: () => A && A.requestIgnoreBatteryOptimizations && A.requestIgnoreBatteryOptimizations(),

@@ -2280,9 +2280,21 @@
         return { id: Number(t.id) || (idx + 1), label: String(t.label || defTimerLbl), origMs, totalMs, remMs: Math.max(0, remMs), running: false, expired: false, endAt: 0 };
       });
   }
+  // Ghi dữ liệu / gọi cầu nối native sau khi khung hình đã vẽ xong và gộp nhiều lần gọi thành một, để bấm không bị khựng
+  const deferred = new Map();
+  const afterPaint = (key, fn) => {
+    if (deferred.has(key)) { deferred.set(key, fn); return; }
+    deferred.set(key, fn);
+    requestAnimationFrame(() => setTimeout(() => { const f = deferred.get(key); deferred.delete(key); try { f(); } catch (e) {} }, 0));
+  };
+  const flushDeferred = () => { const all = [...deferred.values()]; deferred.clear(); all.forEach(f => { try { f(); } catch (e) {} }); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushDeferred(); });
+  window.addEventListener('pagehide', flushDeferred);
   function saveTimers() {
-    writeJson(TIMERS_STORAGE_KEY, timers);
-    if (ClockBridge.saveTimersState) ClockBridge.saveTimersState(timers);
+    afterPaint('saveTimers', () => {
+      writeJson(TIMERS_STORAGE_KEY, timers);
+      if (ClockBridge.saveTimersState) ClockBridge.saveTimersState(timers);
+    });
   }
   function loadTimers() {
     return normalizeTimers(readJson(TIMERS_STORAGE_KEY, []));
@@ -2324,7 +2336,8 @@
     return t.remMs > 0 && t.remMs !== t.origMs;
   }
 
-  function syncTimerLiveNotif() {
+  function syncTimerLiveNotif() { afterPaint('syncTimerNotif', syncTimerLiveNotifNow); }
+  function syncTimerLiveNotifNow() {
     const active = timers
       .filter(isTimerActiveForLive)
       .sort((a, b) => (Number(b.running) - Number(a.running)) || ((a.endAt || 0) - (b.endAt || 0)));
@@ -2864,9 +2877,11 @@
     }
   });
   function saveStopwatch() {
-    const st = { running: !!swRunning, startAt: swStartAt || 0, elapsed: Math.max(0, swElapsed || 0), laps: swLaps };
-    writeJson(STOPWATCH_STORAGE_KEY, st);
-    if (ClockBridge.saveStopwatchState) ClockBridge.saveStopwatchState(st);
+    const st = { running: !!swRunning, startAt: swStartAt || 0, elapsed: Math.max(0, swElapsed || 0), laps: swLaps.slice() };
+    afterPaint('saveSw', () => {
+      writeJson(STOPWATCH_STORAGE_KEY, st);
+      if (ClockBridge.saveStopwatchState) ClockBridge.saveStopwatchState(st);
+    });
   }
   function applyStopwatchState(st) {
     if (!st || typeof st !== 'object') return;
@@ -2905,13 +2920,12 @@
     return `${pad(m)}:${pad(s)}.${pad(cs)}`;
   };
   function syncSwLiveNotif() {
-    if (swRunning) {
-      ClockBridge.updateStopwatchNotification(true, Date.now() - swElapsed, swElapsed);
-    } else if (swElapsed > 0) {
-      ClockBridge.updateStopwatchNotification(false, 0, swElapsed);
-    } else {
-      ClockBridge.cancelStopwatchNotification();
-    }
+    const run = swRunning, el = swElapsed, now = Date.now();
+    afterPaint('syncSwNotif', () => {
+      if (run) ClockBridge.updateStopwatchNotification(true, now - el, el);
+      else if (el > 0) ClockBridge.updateStopwatchNotification(false, 0, el);
+      else ClockBridge.cancelStopwatchNotification();
+    });
   }
   function renderSwControls() {
     const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
@@ -2950,10 +2964,11 @@
       swStartAt = Date.now();
       swRunning = true;
     }
-    saveStopwatch();
     renderSwControls();
-    syncSwLiveNotif();
     ensureSwLoop();
+    saveStopwatch();
+    syncSwLiveNotif();
+    afterPaint('hapticSw', () => ClockBridge.haptic('tick'));
   }
   function swReset() {
     swRunning = false; swStartAt = 0; swElapsed = 0; swLaps = [];
@@ -2964,7 +2979,7 @@
     renderLaps();
     syncSwLiveNotif();
   }
-  $('#sw-main-btn').onclick = () => { ClockBridge.haptic('tick'); swToggle(); };
+  $('#sw-main-btn').onclick = () => { swToggle(); };
   $('#sw-reset-btn').onclick = swReset;
   window.__onLiveStopwatch = op => {
     if (op === 'toggle') swToggle();
