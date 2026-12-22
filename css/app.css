@@ -3147,3 +3147,12 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
   transition: max-width 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
 }
 .nav-fab-dock .nav-item .material-symbols-rounded { transition: font-variation-settings 0.2s var(--m3e-default-effects); }
+
+/* Thanh tab: giảm chi phí vẽ mỗi khung hình khi đổi kích thước (bóng đổ lớn, cắt chữ "…", lớp riêng) */
+.nav-fab-dock .bottom-nav {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  will-change: contents;
+  transform: translateZ(0);
+}
+.nav-fab-dock .nav-label { text-overflow: clip; will-change: max-width, opacity; }
+.nav-fab-dock .nav-item { will-change: padding; }
