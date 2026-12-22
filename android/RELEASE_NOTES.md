@@ -1,2 +1,2 @@
-- Sửa animation cuộn số khi bấm **Báo lại** trên `alarm.html`: hàng giờ và hàng chục phút giờ cuộn đồng bộ ngay trong bước chuyển `9 → 0` (tránh tình trạng `08:59` nhảy sang `08:50` rồi mới nhích lên `09:00`).
+- `timer.html` (hết giờ hẹn): bấm **dừng** thì toàn bộ UI fade-out rồi mới ẩn; bấm **+1:00** thì UI fade-out trừ đồng hồ, đồng hồ trượt về giữa, số cuộn lên thành `01:00`, đếm ngược 2 giây rồi ẩn.
 - Đã kiểm tra trên code, chưa test trên máy thật.

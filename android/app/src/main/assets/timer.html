@@ -325,6 +325,24 @@
     }
     #overtime { font-size: clamp(2.8rem, 7vw, 4rem); }
   }
+
+  /* Thoát: fade-out UI + cuộn số */
+  @keyframes leave-fade { to { opacity: 0; } }
+  body.out-all header, body.out-all .stop-wrap, body.out-all .bottom-stack, body.out-all #cover-bg,
+  body.out-add header, body.out-add .bottom-stack,
+  body.out-add .pulse-ring, body.out-add .btn-bg, body.out-add .stop-square, body.out-add .stop-hint {
+    animation: leave-fade 0.38s var(--m3e-default-effects) forwards !important;
+  }
+  body.out-add #stop, body.out-all #stop, body.out-add #add, body.out-all #add { pointer-events: none; }
+  #overtime { transition: color 0.38s var(--m3e-default-effects), transform 0.5s var(--m3e-default-spatial); }
+  body.out-add #overtime { color: var(--md-sys-color-on-surface); }
+  #overtime.rolling { display: inline-flex; justify-content: center; transition: transform 0.5s var(--m3e-default-spatial); }
+  .slot { display: inline-block; height: 1.1em; line-height: 1.1em; overflow: hidden; vertical-align: top; }
+  .slot > .col { display: flex; flex-direction: column; transition: transform var(--roll, 0.7s) var(--m3e-default-spatial); }
+  .slot > .col > span { display: block; height: 1.1em; line-height: 1.1em; text-align: center; }
+  .slot.static { transition: none; }
+  .slot.sep > .col > span, .slot.neg > .col > span { min-width: 0.4em; }
+  .slot.num > .col > span { min-width: 0.62em; }
   @media (prefers-reduced-motion: reduce) {
     body::before, .pulse-ring, .circle-btn .btn-bg, header, .stop-wrap, #add { animation: none; }
   }
@@ -529,9 +547,65 @@
         '-' + (h > 0 ? h + ':' : '') + pad(m) + ':' + pad(s);
     };
     tick();
-    setInterval(tick, 250);
-    stopBtn.onclick = () => window.Ring?.stop();
-    document.getElementById('add').onclick = () => window.Ring?.addMinute();
+    const tickTimer = setInterval(tick, 250);
+
+    let leaving = false;
+    const finishLater = ms => setTimeout(() => (window.Ring?.finishNow ? window.Ring.finishNow() : null), ms);
+    const ovEl = document.getElementById('overtime');
+    const slotKind = ch => ch === ':' ? 'sep' : ch === '-' ? 'neg' : 'num';
+    let curStr = '';
+    // Cuộn từng ký tự từ chuỗi hiện tại sang chuỗi mới (cuộn lên), căn phải
+    const rollTo = (next, dur) => {
+      const prev = curStr;
+      const n = Math.max(prev.length, next.length);
+      ovEl.classList.add('rolling');
+      ovEl.textContent = '';
+      for (let i = 0; i < n; i++) {
+        const a = prev[prev.length - n + i] || '';
+        const b = next[next.length - n + i] || '';
+        const slot = document.createElement('span');
+        slot.className = 'slot ' + slotKind(b || a);
+        const col = document.createElement('span');
+        col.className = 'col';
+        col.style.setProperty('--roll', dur + 'ms');
+        const sa = document.createElement('span'); sa.textContent = a;
+        col.appendChild(sa);
+        if (a !== b) {
+          const sb = document.createElement('span'); sb.textContent = b;
+          col.appendChild(sb);
+        }
+        slot.appendChild(col);
+        ovEl.appendChild(slot);
+        if (a !== b) {
+          requestAnimationFrame(() => requestAnimationFrame(() => { col.style.transform = 'translateY(-1.1em)'; }));
+        }
+      }
+      curStr = next;
+    };
+    // Dừng: fade-out toàn bộ UI rồi ẩn
+    const doStop = () => {
+      if (leaving) return; leaving = true;
+      document.body.classList.add('out-all');
+      window.Ring?.stopKeep ? window.Ring.stopKeep() : window.Ring?.stop();
+      finishLater(480);
+    };
+    // +1:00: fade-out UI trừ đồng hồ, cuộn thành 01:00, đếm ngược 2s rồi ẩn
+    const doAdd = () => {
+      if (leaving) return; leaving = true;
+      curStr = ovEl.textContent;
+      document.body.classList.add('out-add');
+      if (window.Ring?.addMinuteKeep) window.Ring.addMinuteKeep(); else window.Ring?.addMinute();
+      clearInterval(tickTimer);
+      const b = ovEl.getBoundingClientRect();
+      const dy = innerHeight / 2 - (b.top + b.height / 2);
+      ovEl.style.transform = 'translateY(' + Math.round(dy) + 'px)';
+      setTimeout(() => rollTo('01:00', 800), 250);
+      setTimeout(() => rollTo('00:59', 600), 1350);
+      setTimeout(() => rollTo('00:58', 600), 2350);
+      finishLater(3400);
+    };
+    stopBtn.onclick = doStop;
+    document.getElementById('add').onclick = doAdd;
     let coverReqId = 0;
     window.__setNowPlaying = info => {
       const np = document.getElementById('np');
