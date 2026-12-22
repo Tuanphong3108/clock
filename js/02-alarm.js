@@ -2654,7 +2654,7 @@
     $('#timer-running-view').classList.toggle('multi', shownTimers.length >= 2);
     $('#timer-running-view').replaceChildren(...shownTimers.map(t => {
       const card = document.createElement('div');
-      card.className = 'timer-card' + (t.expired ? ' expired' : '');
+      card.className = 'timer-card' + (t.expired ? ' expired' : '') + (t.running && !t.expired ? ' run' : '');
       card.dataset.timerId = String(t.id);
       const head = document.createElement('div');
       head.className = 'timer-card-head';

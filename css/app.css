@@ -3088,3 +3088,17 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
 .timer-running-list.multi .timer-toggle-pill,
 .timer-running-list.multi .timer-add-min { flex: none; width: 100%; height: 44px; font-size: 0.92rem; }
 .timer-running-list.multi .timer-reset-wide { max-width: none; height: 40px; font-size: 0.88rem; }
+
+/* 2 cột: thẻ đang chạy hiện số kéo dãn dọc (giống thẻ báo thức), thẻ tạm dừng giữ vòng sóng */
+.timer-running-list.multi .timer-card.run .timer-ring { aspect-ratio: auto; height: 62cqw; max-width: none; }
+.timer-running-list.multi .timer-card.run .timer-ring svg { display: none; }
+.timer-running-list.multi .timer-card.run .timer-ring-time {
+  font-size: 27cqw;
+  font-weight: 460;
+  font-variation-settings: "ROND" 100, "wdth" 75, "wght" 460;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transform: scaleY(2.15);
+  transform-origin: center;
+}
+.timer-running-list.multi .timer-card.run .timer-ring-time.has-hours { font-size: 17cqw; }
