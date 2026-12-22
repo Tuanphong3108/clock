@@ -828,6 +828,13 @@
         const ap = document.createElement('span'); ap.className = 'at-ampm'; ap.textContent = ampmLab()[a.hour >= 12 ? 1 : 0];
         side.append(mEl, ap);
         tm.append(hEl, side);
+        // Số phút dãn dọc xuống sát nhãn AM/PM (như Google Clock)
+        const stretchM = () => {
+          mEl.style.transform = '';
+          const room = hEl.offsetHeight - ap.offsetHeight - 6, nat = mEl.offsetHeight;
+          if (room > 0 && nat > 0) mEl.style.transform = 'scaleY(' + Math.max(1, Math.min(2, room / nat)).toFixed(3) + ')';
+        };
+        requestAnimationFrame(() => { stretchM(); if (window.ResizeObserver) new ResizeObserver(stretchM).observe(tm); });
       }
       openBtn.append(tm);
       let lpTimer = 0, lpMoved = false, lpFired = false, lpX = 0, lpY = 0;

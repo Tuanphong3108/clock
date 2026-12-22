@@ -3041,3 +3041,7 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
 }
 .alarm-card .alarm-time.is-12h { gap: 6px; }
 .alarm-card .alarm-time .at-side { padding: 0; }
+
+.alarm-card .alarm-time.is-12h .at-m { transform-origin: top center; }
+.alarm-card .alarm-time.is-12h .at-side { justify-content: flex-start; align-items: center; gap: 0; }
+.alarm-card .alarm-time.is-12h .at-ampm { margin-top: auto; }
