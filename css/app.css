@@ -3115,3 +3115,18 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
 }
 .timer-running-list.multi .timer-card:not(.expired):not(.run) .timer-ring-time { opacity: 0.6; }
 .timer-running-list.multi .timer-card:not(.expired) .timer-ring-time.has-hours { font-size: 40cqw; }
+
+/* 2 cột: tên hẹn giờ nhỏ hơn, tối đa 2 dòng */
+.timer-running-list.multi .timer-label-btn {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+}
+.timer-running-list.multi .timer-label-btn { padding: 0 6px; max-height: 2.4em; }
