@@ -202,7 +202,9 @@ public class RingService extends Service {
                     p.prepare();
                     startWithFade(p, fadeInSec);
                     player = p;
-                    emitNowPlaying(false, customSoundName(soundId), "", "");
+                    SoundMeta.Meta cm = SoundMeta.read(this, soundId);
+                    emitNowPlaying(false, SoundMeta.title(this, soundId, cm, customSoundName(soundId)),
+                            SoundMeta.artistOrUnknown(this, cm.artist), "", cm.hasCover ? soundId : null);
                     return;
                 } catch (Exception e) { p.release(); }
             }
@@ -218,7 +220,7 @@ public class RingService extends Service {
                 p.prepare();
                 startWithFade(p, fadeInSec);
                 player = p;
-                emitNowPlaying(false, stockSoundName(soundId), "", "");
+                emitNowPlaying(false, stockSoundName(soundId), "", "", SoundMeta.hasStockCover(this, soundId) ? soundId : null);
                 return;
             } catch (Exception e) { p.release(); }
         }
@@ -262,7 +264,9 @@ public class RingService extends Service {
                         if (t != null && !t.trim().isEmpty()) title = t.trim();
                     }
                 } catch (Exception ignored) {}
-                emitNowPlaying(false, title, "", "");
+                SoundMeta.Meta dm = SoundMeta.read(this, "default");
+                if (!dm.title.isEmpty()) title = dm.title;
+                emitNowPlaying(false, title, SoundMeta.artistOrUnknown(this, dm.artist), "", dm.hasCover ? "default" : null);
                 return;
             } catch (Exception e) { p.release(); }
         }
@@ -277,7 +281,7 @@ public class RingService extends Service {
             p.prepare();
             startWithFade(p, fadeInSec);
             if (!adoptPlayer(p)) return;
-            emitNowPlaying(false, stockSoundName(fallbackId), "", "");
+            emitNowPlaying(false, stockSoundName(fallbackId), "", "", SoundMeta.hasStockCover(this, fallbackId) ? fallbackId : null);
         } catch (Exception e) { p.release(); }
     }
 
@@ -320,12 +324,17 @@ public class RingService extends Service {
     }
 
     private void emitNowPlaying(boolean isMp, String title, String artist, String coverPath) {
+        emitNowPlaying(isMp, title, artist, coverPath, null);
+    }
+
+    private void emitNowPlaying(boolean isMp, String title, String artist, String coverPath, String coverSoundId) {
         try {
             JSONObject o = new JSONObject();
             o.put("isMp", isMp);
             o.put("title", title == null ? "" : title);
             o.put("artist", artist == null ? "" : artist);
             o.put("coverPath", coverPath == null ? "" : coverPath);
+            o.put("coverUrl", coverSoundId == null ? "" : "https://clock-ring.local/__cover/?s=" + android.net.Uri.encode(coverSoundId));
             lastNowPlaying = o;
             sendBroadcast(new Intent(NOW_PLAYING).setPackage(getPackageName()));
         } catch (Exception ignored) {}
@@ -512,7 +521,7 @@ public class RingService extends Service {
                     int dot = fname.lastIndexOf('.');
                     title = dot > 0 ? fname.substring(0, dot) : fname;
                 }
-                emitNowPlaying(true, title, artist, path);
+                emitNowPlaying(true, title, SoundMeta.artistOrUnknown(this, artist), path, null);
                 if (old != null) { try { old.release(); } catch (Exception ignored) {} }
                 return true;
             } catch (Exception e) {

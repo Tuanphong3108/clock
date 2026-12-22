@@ -87,6 +87,18 @@ public class MainActivity extends Activity {
                     return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null,
                             new java.io.ByteArrayInputStream(new byte[0]));
                 }
+                if (u != null && "appassets.androidplatform.net".equals(u.getHost()) && "/__sndcover/".equals(u.getPath())) {
+                    String sid = u.getQueryParameter("s");
+                    java.io.InputStream in = SoundMeta.openCover(MainActivity.this, sid);
+                    if (in != null) {
+                        java.util.Map<String, String> headers = new java.util.HashMap<>();
+                        headers.put("Cache-Control", "no-store");
+                        headers.put("Access-Control-Allow-Origin", "*");
+                        return new WebResourceResponse("image/jpeg", null, 200, "OK", headers, in);
+                    }
+                    return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null,
+                            new java.io.ByteArrayInputStream(new byte[0]));
+                }
                 return loader.shouldInterceptRequest(u);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -592,7 +604,32 @@ public class MainActivity extends Activity {
             return o == null ? "" : o.optString("n", "").trim();
         }
         @JavascriptInterface public String listCustomAudios() {
-            return AlarmScheduler.getCustomSounds(MainActivity.this).toString();
+            JSONArray list = AlarmScheduler.getCustomSounds(MainActivity.this);
+            JSONArray out = new JSONArray();
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject o = list.optJSONObject(i);
+                if (o == null) continue;
+                try {
+                    JSONObject c = new JSONObject(o.toString());
+                    SoundMeta.Meta m = SoundMeta.read(MainActivity.this, o.optString("id"));
+                    if (!m.title.isEmpty()) c.put("t", m.title);
+                    if (!m.artist.isEmpty()) c.put("a", m.artist);
+                    c.put("cv", m.hasCover);
+                    out.put(c);
+                } catch (Exception e) { out.put(o); }
+            }
+            return out.toString();
+        }
+        /** Metadata của âm thanh mặc định hệ thống: {t: tên bài, a: tác giả, cv: có ảnh bìa}. */
+        @JavascriptInterface public String getDefaultSoundMeta() {
+            try {
+                SoundMeta.Meta m = SoundMeta.read(MainActivity.this, "default");
+                JSONObject o = new JSONObject();
+                o.put("t", m.title);
+                o.put("a", m.artist);
+                o.put("cv", m.hasCover);
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
         }
         @JavascriptInterface public void deleteCustomAudio(String id) {
             if (id == null || id.isEmpty()) return;

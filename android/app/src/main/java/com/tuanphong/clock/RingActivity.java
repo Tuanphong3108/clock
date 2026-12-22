@@ -55,6 +55,16 @@ public class RingActivity extends Activity {
                 @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                     android.net.Uri u = r.getUrl();
                     if (u != null && "clock-ring.local".equals(u.getHost()) && "/__cover/".equals(u.getPath())) {
+                        String sid = u.getQueryParameter("s");
+                        if (sid != null && !sid.isEmpty()) {
+                            java.io.InputStream in = SoundMeta.openCover(RingActivity.this, sid);
+                            if (in != null) {
+                                java.util.Map<String, String> headers = new java.util.HashMap<>();
+                                headers.put("Cache-Control", "no-store");
+                                headers.put("Access-Control-Allow-Origin", "*");
+                                return new WebResourceResponse("image/jpeg", null, 200, "OK", headers, in);
+                            }
+                        }
                         String path = u.getQueryParameter("p");
                         if (path != null && !path.isEmpty()) {
                             ParcelFileDescriptor pfd = MediaLink.openCover(RingActivity.this, path);

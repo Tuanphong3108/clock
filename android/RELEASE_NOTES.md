@@ -1,2 +1,4 @@
-- `timer.html` (hết giờ hẹn): bấm **dừng** thì toàn bộ UI fade-out rồi mới ẩn; bấm **+1:00** thì UI fade-out trừ đồng hồ, đồng hồ trượt về giữa, số cuộn lên thành `01:00`, đếm ngược 2 giây rồi ẩn.
-- Đã kiểm tra trên code, chưa test trên máy thật.
+- Âm thanh có sẵn (Erika, Bình minh, Chuông gió, ...) đều có ảnh cover, hiện ở màn hình chuông và trong danh sách chọn âm thanh.
+- Âm thanh mặc định và tệp thêm từ ngoài: đọc metadata cơ bản (ảnh cover, tên bài — không có thì dùng tên tệp, tác giả — không có thì "Chưa biết tác giả" theo ngôn ngữ app).
+- Bài từ Media Player không có tác giả giờ hiện theo ngôn ngữ của Clock (6 ngôn ngữ).
+- Chưa test trên máy thật.

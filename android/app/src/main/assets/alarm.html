@@ -740,11 +740,12 @@
       const artist = info && typeof info.artist === 'string' ? info.artist.trim() : '';
       const isMp = !!(info && info.isMp);
       const coverPath = info && typeof info.coverPath === 'string' ? info.coverPath : '';
+      const coverUrl = info && typeof info.coverUrl === 'string' ? info.coverUrl : '';
       if (!title) {
         np.hidden = true;
       } else {
         npTitle.textContent = title;
-        if (isMp && artist) {
+        if (artist) {
           npArtist.textContent = artist;
           npArtist.hidden = false;
         } else {
@@ -754,8 +755,8 @@
         np.hidden = false;
       }
       const reqId = ++coverReqId;
-      if (isMp && coverPath) {
-        const url = 'https://clock-ring.local/__cover/?p=' + encodeURIComponent(coverPath);
+      if (coverUrl || (isMp && coverPath)) {
+        const url = coverUrl || ('https://clock-ring.local/__cover/?p=' + encodeURIComponent(coverPath));
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {

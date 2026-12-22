@@ -316,7 +316,7 @@
       return 'Media Player';
     }
     const c = customSounds.find(x => x.id === id);
-    if (c) return c.name;
+    if (c) return c.t || c.name;
     const d = [...DEVICE_SOUNDS, ...STOCK_SOUNDS.alarm, ...STOCK_SOUNDS.timer].find(x => x.id === id);
     return d ? soundItemLabel(d) : defaultSoundDisplayName(kind);
   };
@@ -3211,7 +3211,7 @@
     const shown = trs.slice(0, MP_MAX_ROWS);
     $('#mp-tr-list').replaceChildren(...shown.map(t => {
       const id = 'mp_t_' + mpHash(String(t.p));
-      return mpRow('music_note', t.t, t.a, id,
+      return mpRow('music_note', t.t, (!t.a || /^unknown artist$/i.test(String(t.a).trim())) ? (window.ClockI18n ? ClockI18n.t('unknownArtist') : 'Chưa biết tác giả') : t.a, id,
         () => mpPick(id, t.t || trFallback, { k: 't', n: t.t || '', p: [t.p] }),
         { coverPath: t.p });
     }));
@@ -3267,16 +3267,41 @@
       const nativeList = ClockBridge.listCustomAudios();
       if (Array.isArray(nativeList)) customSounds = nativeList;
     }
-    const mkRow = (id, name, isCustom) => {
+    const unkArtist = () => (window.ClockI18n ? ClockI18n.t('unknownArtist') : 'Chưa biết tác giả');
+    const mkRow = (id, name, isCustom, extra = {}) => {
       const row = document.createElement('div');
       row.className = 'sound-row' + (id === soundPickCurrent ? ' selected' : '');
       row.style.cursor = 'pointer';
       const ico = document.createElement('span');
       ico.className = 'sound-ico';
-      ico.innerHTML = `<span class="material-symbols-rounded">${id === 'silent' ? 'notifications_off' : (isCustom ? 'music_note' : 'notifications_active')}</span>`;
+      const fallbackIco = () => {
+        ico.classList.remove('mp-art');
+        ico.innerHTML = `<span class="material-symbols-rounded">${id === 'silent' ? 'notifications_off' : (isCustom ? 'music_note' : 'notifications_active')}</span>`;
+      };
+      fallbackIco();
+      if (extra.cover && ClockBridge.isAndroid && ClockBridge.sndCoverUrl) {
+        ico.classList.add('mp-art');
+        const img = document.createElement('img');
+        img.className = 'mp-cover';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = '';
+        img.onerror = fallbackIco;
+        img.src = ClockBridge.sndCoverUrl(id);
+        ico.replaceChildren(img);
+      }
       const label = document.createElement('span');
       label.className = 'sound-name';
-      label.textContent = name;
+      if (extra.sub) {
+        const t = document.createElement('span');
+        t.textContent = name;
+        const sm = document.createElement('small');
+        sm.className = 'sound-sub';
+        sm.textContent = extra.sub;
+        label.append(t, sm);
+      } else {
+        label.textContent = name;
+      }
       row.append(ico, label);
       if (id === soundPickCurrent) {
         const chk = document.createElement('span');
@@ -3331,8 +3356,14 @@
       ...s,
       name: s.id === 'default' ? defaultSoundDisplayName(soundPickKind) : soundItemLabel(s),
     }));
-    $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.name, true)));
-    $('#sound-device-list').replaceChildren(...devList.map(s => mkRow(s.id, s.name, false)));
+    const defMeta = ClockBridge.getDefaultSoundMeta();
+    $('#sound-custom-list').replaceChildren(...customSounds.map(s => mkRow(s.id, s.t || s.name, true,
+      ClockBridge.isAndroid ? { cover: !!s.cv, sub: s.a || unkArtist() } : {})));
+    $('#sound-device-list').replaceChildren(...devList.map(s => {
+      if (s.id === 'default') return mkRow(s.id, s.name, false, defMeta ? { cover: !!defMeta.cv, sub: defMeta.a || unkArtist() } : {});
+      if (/^stock_/.test(s.id) && ClockBridge.isAndroid) return mkRow(s.id, s.name, false, { cover: true });
+      return mkRow(s.id, s.name, false);
+    }));
   }
   $('#sound-back').onclick = closeSoundPicker;
   function pickLocalSoundFile() {

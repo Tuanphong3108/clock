@@ -124,6 +124,7 @@ final class ClockI18n {
             case "missed_title": return "Đã bỏ qua chuông báo";
             case "missed_body": return "Đã bỏ qua chuông báo do kêu quá %d phút";
             case "silent": return "Im lặng";
+            case "unknown_artist": return "Chưa biết tác giả";
             default: return k;
         }
     }
@@ -153,6 +154,7 @@ final class ClockI18n {
             case "missed_title": return "Missed alarm";
             case "missed_body": return "Alarm dismissed after ringing for %d min";
             case "silent": return "Silent";
+            case "unknown_artist": return "Unknown artist";
             default: return k;
         }
     }
@@ -182,6 +184,7 @@ final class ClockI18n {
             case "missed_title": return "不在アラーム";
             case "missed_body": return "%d 分間鳴ったためアラームを停止しました";
             case "silent": return "サイレント";
+            case "unknown_artist": return "アーティスト不明";
             default: return k;
         }
     }
@@ -211,6 +214,7 @@ final class ClockI18n {
             case "missed_title": return "错过的闹钟";
             case "missed_body": return "闹钟响铃超过 %d 分钟已自动停止";
             case "silent": return "静音";
+            case "unknown_artist": return "未知作者";
             default: return k;
         }
     }
@@ -240,6 +244,7 @@ final class ClockI18n {
             case "missed_title": return "錯過的鬧鐘";
             case "missed_body": return "鬧鐘響鈴超過 %d 分鐘已自動停止";
             case "silent": return "靜音";
+            case "unknown_artist": return "未知作者";
             default: return k;
         }
     }
@@ -269,6 +274,7 @@ final class ClockI18n {
             case "missed_title": return "놓친 알람";
             case "missed_body": return "알람이 %d분 동안 울려 자동 중지되었습니다";
             case "silent": return "무음";
+            case "unknown_artist": return "알 수 없는 아티스트";
             default: return k;
         }
     }

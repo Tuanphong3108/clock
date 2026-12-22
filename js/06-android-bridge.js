@@ -187,6 +187,13 @@
       }
       return '';
     },
+    sndCoverUrl: id => id ? 'https://appassets.androidplatform.net/__sndcover/?s=' + encodeURIComponent(String(id)) : '',
+    getDefaultSoundMeta: () => {
+      if (A && typeof A.getDefaultSoundMeta === 'function') {
+        try { return JSON.parse(A.getDefaultSoundMeta()); } catch {}
+      }
+      return null;
+    },
     previewCustomAudio: id => {
       if (A && typeof A.previewCustomAudio === 'function') { try { A.previewCustomAudio(String(id)); return true; } catch {} }
       return false;
