@@ -1,2 +1,4 @@
-- `timer.html`: sau khi bấm +1:00, số đếm 01:00 → 00:56 vẫn cuộn tiếp trong lúc mờ dần rồi mới ẩn hẳn.
-- Chưa test trên máy thật.
+- Sửa lỗi hiển thị sai tên bài/tác giả/ảnh bìa trên cả màn hình **báo thức** (`alarm.html`) và **hẹn giờ** (`timer.html`) khi phát nhạc từ Media Player:
+  - Đọc metadata (`Title`, `Artist`, ảnh bìa nhúng) trực tiếp từ `FileDescriptor` của đúng bài đang phát qua `SoundMeta.readFd()`, chỉ fallback về cache thư viện Media Player / tên tệp khi thẻ trống.
+  - Xoá `lastNowPlaying` cũ khi bắt đầu lượt đổ chuông mới để không bị dính thông tin bài trước.
+- Đã kiểm tra trên code, chưa test trên máy thật.
