@@ -2565,6 +2565,7 @@
       }
       if (t.running) {
         t.remMs = t.endAt - nowMs;
+        if (card) setTimerFrame(card.querySelector('.timer-frame'), t.remMs / Math.max(1, t.totalMs));
         if (t.remMs <= 0) {
           t.running = false;
           t.expired = true;
@@ -2635,6 +2636,14 @@
     if (hh > 0) return `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
     if (mm > 0) return `${pad(mm)}:${pad(ss)}`;
     return String(ss);
+  }
+
+  function setTimerFrame(svg, frac) {
+    const fg = svg && svg.querySelector('.timer-frame-fg');
+    if (!fg) return;
+    const f = Math.max(0, Math.min(1, frac));
+    fg.style.strokeDasharray = `${f.toFixed(4)} 1`;
+    fg.style.visibility = f <= 0.001 ? 'hidden' : 'visible';
   }
 
   function renderTimers() {
@@ -2769,7 +2778,13 @@
         renderTimers();
         syncTimerLiveNotif();
       };
-      card.append(head, ring, acts, rst);
+      // Viền tiến độ quanh khung thẻ (chỉ hiện khi xếp 2 cột)
+      const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      frame.setAttribute('class', 'timer-frame');
+      frame.setAttribute('aria-hidden', 'true');
+      frame.innerHTML = '<rect class="timer-frame-bg" pathLength="1"/><rect class="timer-frame-fg" pathLength="1"/>';
+      setTimerFrame(frame, frac);
+      card.append(frame, head, ring, acts, rst);
       return card;
     }));
     ensureWavyLoop();

@@ -3089,10 +3089,22 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
 .timer-running-list.multi .timer-add-min { flex: none; width: 100%; height: 44px; font-size: 0.92rem; }
 .timer-running-list.multi .timer-reset-wide { max-width: none; height: 40px; font-size: 0.88rem; }
 
-/* 2 cột: thẻ đang chạy hiện số cao bằng trục độ rộng (wdth) của Google Sans Flex, giống thẻ báo thức; thẻ tạm dừng giữ vòng sóng */
-.timer-running-list.multi .timer-card.run .timer-ring { aspect-ratio: auto; height: 58cqw; max-width: none; }
-.timer-running-list.multi .timer-card.run .timer-ring svg { display: none; }
-.timer-running-list.multi .timer-card.run .timer-ring-time {
+/* 2 cột: tiến độ chạy quanh khung thẻ, số cao bằng trục độ rộng (wdth) của Google Sans Flex ở giữa */
+.timer-card { position: relative; }
+.timer-frame { display: none; }
+.timer-running-list.multi .timer-card:not(.expired) .timer-frame {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
+}
+.timer-frame rect {
+  x: 3px; y: 3px; width: calc(100% - 6px); height: calc(100% - 6px); rx: 25px; ry: 25px;
+  fill: none; stroke-width: 6px; stroke-linecap: round;
+}
+.timer-frame-bg { stroke: var(--md-sys-color-surface-high); }
+.timer-frame-fg { stroke: var(--md-sys-color-primary); stroke-dasharray: 1 1; }
+.timer-running-list.multi .timer-card:not(.expired) { border-color: transparent; }
+.timer-running-list.multi .timer-card:not(.expired) .timer-ring { aspect-ratio: auto; height: 58cqw; max-width: none; }
+.timer-running-list.multi .timer-card:not(.expired) .timer-ring svg { display: none; }
+.timer-running-list.multi .timer-card:not(.expired) .timer-ring-time {
   font-size: 64cqw;
   font-weight: 460;
   font-variation-settings: "ROND" 100, "wdth" 25, "wght" 460;
@@ -3101,4 +3113,5 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.timer-running-list.multi .timer-card.run .timer-ring-time.has-hours { font-size: 40cqw; }
+.timer-running-list.multi .timer-card:not(.expired):not(.run) .timer-ring-time { opacity: 0.6; }
+.timer-running-list.multi .timer-card:not(.expired) .timer-ring-time.has-hours { font-size: 40cqw; }
