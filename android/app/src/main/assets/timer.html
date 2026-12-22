@@ -602,7 +602,10 @@
       setTimeout(() => rollTo('01:00', 800), 250);
       setTimeout(() => rollTo('00:59', 600), 1350);
       setTimeout(() => rollTo('00:58', 600), 2350);
-      finishLater(3400);
+      // Số vẫn cuộn tiếp trong lúc mờ dần cho đến khi ẩn hẳn
+      setTimeout(() => { ovEl.style.transition = 'opacity 1.5s ease, color 0.38s'; ovEl.style.opacity = '0'; rollTo('00:57', 600); }, 3350);
+      setTimeout(() => rollTo('00:56', 600), 4350);
+      finishLater(4950);
     };
     stopBtn.onclick = doStop;
     document.getElementById('add').onclick = doAdd;

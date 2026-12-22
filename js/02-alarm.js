@@ -2661,6 +2661,9 @@
     const timerRank = t => (t.expired ? 0 : t.running ? 1 : 2);
     const shownTimers = timers.map((t, i) => ({ t, i })).sort((a, b) => timerRank(a.t) - timerRank(b.t) || a.i - b.i).map(x => x.t);
     $('#timer-running-view').classList.toggle('multi', shownTimers.length >= 2);
+    // FLIP: nhớ vị trí cũ của từng thẻ để trượt sang vị trí mới khi đổi thứ tự
+    const oldRects = new Map();
+    document.querySelectorAll('#timer-running-view .timer-card').forEach(el => oldRects.set(el.dataset.timerId, el.getBoundingClientRect()));
     $('#timer-running-view').replaceChildren(...shownTimers.map(t => {
       const card = document.createElement('div');
       card.className = 'timer-card' + (t.expired ? ' expired' : '') + (t.running && !t.expired ? ' run' : '');
@@ -2787,6 +2790,18 @@
       card.append(frame, head, ring, acts, rst);
       return card;
     }));
+    if (oldRects.size && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('#timer-running-view .timer-card').forEach(el => {
+        const o = oldRects.get(el.dataset.timerId);
+        if (!o) return;
+        const n = el.getBoundingClientRect();
+        const dx = o.left - n.left, dy = o.top - n.top;
+        if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+        el.style.zIndex = '1';
+        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+          { duration: 420, easing: 'cubic-bezier(0.2, 0, 0, 1)' }).onfinish = () => { el.style.zIndex = ''; };
+      });
+    }
     ensureWavyLoop();
   }
 

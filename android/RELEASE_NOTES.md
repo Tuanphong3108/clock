@@ -1,4 +1,2 @@
-- Bấm thông báo giờ mở đúng tab: chuông báo sắp tới / hoãn / bỏ lỡ → tab Chuông báo; hẹn giờ đang chạy → tab Hẹn giờ; bấm giờ đang chạy → tab Bấm giờ.
-- Bấm widget đồng hồ ngoài màn hình chính → mở tab Đồng hồ thế giới.
-- Hẹn giờ 2 cột: số cao theo trục wdth của Google Sans Flex, tiến độ chạy quanh viền thẻ.
+- `timer.html`: sau khi bấm +1:00, số đếm 01:00 → 00:56 vẫn cuộn tiếp trong lúc mờ dần rồi mới ẩn hẳn.
 - Chưa test trên máy thật.
