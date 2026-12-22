@@ -903,6 +903,19 @@
         }
       };
       paintFootLeft(a);
+      // Chữ ở chân thẻ (hàng thứ / nhãn ngày) tự thu nhỏ vừa chỗ, không đè lên công tắc
+      const fitFoot = () => {
+        const el = footLeft.firstElementChild; if (!el) return;
+        el.style.fontSize = '';
+        const avail = footLeft.clientWidth; if (!avail) return;
+        const need = el.scrollWidth;
+        if (need > avail) {
+          const base = parseFloat(getComputedStyle(el).fontSize) || 12;
+          el.style.fontSize = Math.max(base * 0.5, base * (avail / need) * 0.97) + 'px';
+        }
+      };
+      if (window.ResizeObserver) new ResizeObserver(fitFoot).observe(footLeft);
+      requestAnimationFrame(fitFoot);
 
       const sw = makeSwitch(a.enabled, window.ClockI18n
         ? ClockI18n.t('toggleAlarmAria', { time: fmtTime(a.hour, a.minute) })

@@ -652,8 +652,28 @@
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          try { reg.update(); } catch (e) {}
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { reg.update(); } catch (e) {} } });
+        }).catch(function () {});
       });
+      // Thông báo "Có bản cập nhật mới – Tải lại" (giống Media Player), không tự tải lại giữa chừng
+      var hadCtl = !!navigator.serviceWorker.controller, banner = null;
+      function T(k, f) { try { return window.ClockI18n.t(k) || f; } catch (e) { return f; } }
+      function showUpdate() {
+        if (!hadCtl || (banner && document.body.contains(banner))) return;
+        banner = document.createElement('div');
+        banner.id = 'sw-update-banner'; banner.setAttribute('role', 'status');
+        banner.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">system_update</span><span class="swu-text"></span><button type="button" class="swu-go"></button><button type="button" class="swu-x" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>';
+        banner.querySelector('.swu-text').textContent = T('swUpdate', 'Có bản cập nhật mới');
+        banner.querySelector('.swu-go').textContent = T('swReload', 'Tải lại');
+        banner.querySelector('.swu-go').onclick = function () { location.reload(); };
+        banner.querySelector('.swu-x').onclick = function () { banner.classList.remove('show'); setTimeout(function () { banner && banner.remove(); }, 400); };
+        document.body.appendChild(banner);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { banner.classList.add('show'); }); });
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', showUpdate);
+      navigator.serviceWorker.addEventListener('message', function (ev) { if (ev && ev.data && ev.data.type === 'SW_UPDATED') showUpdate(); });
     }
   </script>
 </body>

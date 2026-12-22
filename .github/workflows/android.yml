@@ -8,7 +8,7 @@ on:
         type: string
   push:
     branches: [main]
-    paths: ['android/**', 'index.html', 'css/**', 'js/**', 'language/**', 'img/**', 'sw.js', '.github/workflows/android.yml']
+    paths: ['android/**', '.github/workflows/android.yml']
 permissions:
   contents: write
 jobs:

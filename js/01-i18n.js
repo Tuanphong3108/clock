@@ -4,6 +4,8 @@
 
   const DICTS = {
     vi: {
+      swUpdate: 'Có bản cập nhật mới',
+      swReload: 'Tải lại',
       appTitle: 'Đồng hồ',
       tabAlarm: 'Chuông báo',
       menuEdit: 'Sửa',
@@ -220,6 +222,8 @@
       notifPermBtn: 'Cấp quyền',
     },
     en: {
+      swUpdate: 'A new version is available',
+      swReload: 'Reload',
       appTitle: 'Clock',
       tabAlarm: 'Alarm',
       menuEdit: 'Edit',
@@ -436,6 +440,8 @@
       notifPermBtn: 'Grant permission',
     },
     ja: {
+      swUpdate: '新しいバージョンがあります',
+      swReload: '再読み込み',
       appTitle: '時計',
       tabAlarm: 'アラーム',
       menuEdit: '編集',
@@ -652,6 +658,8 @@
       notifPermBtn: '権限を許可',
     },
     'zh-CN': {
+      swUpdate: '有新版本可用',
+      swReload: '重新加载',
       appTitle: '时钟',
       tabAlarm: '闹钟',
       menuEdit: '编辑',
@@ -868,6 +876,8 @@
       notifPermBtn: '授予权限',
     },
     'zh-TW': {
+      swUpdate: '有新版本可用',
+      swReload: '重新載入',
       appTitle: '時鐘',
       tabAlarm: '鬧鐘',
       menuEdit: '編輯',
@@ -1084,6 +1094,8 @@
       notifPermBtn: '授予權限',
     },
     ko: {
+      swUpdate: '새 버전이 있습니다',
+      swReload: '새로고침',
       appTitle: '시계',
       tabAlarm: '알람',
       menuEdit: '편집',
