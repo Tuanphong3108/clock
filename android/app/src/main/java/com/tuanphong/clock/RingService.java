@@ -183,6 +183,7 @@ public class RingService extends Service {
                     new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
         }
         if (player != null) return;
+        lastNowPlaying = null;
         if ("silent".equals(soundId)) {
             emitNowPlaying(false, ClockI18n.str(this, "silent"), "", "");
             return;
@@ -510,16 +511,18 @@ public class RingService extends Service {
                 }
                 player = p;
                 if (first) startWithFade(p, mpFade); else { p.setVolume(1f, 1f); p.start(); }
+                String coverKey = "mpcov_" + Math.abs(path.hashCode());
+                SoundMeta.Meta em = SoundMeta.readFd(this, pfd.getFileDescriptor(), coverKey);
                 String[] meta = mpTrackMeta != null ? mpTrackMeta.get(path) : null;
-                String title = (meta != null && meta[0] != null && !meta[0].isEmpty()) ? meta[0] : "";
-                String artist = (meta != null && meta[1] != null) ? meta[1] : "";
+                String title = !em.title.isEmpty() ? em.title : ((meta != null && meta[0] != null && !meta[0].isEmpty()) ? meta[0] : "");
+                String artist = !em.artist.isEmpty() ? em.artist : ((meta != null && meta[1] != null) ? meta[1] : "");
                 if (title.isEmpty()) {
                     int sl = path.lastIndexOf('/');
                     String fname = sl >= 0 ? path.substring(sl + 1) : path;
                     int dot = fname.lastIndexOf('.');
                     title = dot > 0 ? fname.substring(0, dot) : fname;
                 }
-                emitNowPlaying(true, title, SoundMeta.artistOrUnknown(this, artist), path, null);
+                emitNowPlaying(true, title, SoundMeta.artistOrUnknown(this, artist), path, em.hasCover ? coverKey : null);
                 if (old != null) { try { old.release(); } catch (Exception ignored) {} }
                 return true;
             } catch (Exception e) {
