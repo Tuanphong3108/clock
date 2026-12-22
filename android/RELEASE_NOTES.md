@@ -1,2 +1,2 @@
-- Chữ ở chân thẻ báo thức (hàng thứ, "Chưa đặt ngày"…) tự thu nhỏ cho vừa, không còn đè lên công tắc (kể cả tiếng Trung/Nhật/Hàn).
-- Khi có bản giao diện mới, app hiện thông báo "Có bản cập nhật mới – Tải lại" giống Media Player. Từ nay chỉ sửa giao diện web thì không cần build lại APK.
+- Sửa animation cuộn số khi bấm **Báo lại** trên `alarm.html`: hàng giờ và hàng chục phút giờ cuộn đồng bộ ngay trong bước chuyển `9 → 0` (tránh tình trạng `08:59` nhảy sang `08:50` rồi mới nhích lên `09:00`).
+- Đã kiểm tra trên code, chưa test trên máy thật.
