@@ -144,9 +144,7 @@ public class RingService extends Service {
                         NotificationChannel missCh = new NotificationChannel(
                                 AlarmScheduler.UPCOMING_CHANNEL_ID, ClockI18n.str(this, "ch_upcoming"), NotificationManager.IMPORTANCE_DEFAULT);
                         m.createNotificationChannel(missCh);
-                        PendingIntent openApp = PendingIntent.getActivity(this, 5000 + alarmId,
-                                new Intent(this, MainActivity.class),
-                                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                        PendingIntent openApp = MainActivity.openTab(this, 5000 + alarmId, "alarm");
                         String body = ClockI18n.missedBody(this, mins, alarmTitle);
                         NotificationCompat.Builder missNb = new NotificationCompat.Builder(this, AlarmScheduler.UPCOMING_CHANNEL_ID)
                                 .setSmallIcon(R.drawable.ic_clock)

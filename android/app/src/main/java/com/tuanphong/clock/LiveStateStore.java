@@ -62,7 +62,7 @@ final class LiveStateStore {
         Set<String> prev = new HashSet<>(p.getStringSet(KEY_SCHEDULED_TIMER_ALARMS, new HashSet<>()));
         Set<String> next = new HashSet<>();
         long now = System.currentTimeMillis();
-        PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent show = MainActivity.openTab(c, 7002, "timer");
 
         for (int i = 0; i < arr.length(); i++) {
             JSONObject t = arr.optJSONObject(i);
@@ -397,11 +397,8 @@ final class LiveStateStore {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static PendingIntent openAppIntent(Context c, int reqCode) {
-        Intent i = new Intent(c, MainActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        return PendingIntent.getActivity(c, reqCode, i,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    private static PendingIntent openAppIntent(Context c, int reqCode, String tab) {
+        return MainActivity.openTab(c, 20000 + reqCode, tab); // offset tránh trùng mã với thông báo báo thức
     }
 
     private static void applyPromotedOngoing(Notification.Builder nb, String shortChipText) {
@@ -464,7 +461,7 @@ final class LiveStateStore {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setContentIntent(openAppIntent(c, NOTIF_ID_STOPWATCH))
+                .setContentIntent(openAppIntent(c, NOTIF_ID_STOPWATCH, "stopwatch"))
                 .addAction(0, ClockI18n.str(c, running ? "pause" : "resume"), liveActionIntent(c, "stopwatch", "toggle", 0, 410))
                 .addAction(0, ClockI18n.str(c, "reset"), liveActionIntent(c, "stopwatch", "reset", 0, 411));
         if (running) {
@@ -500,7 +497,7 @@ final class LiveStateStore {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setContentIntent(openAppIntent(c, notifId))
+                .setContentIntent(openAppIntent(c, notifId, "timer"))
                 .addAction(0, "+1:00", liveActionIntent(c, "timer", "add", timerId, rcBase))
                 .addAction(0, ClockI18n.str(c, running ? "pause" : "resume"), liveActionIntent(c, "timer", "toggle", timerId, rcBase + 1))
                 .addAction(0, ClockI18n.str(c, "reset"), liveActionIntent(c, "timer", "reset", timerId, rcBase + 2));

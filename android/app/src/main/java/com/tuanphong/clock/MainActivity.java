@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -252,6 +253,14 @@ public class MainActivity extends Activity {
         setIntent(intent);
         captureOpenTabIntent(intent);
         flushPendingTab();
+    }
+
+    /** PendingIntent mở app vào đúng tab (alarm | world | timer | stopwatch). reqCode phải khác nhau theo từng tab/thông báo. */
+    static PendingIntent openTab(Context c, int reqCode, String tab) {
+        Intent i = new Intent(c, MainActivity.class)
+                .putExtra("open_tab", tab)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(c, reqCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private void captureOpenTabIntent(Intent intent) {

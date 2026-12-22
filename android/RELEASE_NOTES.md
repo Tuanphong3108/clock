@@ -1,4 +1,4 @@
-- Âm thanh có sẵn (Erika, Bình minh, Chuông gió, ...) đều có ảnh cover, hiện ở màn hình chuông và trong danh sách chọn âm thanh.
-- Âm thanh mặc định và tệp thêm từ ngoài: đọc metadata cơ bản (ảnh cover, tên bài — không có thì dùng tên tệp, tác giả — không có thì "Chưa biết tác giả" theo ngôn ngữ app).
-- Bài từ Media Player không có tác giả giờ hiện theo ngôn ngữ của Clock (6 ngôn ngữ).
+- Bấm thông báo giờ mở đúng tab: chuông báo sắp tới / hoãn / bỏ lỡ → tab Chuông báo; hẹn giờ đang chạy → tab Hẹn giờ; bấm giờ đang chạy → tab Bấm giờ.
+- Bấm widget đồng hồ ngoài màn hình chính → mở tab Đồng hồ thế giới.
+- Hẹn giờ 2 cột: số cao theo trục wdth của Google Sans Flex, tiến độ chạy quanh viền thẻ.
 - Chưa test trên máy thật.

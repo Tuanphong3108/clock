@@ -283,8 +283,7 @@ final class AlarmScheduler {
         String until = fmtClock(c, k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE));
         String orig = fmtClock(c, o.optInt("hour"), o.optInt("minute"));
         String label = o.optString("label", "");
-        PendingIntent openApp = PendingIntent.getActivity(c, 2000 + id, new Intent(c, MainActivity.class),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent openApp = MainActivity.openTab(c, 2000 + id, "alarm");
         PendingIntent skipPi = PendingIntent.getBroadcast(c, 3000 + id,
                 new Intent(c, AlarmReceiver.class).setAction(ACTION_SKIP).putExtra("id", id),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -336,8 +335,7 @@ final class AlarmScheduler {
         }
         NotificationChannel ch = new NotificationChannel(UPCOMING_CHANNEL_ID, ClockI18n.str(c, "ch_upcoming"), NotificationManager.IMPORTANCE_DEFAULT);
         nm.createNotificationChannel(ch);
-        PendingIntent openApp = PendingIntent.getActivity(c, notifId, new Intent(c, MainActivity.class),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent openApp = MainActivity.openTab(c, notifId, "alarm");
         PendingIntent skipPi = PendingIntent.getBroadcast(c, 3000 + id,
                 new Intent(c, AlarmReceiver.class).setAction(ACTION_SKIP).putExtra("id", id),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -412,7 +410,7 @@ final class AlarmScheduler {
     }
     private static void set(Context c, int id, boolean snooze, long at) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
-        PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent show = MainActivity.openTab(c, 7001, "alarm");
         try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pending(c, id, snooze)); }
         catch (SecurityException e) { android.util.Log.e("Clock", "exact alarm denied", e); }
     }

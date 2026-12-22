@@ -53,16 +53,14 @@ final class WidgetUpdater {
                     a.setIcon(R.id.analog, "setSecondHand",
                             Icon.createWithBitmap(WidgetRenderer.secondHandWithDate(c, f, 480, System.currentTimeMillis())));
                 }
-                a.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 9000, new Intent(c, MainActivity.class),
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                a.setOnClickPendingIntent(R.id.widget_root, MainActivity.openTab(c, 9000, "world"));
                 m.updateAppWidget(id, a);
                 return;
             }
             int[] sz = sizePx(c, m, id, kind);
             RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_image);
             rv.setImageViewBitmap(R.id.widget_img, WidgetRenderer.render(c, kind, cfg, sz[0], sz[1], System.currentTimeMillis()));
-            rv.setOnClickPendingIntent(R.id.widget_img, PendingIntent.getActivity(c, 9000, new Intent(c, MainActivity.class),
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            rv.setOnClickPendingIntent(R.id.widget_img, MainActivity.openTab(c, 9000, "world"));
             m.updateAppWidget(id, rv);
         } catch (Throwable t) { android.util.Log.e("Clock", "widget update failed", t); }
     }
