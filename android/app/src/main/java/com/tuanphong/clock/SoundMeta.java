@@ -94,7 +94,7 @@ final class SoundMeta {
         return a.isEmpty() ? ClockI18n.str(c, "unknown_artist") : a;
     }
 
-    /** Luồng ảnh bìa theo id âm thanh: stock_* lấy từ assets/covers, custom_*/default lấy ảnh nhúng. */
+    // Luồng ảnh bìa theo id âm thanh: stock lấy từ assets/covers, custom và default lấy ảnh nhúng.
     static InputStream openCover(Context c, String id) {
         try {
             if (id == null) return null;
