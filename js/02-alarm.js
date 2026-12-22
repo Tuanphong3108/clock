@@ -556,23 +556,27 @@
     timer: 'Hẹn giờ',
     stopwatch: 'Bấm giờ',
   };
+  let tapSwitchAt = 0;
   function switchTab(tab) {
     if (editMode) setEditMode(false);
     currentTab = tab;
-    if (window.__syncBack) setTimeout(window.__syncBack, 0);
-    ClockBridge.haptic('tick');
+    // Phản hồi hình ảnh trước (đổi tab + nút đang chọn), phần nặng và rung để sau khung hình đầu để chạm là thấy phản hồi ngay
     const titleKeyMap = { alarm: 'tabAlarm', world: 'tabWorldFull', timer: 'tabTimer', stopwatch: 'tabStopwatch' };
     $('#page-title').textContent = window.ClockI18n ? ClockI18n.t(titleKeyMap[tab] || 'tabAlarm') : TAB_TITLES[tab];
     $$('.tab-view').forEach(v => { v.hidden = v.id !== 'view-' + tab; });
     $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
     const tv = document.querySelector('.tab-views'); if (tv) tv.scrollTop = 0;
     $('#fab').hidden = (tab === 'stopwatch' || (tab === 'timer' && timers.length === 0));
-    if (tab === 'world') renderWorld();
-    if (tab === 'timer') { renderTimers(); ensureWavyLoop(); }
-    if (tab === 'stopwatch') ensureSwLoop();
-    else stopSwLoop();
+    if (tab === 'stopwatch') ensureSwLoop(); else stopSwLoop();
+    requestAnimationFrame(() => {
+      if (currentTab !== tab) return;
+      ClockBridge.haptic('tick');
+      if (window.__syncBack) window.__syncBack();
+      if (tab === 'world') renderWorld();
+      if (tab === 'timer') { renderTimers(); ensureWavyLoop(); }
+    });
   }
-  $$('.nav-item').forEach(n => n.onclick = () => switchTab(n.dataset.tab));
+  $$('.nav-item').forEach(n => n.onclick = () => { if (Date.now() - tapSwitchAt < 600) return; switchTab(n.dataset.tab); });
 
   // Rung khi bắt đầu chọn chữ trong ô nhập liệu (WebView đã tắt rung tự động ở mọi chỗ khác)
   let hadSel = false;
@@ -670,7 +674,16 @@
         move(e.clientX, e.clientY);
       }
     });
-    nav.addEventListener('pointerup', e => { if (e.pointerId === pid) exit(true); });
+    nav.addEventListener('pointerup', e => {
+      if (e.pointerId !== pid) return;
+      const wasScrub = on;
+      exit(true);
+      // Chạm nhanh: chuyển tab ngay lúc nhả tay, không chờ sự kiện click
+      if (!wasScrub && e.pointerType !== 'mouse') {
+        const it = e.target.closest && e.target.closest('.nav-item');
+        if (it && it.dataset.tab !== currentTab) { tapSwitchAt = Date.now(); switchTab(it.dataset.tab); }
+      }
+    });
     nav.addEventListener('pointercancel', () => exit(false));
     nav.addEventListener('contextmenu', e => e.preventDefault());
   })();
