@@ -3057,3 +3057,12 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
 .alarm-card .alarm-time .at-h, .alarm-card .alarm-time .at-m {
   transition: font-weight 0.55s var(--m3e-default-effects), font-variation-settings 0.55s var(--m3e-default-effects), opacity 0.4s var(--m3e-default-effects);
 }
+
+/* Mặt đồng hồ chọn giờ: chặn menu/nhấn giữ của hệ thống làm huỷ cảm ứng khi đang kéo */
+.tp-dial, .tp-dial * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}

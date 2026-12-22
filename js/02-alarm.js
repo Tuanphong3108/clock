@@ -1536,7 +1536,9 @@
       handleDialPointer(e.clientX, e.clientY, true);
     };
     tpDialEl.addEventListener('pointerup', endDial);
-    tpDialEl.addEventListener('pointercancel', endDial);
+    // Hệ thống huỷ cảm ứng (vd. nhấn giữ lâu): chỉ dừng kéo, không tự nhảy sang phút
+    tpDialEl.addEventListener('pointercancel', () => { tpDragActive = false; tpDialEl.classList.remove('dragging'); });
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(ev => tpDialEl.addEventListener(ev, e => e.preventDefault()));
   }
 
   $('#tp-hour-box').onclick = () => { ClockBridge.haptic('tick'); setTimePickerUnit('hour'); };
@@ -1754,7 +1756,8 @@
       handleBsDialPointer(e.clientX, e.clientY, true);
     };
     bsDialEl.addEventListener('pointerup', endBsDial);
-    bsDialEl.addEventListener('pointercancel', endBsDial);
+    bsDialEl.addEventListener('pointercancel', () => { bsDragActive = false; bsDialEl.classList.remove('dragging'); });
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(ev => bsDialEl.addEventListener(ev, e => e.preventDefault()));
   }
 
   function bsHourFromInput(raw) {
