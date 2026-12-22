@@ -3130,3 +3130,20 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
   word-break: break-word;
 }
 .timer-running-list.multi .timer-label-btn { padding: 0 6px; max-height: 2.4em; }
+
+/* Thanh tab 4 nút mượt hơn: bỏ làm mờ nền (tốn khi thanh đổi kích thước mỗi khung hình), easing không nảy cho thuộc tính bố cục,
+   cô lập relayout trong thanh */
+.nav-fab-dock .bottom-nav {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: color-mix(in srgb, var(--md-sys-color-nav) 96%, transparent);
+  contain: layout style;
+}
+.nav-fab-dock .nav-item {
+  contain: layout style;
+  transition: padding 0.28s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s var(--m3e-default-effects), color 0.2s, gap 0.28s cubic-bezier(0.2, 0, 0, 1);
+}
+.nav-fab-dock .nav-label {
+  transition: max-width 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+}
+.nav-fab-dock .nav-item .material-symbols-rounded { transition: font-variation-settings 0.2s var(--m3e-default-effects); }

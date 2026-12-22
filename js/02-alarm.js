@@ -563,9 +563,13 @@
     // Phản hồi hình ảnh trước (đổi tab + nút đang chọn), phần nặng và rung để sau khung hình đầu để chạm là thấy phản hồi ngay
     const titleKeyMap = { alarm: 'tabAlarm', world: 'tabWorldFull', timer: 'tabTimer', stopwatch: 'tabStopwatch' };
     $('#page-title').textContent = window.ClockI18n ? ClockI18n.t(titleKeyMap[tab] || 'tabAlarm') : TAB_TITLES[tab];
-    $$('.tab-view').forEach(v => { v.hidden = v.id !== 'view-' + tab; });
+    // Thanh tab chạy hoạt ảnh trước; đổi nội dung (layout nặng) sang khung hình kế tiếp để hoạt ảnh không bị khựng
     $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
-    const tv = document.querySelector('.tab-views'); if (tv) tv.scrollTop = 0;
+    requestAnimationFrame(() => {
+      if (currentTab !== tab) return;
+      $$('.tab-view').forEach(v => { v.hidden = v.id !== 'view-' + tab; });
+      const tv = document.querySelector('.tab-views'); if (tv) tv.scrollTop = 0;
+    });
     $('#fab').hidden = (tab === 'stopwatch' || (tab === 'timer' && timers.length === 0));
     if (tab === 'stopwatch') ensureSwLoop(); else stopSwLoop();
     requestAnimationFrame(() => {
