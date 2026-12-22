@@ -192,8 +192,8 @@ public class RingActivity extends Activity {
         send(action, false);
         web.postDelayed(this::finish, 7000); // chốt an toàn nếu JS không gọi finishNow()
     }
-    private void addMinuteAndClose() { addMinute(true); }
-    private void addMinute(boolean close) {
+    private void addMinuteAndClose() { addMinuteImpl(true); }
+    private void addMinuteImpl(boolean close) {
         if (!close) keepOpen = true;
         LiveStateStore.addMinuteToExpiredTimer(this);
         MainActivity.notifyWebLiveSync();
@@ -215,7 +215,7 @@ public class RingActivity extends Activity {
         @JavascriptInterface public void stopKeep() { runOnUiThread(() -> keepAndSend(RingService.STOP)); }
         @JavascriptInterface public void snoozeKeep() { runOnUiThread(() -> keepAndSend(RingService.SNOOZE)); }
         @JavascriptInterface public void finishNow() { runOnUiThread(RingActivity.this::finish); }
-        @JavascriptInterface public void addMinuteKeep() { runOnUiThread(() -> addMinute(false)); }
+        @JavascriptInterface public void addMinuteKeep() { runOnUiThread(() -> RingActivity.this.addMinuteImpl(false)); }
         @JavascriptInterface public void addMinute() { runOnUiThread(RingActivity.this::addMinuteAndClose); }
     }
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
