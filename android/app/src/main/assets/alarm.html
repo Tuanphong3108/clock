@@ -642,31 +642,25 @@
       const T = Math.max(1100, Math.min(2600, 1100 + steps * 45));
       const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
       const smooth = x => x * x * (3 - 2 * x);
+      if (steps <= 0) return;
       await sleep(80);
-      const DUR = 620; // thời gian cuộn mỗi lần nhích của hàng chục phút / giờ
-      const outBack = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-      wheels.forEach(w => { w.pos = 0; w.from = 0; w.to = 0; w.ts = 0; w.seen = 0; });
       await new Promise(res => {
         const t0 = performance.now();
         const frame = now => {
           const pr = Math.min(1, (now - t0) / T);
-          const x = ease(pr) * steps, n = Math.min(steps, Math.floor(x));
-          let busy = false;
+          const x = ease(pr) * steps;
+          const nn = Math.min(steps - 1, Math.floor(x));
+          const f = Math.max(0, Math.min(1, x - nn));
           wheels.forEach((w, k) => {
-            if (k === 3) {
-              const nn = Math.min(steps - 1, n), f = x - nn;
-              w.pos = steps === 0 ? 0 : w.cum[nn] + (w.cum[nn + 1] - w.cum[nn]) * f;
-              if (pr >= 1) w.pos = w.last;
+            if (pr >= 1) {
+              w.pos = w.last;
             } else {
-              const target = w.cum[n];
-              if (target !== w.to) { w.from = w.pos; w.to = target; w.ts = now; }
-              const q = Math.min(1, (now - w.ts) / DUR);
-              w.pos = w.ts ? w.from + (w.to - w.from) * outBack(q) : 0;
-              if (q < 1 && w.ts) busy = true;
+              const a = w.cum[nn], b = w.cum[nn + 1];
+              w.pos = (a === b) ? a : a + (b - a) * (k === 3 ? f : smooth(f));
             }
             w.col.style.transform = 'translateY(' + (-w.pos * 1.1) + 'em)';
           });
-          if (pr < 1 || busy) requestAnimationFrame(frame); else res();
+          if (pr < 1) requestAnimationFrame(frame); else res();
         };
         requestAnimationFrame(frame);
       });
