@@ -2821,6 +2821,7 @@
   function currentSwMs() {
     return swElapsed + (swRunning && swStartAt > 0 ? Math.max(0, Date.now() - swStartAt) : 0);
   }
+  const setTxt = (el, v) => { if (el.__t !== v) { el.__t = v; el.textContent = v; } };
   function paintSwTime() {
     const ms = currentSwMs();
     const p1 = $('#sw-p1'), p2 = $('#sw-p2'), p3 = $('#sw-p3');
@@ -2832,20 +2833,20 @@
       const cs = Math.floor(ms / 10) % 100;
       const sep3 = p3.previousElementSibling;
       if (hh > 0) {
-        p1.textContent = pad(hh);
-        p2.textContent = pad(mm);
-        p3.textContent = pad(ss);
-        if (sep3) sep3.textContent = ':';
+        setTxt(p1, pad(hh));
+        setTxt(p2, pad(mm));
+        setTxt(p3, pad(ss));
+        if (sep3) setTxt(sep3, ':');
       } else {
-        p1.textContent = pad(mm);
-        p2.textContent = pad(ss);
-        p3.textContent = pad(cs);
-        if (sep3) sep3.textContent = '.';
+        setTxt(p1, pad(mm));
+        setTxt(p2, pad(ss));
+        setTxt(p3, pad(cs));
+        if (sep3) setTxt(sep3, '.');
       }
       return;
     }
     const timeEl = $('#sw-time');
-    if (timeEl) timeEl.textContent = fmtSw(ms);
+    if (timeEl) setTxt(timeEl, fmtSw(ms));
   }
   function stopSwLoop() {
     if (swRafId) {
@@ -2932,9 +2933,11 @@
     const main = $('#sw-main-btn');
     const lbl = swRunning ? tr('stop') : (swElapsed > 0 ? tr('resume') : tr('start'));
     const ico = swRunning ? 'pause' : 'play_arrow';
-    main.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">${ico}</span><span class="lbl"></span>`;
-    main.lastElementChild.textContent = lbl;
-    main.className = 'sw-pill ' + (swRunning ? 'stop' : 'primary');
+    if (!main.__built) { main.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true"></span><span class="lbl"></span>'; main.__built = true; }
+    if (main.firstElementChild.textContent !== ico) main.firstElementChild.textContent = ico;
+    if (main.lastElementChild.textContent !== lbl) main.lastElementChild.textContent = lbl;
+    const cls = 'sw-pill ' + (swRunning ? 'stop' : 'primary');
+    if (main.className !== cls) main.className = cls;
     const resetBtn = $('#sw-reset-btn');
     const lapBtn = $('#sw-lap-btn');
     if (resetBtn) resetBtn.disabled = swElapsed === 0 && !swRunning;
@@ -2955,13 +2958,15 @@
       return card;
     }));
   }
-  function swToggle() {
+  function swToggle(atMs) {
+    // Dùng thời điểm ngón tay chạm (không phải lúc xử lý xong) để số đo không lệch khi máy bận
+    const now = Math.min(Date.now(), atMs || Date.now());
     if (swRunning) {
-      swElapsed += Date.now() - swStartAt;
+      swElapsed += Math.max(0, now - swStartAt);
       swRunning = false;
       swStartAt = 0;
     } else {
-      swStartAt = Date.now();
+      swStartAt = now;
       swRunning = true;
     }
     renderSwControls();
@@ -2979,7 +2984,13 @@
     renderLaps();
     syncSwLiveNotif();
   }
-  $('#sw-main-btn').onclick = () => { swToggle(); };
+  let swDownAt = 0;
+  $('#sw-main-btn').addEventListener('pointerdown', () => { swDownAt = performance.timeOrigin + performance.now(); }, { passive: true });
+  $('#sw-main-btn').onclick = () => {
+    const t = (swDownAt && Date.now() - swDownAt < 1500) ? swDownAt : 0;
+    swDownAt = 0;
+    swToggle(t);
+  };
   $('#sw-reset-btn').onclick = swReset;
   window.__onLiveStopwatch = op => {
     if (op === 'toggle') swToggle();
