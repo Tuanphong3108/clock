@@ -265,7 +265,12 @@ public class RingService extends Service {
                 } catch (Exception ignored) {}
                 SoundMeta.Meta dm = SoundMeta.read(this, "default");
                 if (!dm.title.isEmpty()) title = dm.title;
-                emitNowPlaying(false, title, SoundMeta.artistOrUnknown(this, dm.artist), "", dm.hasCover ? "default" : null);
+                // Nhạc Media Player có thể đã vào trong lúc đọc metadata ở trên: khi đó không được ghi đè tên bài
+                synchronized (this) {
+                    if (player == p && !(fallbackRunning && mpTookOver)) {
+                        emitNowPlaying(false, title, SoundMeta.artistOrUnknown(this, dm.artist), "", dm.hasCover ? "default" : null);
+                    }
+                }
                 return;
             } catch (Exception e) { p.release(); }
         }
@@ -280,7 +285,11 @@ public class RingService extends Service {
             p.prepare();
             startWithFade(p, fadeInSec);
             if (!adoptPlayer(p)) return;
-            emitNowPlaying(false, stockSoundName(fallbackId), "", "", SoundMeta.hasStockCover(this, fallbackId) ? fallbackId : null);
+            synchronized (this) {
+                if (player == p && !(fallbackRunning && mpTookOver)) {
+                    emitNowPlaying(false, stockSoundName(fallbackId), "", "", SoundMeta.hasStockCover(this, fallbackId) ? fallbackId : null);
+                }
+            }
         } catch (Exception e) { p.release(); }
     }
 

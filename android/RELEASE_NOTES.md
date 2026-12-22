@@ -1,5 +1,2 @@
-- Thiết kế lại bố cục màn hình **báo thức** (`alarm.html`) và **hẹn giờ** (`timer.html`) cho máy tính bảng / xoay ngang:
-  - Căn giữa dọc cân đối cả cột nút bấm bên phải thay vì bị tụt xuống sát mép dưới.
-  - Phóng to và cân tỉ lệ đồng hồ, tiêu đề, nút scallop và các nút hành động (`Báo lại`, `+1:00`) theo kích thước màn hình, đồng thời chỉnh lại ánh sáng nền cho hài hòa hai cột.
-- Sửa hiệu ứng **Báo lại** trên `alarm.html` và **+1:00** trên `timer.html`: di chuyển đồng hồ theo cả trục **X và Y** về chính giữa màn hình máy tính bảng/ngang thay vì chỉ chỉnh trục Y.
-- Đã kiểm tra trên code, chưa test trên máy thật.
+- Sửa lỗi màn hình chuông thỉnh thoảng hiện tên chuông mặc định thay vì bài Media Player đang phát: chuông mặc định "kêu tạm" không còn ghi đè tên bài khi nhạc Media Player đã vào.
+- Chưa test trên máy thật.
