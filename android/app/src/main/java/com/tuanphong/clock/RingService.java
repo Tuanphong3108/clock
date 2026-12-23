@@ -21,6 +21,9 @@ public class RingService extends Service {
     private Notification lastRingNotif;
     private int id;
     private boolean isTimer;
+    // Nhiều chuông/hẹn giờ cùng kêu: giữ danh sách (key -> nhãn), âm thanh của cái đầu tiên tiếp tục phát
+    private final java.util.LinkedHashMap<String, String> ringing = new java.util.LinkedHashMap<>();
+    private boolean anyTimer() { for (String k : ringing.keySet()) if (k.startsWith("t")) return true; return false; }
     private final Handler h = new Handler(Looper.getMainLooper());
     private Runnable fadeRunnable;
 
@@ -38,14 +41,22 @@ public class RingService extends Service {
             return START_NOT_STICKY;
         }
         if (STOP.equals(act) || SNOOZE.equals(act)) {
-            if (STOP.equals(act) && i.getBooleanExtra("onlyTimer", false) && !isTimer) {
+            if (STOP.equals(act) && i.getBooleanExtra("onlyTimer", false) && !isTimer && !anyTimer()) {
                 return START_NOT_STICKY;
             }
-            boolean timerStop = isTimer || "timer".equals(i.getStringExtra("mode"));
+            boolean timerStop = isTimer || anyTimer() || "timer".equals(i.getStringExtra("mode"));
             if (STOP.equals(act) && timerStop) {
                 LiveStateStore.stopExpiredTimers(this);
                 MainActivity.notifyWebLiveSync();
                 sendBroadcast(new Intent(RingActivity.TIMER_STOP).setPackage(getPackageName()));
+            }
+            if (SNOOZE.equals(act)) {
+                // Báo lại tất cả báo thức đang kêu (kể cả cái kêu sau)
+                for (String k : ringing.keySet()) {
+                    if (k.startsWith("a") && !k.equals("a" + id)) {
+                        try { AlarmScheduler.snooze(this, Integer.parseInt(k.substring(1))); } catch (Exception ignored) {}
+                    }
+                }
             }
             if (SNOOZE.equals(act) && id > 0) {
                 int customMin = i.getIntExtra(android.provider.AlarmClock.EXTRA_ALARM_SNOOZE_DURATION, -1);
@@ -56,8 +67,28 @@ public class RingService extends Service {
                 }
             }
             lastRingNotif = null;
+            ringing.clear();
             stopSelf();
             return START_NOT_STICKY;
+        }
+        // Có chuông khác đang kêu: gộp vào, không khởi động lại âm thanh
+        if (!ringing.isEmpty() && i != null) {
+            boolean t2 = "timer".equals(i.getStringExtra("mode"));
+            int id2 = i.getIntExtra("id", 0);
+            String key = t2 ? "t" + i.getLongExtra("endAt", 0) : "a" + id2;
+            if (ringing.containsKey(key)) return START_REDELIVER_INTENT;
+            String lb;
+            if (t2) {
+                lb = i.getStringExtra("label");
+                if (lb == null || lb.isEmpty()) lb = ClockI18n.str(this, "timer_done");
+            } else {
+                JSONObject o2 = AlarmScheduler.get(this, id2);
+                lb = o2 == null ? "" : o2.optString("label");
+                if (lb.isEmpty()) lb = ClockI18n.str(this, "alarm");
+            }
+            ringing.put(key, lb);
+            postMultiNotification();
+            return START_REDELIVER_INTENT;
         }
         isTimer = i != null && "timer".equals(i.getStringExtra("mode"));
         isRingingTimer = isTimer;
@@ -122,6 +153,8 @@ public class RingService extends Service {
         } else {
             nb.addAction(0, ClockI18n.str(this, "snooze"), svc(SNOOZE)).addAction(0, ClockI18n.str(this, "dismiss"), svc(STOP));
         }
+        ringing.clear();
+        ringing.put(isTimer ? "t" + i.getLongExtra("endAt", 0) : "a" + id, label.isEmpty() ? ClockI18n.str(this, isTimer ? "timer_done" : "alarm") : label);
         Notification ringNotif = nb.build();
         ringNotif.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
         lastRingNotif = ringNotif;
@@ -162,6 +195,38 @@ public class RingService extends Service {
             }, silenceMin * 60_000L);
         }
         return START_REDELIVER_INTENT;
+    }
+
+    private void postMultiNotification() {
+        boolean hasAlarm = false;
+        for (String k : ringing.keySet()) if (k.startsWith("a")) hasAlarm = true;
+        NotificationCompat.InboxStyle inbox = new NotificationCompat.InboxStyle();
+        for (String lb : ringing.values()) inbox.addLine(lb);
+        Intent open = new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (isTimer) open.putExtra("mode", "timer"); else open.putExtra("id", id);
+        PendingIntent full = PendingIntent.getActivity(this, 998, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder nb = new NotificationCompat.Builder(this, "ring")
+                .setSmallIcon(R.drawable.ic_clock)
+                .setContentTitle(String.format(java.util.Locale.US, ClockI18n.str(this, "ringing_n"), ringing.size()))
+                .setContentText(String.join(", ", ringing.values()))
+                .setStyle(inbox)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setOnlyAlertOnce(true)
+                .setDeleteIntent(svc(REPOST))
+                .setContentIntent(full)
+                .setFullScreenIntent(full, true);
+        if (hasAlarm) nb.addAction(0, ClockI18n.str(this, "snooze"), svc(SNOOZE));
+        nb.addAction(0, ClockI18n.str(this, hasAlarm ? "dismiss" : "stop"), svc(STOP));
+        Notification n = nb.build();
+        n.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
+        lastRingNotif = n;
+        NotificationManager m = getSystemService(NotificationManager.class);
+        if (m != null) { try { m.notify(1, n); } catch (SecurityException ignored) {} }
     }
 
     private PendingIntent svc(String action) {

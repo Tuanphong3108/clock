@@ -1,2 +1,3 @@
-- Sửa lỗi màn hình chuông thỉnh thoảng hiện tên chuông mặc định thay vì bài Media Player đang phát: chuông mặc định "kêu tạm" không còn ghi đè tên bài khi nhạc Media Player đã vào.
+- Nhiều chuông báo/hẹn giờ cùng kêu: không còn ghi đè nhau. Thông báo gộp thành "N chuông đang kêu" liệt kê từng nhãn, âm thanh đang phát giữ nguyên; Tắt sẽ tắt tất cả, Báo lại sẽ báo lại tất cả báo thức đang kêu.
+- Tìm thành phố hiện loading, sửa tên thành phố đè giờ ở đồng hồ thế giới.
 - Chưa test trên máy thật.

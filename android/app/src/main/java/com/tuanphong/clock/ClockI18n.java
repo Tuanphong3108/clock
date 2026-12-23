@@ -108,6 +108,7 @@ final class ClockI18n {
             case "alarm": return "Báo thức";
             case "timer": return "Hẹn giờ";
             case "timer_done": return "Hết giờ hẹn!";
+            case "ringing_n": return "%d chuông đang kêu";
             case "stopwatch": return "Bấm giờ";
             case "running": return "Đang chạy";
             case "counting_down": return "Đang đếm ngược";
@@ -138,6 +139,7 @@ final class ClockI18n {
             case "alarm": return "Alarm";
             case "timer": return "Timer";
             case "timer_done": return "Time's up!";
+            case "ringing_n": return "%d alarms ringing";
             case "stopwatch": return "Stopwatch";
             case "running": return "Running";
             case "counting_down": return "Counting down";
@@ -168,6 +170,7 @@ final class ClockI18n {
             case "alarm": return "アラーム";
             case "timer": return "タイマー";
             case "timer_done": return "時間です！";
+            case "ringing_n": return "%d件が鳴っています";
             case "stopwatch": return "ストップウォッチ";
             case "running": return "計測中";
             case "counting_down": return "カウントダウン中";
@@ -198,6 +201,7 @@ final class ClockI18n {
             case "alarm": return "闹钟";
             case "timer": return "计时器";
             case "timer_done": return "时间到！";
+            case "ringing_n": return "%d 个提醒正在响";
             case "stopwatch": return "秒表";
             case "running": return "正在运行";
             case "counting_down": return "正在倒计时";
@@ -228,6 +232,7 @@ final class ClockI18n {
             case "alarm": return "鬧鐘";
             case "timer": return "計時器";
             case "timer_done": return "時間到！";
+            case "ringing_n": return "%d 個提醒正在響";
             case "stopwatch": return "碼錶";
             case "running": return "執行中";
             case "counting_down": return "倒數計時中";
@@ -258,6 +263,7 @@ final class ClockI18n {
             case "alarm": return "알람";
             case "timer": return "타이머";
             case "timer_done": return "시간 종료!";
+            case "ringing_n": return "%d개 울리는 중";
             case "stopwatch": return "스톱워치";
             case "running": return "실행 중";
             case "counting_down": return "카운트다운 중";
