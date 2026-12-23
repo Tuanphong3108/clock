@@ -3198,3 +3198,60 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
 .world-card-time { font-size: clamp(1.45rem, 6.4vw, 1.9rem); }
 .world-city strong { font-size: clamp(1rem, 4.4vw, 1.2rem); }
 .world-card { gap: 10px; }
+
+/* ===== M3 Expressive: Cài đặt & Tìm thành phố ===== */
+/* Large top app bar */
+#settings-page .subpage-bar {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: calc(10px + var(--safe-top)) 12px 18px;
+}
+#settings-page .subpage-bar h2 {
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  padding: 0 8px;
+}
+/* Nhóm: tiêu đề nhóm dạng nhãn nhỏ, hàng có icon dẫn đầu trong vòng tonal */
+.st-group-title { padding: 22px 12px 10px; font-size: 0.9rem; letter-spacing: 0.04em; }
+.st-row { gap: 16px; padding: 14px 18px 14px 14px; min-height: 68px; }
+.st-lead, .city-result-lead {
+  flex: none;
+  width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  font-size: 24px;
+  background: var(--md-sys-color-secondary-container, var(--md-sys-color-surface-high));
+  color: var(--md-sys-color-on-secondary-container, var(--md-sys-color-on-surface));
+  transition: border-radius 0.35s var(--m3e-radius-ease), background 0.2s;
+}
+.st-row:not(.static):active .st-lead, .city-result-row:active .city-result-lead { border-radius: 14px; }
+.st-row > div > span { font-size: 0.875rem; line-height: 1.3; }
+.st-row:not(.static)[id]::after { content: none; }
+
+/* Thanh tìm kiếm dạng viên thuốc (search bar M3E) */
+.subpage-bar.search-bar {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  margin: calc(8px + var(--safe-top)) 16px 8px;
+  padding: 4px 8px 4px 4px;
+  min-height: 60px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-high);
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow 0.2s var(--m3e-default-effects), background 0.2s;
+}
+.subpage-bar.search-bar:focus-within {
+  border-bottom-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
+.search-bar .city-search-input { font-size: 1.1rem; padding: 8px 4px; }
+.search-bar .icon-btn { flex: none; }
+/* Kết quả: thẻ có icon dẫn đầu */
+.city-result-row { gap: 14px; padding: 14px 18px 14px 14px; min-height: 72px; }
+.city-search-results { padding: 8px 16px; }
+.city-result-time { flex: none; font-size: 1.05rem; color: var(--md-sys-color-on-surface); font-weight: 500; }

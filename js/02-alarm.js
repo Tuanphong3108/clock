@@ -2139,10 +2139,14 @@
         sub.textContent = [c.country, c.admin1, off, diffLabel].filter(Boolean).join(' · ');
       }
       meta.append(title, sub);
+      const lead = document.createElement('span');
+      lead.className = 'city-result-lead material-symbols-rounded';
+      lead.setAttribute('aria-hidden', 'true');
+      lead.textContent = isHomeTz ? 'public' : 'location_city';
       const tm = document.createElement('span');
       tm.className = 'city-result-time';
       tm.textContent = timeStr;
-      btn.append(meta, tm);
+      btn.append(lead, meta, tm);
       btn.onclick = () => {
         ClockBridge.haptic('tick');
         if (isHomeTz) {
