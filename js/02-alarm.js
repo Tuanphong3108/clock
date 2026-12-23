@@ -3964,4 +3964,38 @@
   renderLaps();
   ensureSwLoop();
   setTimeout(() => checkForUpdates(false), 1500);
+
+  // Cài đặt: thanh tiêu đề lớn thu nhỏ theo cuộn (chữ trượt lên cạnh nút Back)
+  (function settingsCollapsingBar() {
+    const page = $('#settings-page');
+    const sc = page && page.querySelector('.settings-scroll');
+    const bar = page && page.querySelector('.subpage-bar');
+    const back = $('#settings-back');
+    const h2 = bar && bar.querySelector('h2');
+    if (!sc || !bar || !back || !h2) return;
+    let measured = false, d = 60, raf = 0;
+    function measure() {
+      page.style.setProperty('--p', '0');
+      const bt = bar.getBoundingClientRect().top;
+      const h0 = bar.offsetHeight;
+      const bb = back.getBoundingClientRect();
+      const collapsed = (bb.bottom - bt) + 10;
+      d = Math.max(0, h0 - collapsed);
+      const hc = h2.getBoundingClientRect();
+      const ty = ((bb.top + bb.height / 2) - (hc.top + hc.height / 2)) + d;
+      page.style.setProperty('--h0', h0 + 'px');
+      page.style.setProperty('--d', d + 'px');
+      page.style.setProperty('--ty', ty + 'px');
+      measured = true;
+    }
+    function update() {
+      raf = 0;
+      if (!measured) measure();
+      const p = d ? Math.min(1, Math.max(0, sc.scrollTop / d)) : 0;
+      page.style.setProperty('--p', p.toFixed(3));
+    }
+    sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    new MutationObserver(() => { measured = false; if (!page.hidden) requestAnimationFrame(update); }).observe(page, { attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('resize', () => { measured = false; update(); });
+  })();
 })();

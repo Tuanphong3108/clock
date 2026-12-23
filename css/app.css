@@ -3302,3 +3302,20 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
 /* Sheet: tay nắm to hơn, bo góc nhất quán */
 .c-sheet { border-top: 0; border-radius: 32px 32px 0 0; }
 .sheet-handle { width: 36px; height: 4px; opacity: 0.4; }
+
+/* Cài đặt: thanh tiêu đề lớn thu nhỏ khi cuộn — chữ trượt lên cạnh nút Back */
+#settings-page { --p: 0; --d: 60px; --h0: 140px; --ty: 0px; }
+#settings-page .subpage-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+  background: var(--md-sys-color-surface);
+  transform: translate3d(0, calc(var(--p) * var(--d) * -1), 0);
+  will-change: transform;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--md-sys-color-outline-variant) calc(var(--p) * 100%), transparent);
+}
+#settings-page .subpage-bar #settings-back { transform: translate3d(0, calc(var(--p) * var(--d)), 0); }
+#settings-page .subpage-bar h2 {
+  transform-origin: left center;
+  transform: translate3d(calc(var(--p) * 48px), calc(var(--p) * var(--ty)), 0) scale(calc(1 - var(--p) * 0.26));
+  will-change: transform;
+}
+#settings-page .settings-scroll { padding-top: var(--h0); }
