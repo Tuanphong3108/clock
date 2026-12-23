@@ -3295,3 +3295,17 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
 }
 .c-dialog-actions .pill-btn.danger { color: var(--md-sys-color-error); background: transparent; }
 .c-dialog-actions .pill-btn:active { background: color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent); }
+
+/* Trang chọn âm thanh: thanh tiêu đề lớn như Cài đặt */
+#sound-page .subpage-bar {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: calc(10px + var(--safe-top)) 12px 12px;
+}
+#sound-page .subpage-bar h2 { font-size: 2.1rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; padding: 0 8px; }
+.sound-tab { min-height: 44px; border-radius: 22px; transition: border-radius 0.35s var(--m3e-radius-ease), background-color 0.2s; }
+.sound-tab:active { border-radius: 14px; }
+/* Sheet: tay nắm to hơn, bo góc nhất quán */
+.c-sheet { border-top: 0; border-radius: 32px 32px 0 0; }
+.sheet-handle { width: 36px; height: 4px; opacity: 0.4; }
