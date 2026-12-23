@@ -60,6 +60,8 @@ public class RingActivity extends Activity {
             web.setBackgroundColor(Color.BLACK);
             web.getSettings().setJavaScriptEnabled(true);
             web.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+            web.getSettings().setSupportZoom(false);
+            web.getSettings().setBuiltInZoomControls(false);
             web.addJavascriptInterface(new Bridge(), "Ring");
             web.setWebViewClient(new WebViewClient() {
                 @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
