@@ -1975,7 +1975,7 @@
       const ang = ((hm.h % 12) + hm.m / 60) * 30;
       const name = String(c.name || '');
       const label = name.length > 11 ? name.slice(0, 10) + '…' : name;
-      const w = Math.max(18, label.length * 4.1 + 10), L = 56 + w / 2;
+      const w = Math.max(18, label.length * 4.1 + 10), L = 42 + w / 2; // đầu nhãn tối đa ≈ 97 < 100 để không bị cắt khỏi khung
       const flip = ang > 180 && ang < 360; // nửa trái mặt đồng hồ: lật chữ để không bị ngược
       const col = colors[i % colors.length];
       return `<g transform="rotate(${ang.toFixed(2)} 100 100)">
