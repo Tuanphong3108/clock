@@ -1469,7 +1469,7 @@
     }
     setText('#st-home-tz-btn strong', t('stHomeTz'));
     setText('#st-datetime-btn strong', t('stDateTime'));
-    setText('#st-datetime-btn span', t('stDateTimeDesc'));
+    setText('#st-datetime-btn > div > span', t('stDateTimeDesc'));
     setText('#st-timer-sound-btn strong', t('stTimerSound'));
     setText('#st-timer-fade-btn strong', t('stFade'));
     const tvRow = document.querySelector('#st-timer-vibrate')?.closest('.st-row')?.querySelector('strong');
@@ -1483,7 +1483,7 @@
     setText('#batt-desc', t('battDesc'));
     setText('#batt-ok', t('battOk'));
     setText('#batt-later', t('battLater'));
-    setText('#st-battery-row span', t('stBatteryDesc'));
+    setText('#st-battery-row > div > span', t('stBatteryDesc'));
     setText('#st-timer-diag strong', t('stTimerDiag'));
     setText('#st-check-update strong', t('stCheckUpdate'));
 
