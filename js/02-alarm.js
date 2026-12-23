@@ -2077,7 +2077,32 @@
       .trim();
   }
 
+  // Trạng thái chờ API: hiện loading indicator (giống màn hình chờ), ẩn kết quả
+  function setCitySearchLoading(on) {
+    const emptyEl = $('#city-search-empty');
+    const resultsEl = $('#city-search-results');
+    if (!emptyEl) return;
+    let ld = emptyEl.querySelector('.city-loader');
+    if (on) {
+      if (!ld) {
+        ld = document.createElement('m3e-loader');
+        ld.className = 'city-loader';
+        emptyEl.prepend(ld);
+      }
+      ld.hidden = false;
+      emptyEl.classList.add('loading');
+      $('#city-search-empty-text').textContent = '';
+      emptyEl.hidden = false;
+      resultsEl.hidden = true;
+      resultsEl.replaceChildren();
+    } else {
+      emptyEl.classList.remove('loading');
+      if (ld) ld.hidden = true;
+    }
+  }
+
   function renderCityResultsList(matches, isHomeTz = false) {
+    setCitySearchLoading(false);
     const emptyEl = $('#city-search-empty');
     const emptyText = $('#city-search-empty-text');
     const resultsEl = $('#city-search-results');
@@ -2154,10 +2179,19 @@
   }
 
   async function searchCitiesOnline(query, reqId) {
+    // Không có mạng: dùng danh sách nội bộ ngay, khỏi chờ
+    if (navigator.onLine === false) {
+      if (reqId !== citySearchReqId || searchPageMode !== 'city') return;
+      renderCityResultsList(localCityMatches(normSearch(query)), false);
+      return;
+    }
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 7000);
     try {
       const apiLang = window.ClockI18n ? ClockI18n.getLang() : 'vi';
       const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=20&language=${encodeURIComponent(apiLang)}&format=json`;
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(to);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (reqId !== citySearchReqId || searchPageMode !== 'city') return;
@@ -2176,12 +2210,10 @@
           admin1: r.admin1 || '',
           tz: r.timezone,
         }));
-      if (items.length) {
-        renderCityResultsList(items, false);
-      } else {
-        renderCityResultsList(localCityMatches(normSearch(query)), false);
-      }
+      // API trả về rồi thì chỉ dùng kết quả của API (không có thì báo không tìm thấy)
+      renderCityResultsList(items, false);
     } catch {
+      clearTimeout(to);
       if (reqId !== citySearchReqId || searchPageMode !== 'city') return;
       // Fallback offline dùng danh sách nội bộ
       renderCityResultsList(localCityMatches(normSearch(query)), false);
@@ -2215,6 +2247,7 @@
     if (!q) {
       citySearchReqId++;
       clearTimeout(citySearchDebounce);
+      setCitySearchLoading(false);
       emptyText.textContent = window.ClockI18n ? ClockI18n.t('searchCity') : 'Tìm kiếm thành phố';
       emptyEl.querySelector('.material-symbols-rounded').textContent = 'search';
       emptyEl.hidden = false;
@@ -2223,9 +2256,8 @@
       return;
     }
 
-    // Hiển thị nhanh kết quả offline trước rồi gọi Open-Meteo Geocoding API (trả về tên + múi giờ IANA chuẩn)
-    const quick = localCityMatches(q);
-    if (quick.length) renderCityResultsList(quick, false);
+    // Chờ Open-Meteo Geocoding API (tên + múi giờ IANA chuẩn) với loading indicator; chỉ khi mất mạng/quá hạn mới dùng danh sách nội bộ
+    setCitySearchLoading(true);
     const reqId = ++citySearchReqId;
     clearTimeout(citySearchDebounce);
     citySearchDebounce = setTimeout(() => searchCitiesOnline(query.trim(), reqId), 280);
