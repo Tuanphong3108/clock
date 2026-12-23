@@ -467,6 +467,8 @@
     }));
     ov.hidden = false;
     ov.onclick = e => { if (e.target === ov) closeCustomDialog(); };
+    const sel = body.querySelector('.radio-row.selected');
+    if (sel) requestAnimationFrame(() => sel.scrollIntoView({ block: 'center' }));
   }
   // Đóng có animation: thêm class .closing rồi mới ẩn thật. kind: 'sheet' | 'page' | 'dialog'. Nếu bị mở lại giữa chừng thì huỷ.
   const CLOSE_MS = { sheet: 290, page: 270, dialog: 210 };
