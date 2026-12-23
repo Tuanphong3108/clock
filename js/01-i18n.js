@@ -1463,7 +1463,7 @@
     const autoRow = document.querySelector('#st-auto-home')?.closest('.st-row');
     if (autoRow) {
       const s = autoRow.querySelector('strong');
-      const sp = autoRow.querySelector('div > span');
+      const sp = autoRow.querySelector(':scope > div > span');
       if (s) s.textContent = t('stAutoHome');
       if (sp) sp.textContent = t('stAutoHomeDesc');
     }
