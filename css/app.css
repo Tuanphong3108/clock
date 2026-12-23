@@ -3319,3 +3319,20 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
   will-change: transform;
 }
 #settings-page .settings-scroll { padding-top: var(--h0); }
+
+/* 24 giờ: giờ đậm/rõ hơn, phút mỏng và mờ hơn (cả lúc bật lẫn lúc tắt) */
+.alarm-card.on .alarm-time.is-24h .at-m {
+  font-weight: 240;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 240;
+  opacity: 0.6;
+}
+.alarm-card:not(.on) .alarm-time.is-24h .at-h {
+  font-weight: 180;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 180;
+  opacity: 0.7;
+}
+.alarm-card:not(.on) .alarm-time.is-24h .at-m {
+  font-weight: 100;
+  font-variation-settings: "ROND" 100, "wdth" 25, "wght" 100;
+  opacity: 0.38;
+}
