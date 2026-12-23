@@ -27,6 +27,15 @@ public class RingActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) { if (!keepOpen) finish(); }
     };
     private boolean keepOpen;
+    private Bundle pendingNext;
+    private int gen;
+    private boolean fadeInPending;
+    private final BroadcastReceiver nextReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            pendingNext = i.getExtras();
+            if (!keepOpen) showNext(); // animation đang chạy thì đợi JS gọi finishNow()
+        }
+    };
     private final BroadcastReceiver nowPlayingReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { pushNowPlaying(); }
     };
@@ -37,6 +46,7 @@ public class RingActivity extends Activity {
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         ContextCompat.registerReceiver(this, closer, new IntentFilter(CLOSE), ContextCompat.RECEIVER_NOT_EXPORTED);
+        ContextCompat.registerReceiver(this, nextReceiver, new IntentFilter(RingService.NEXT), ContextCompat.RECEIVER_NOT_EXPORTED);
         ContextCompat.registerReceiver(this, nowPlayingReceiver, new IntentFilter(RingService.NOW_PLAYING), ContextCompat.RECEIVER_NOT_EXPORTED);
 
         isTimer = "timer".equals(getIntent().getStringExtra("mode"));
@@ -84,18 +94,13 @@ public class RingActivity extends Activity {
                 @Override public void onPageFinished(WebView v, String url) {
                     pushDynamicColors();
                     pushNowPlaying();
+                    if (fadeInPending) {
+                        fadeInPending = false;
+                        v.postDelayed(() -> v.animate().alpha(1f).setDuration(450).start(), 120);
+                    }
                 }
             });
-            String lang = ClockI18n.resolveLang(this);
-            if (isTimer) {
-                String safeLbl = (timerLabel == null || timerLabel.isEmpty()) ? ClockI18n.str(this, "timer_done") : timerLabel;
-                web.loadUrl("file:///android_asset/timer.html#label=" + android.net.Uri.encode(safeLbl) + "&endAt=" + endAt + "&lang=" + lang);
-            } else {
-                JSONObject o = AlarmScheduler.get(this, getIntent().getIntExtra("id", 0));
-                String label = o == null ? "" : o.optString("label");
-                int snoozeMin = AlarmScheduler.getSettings(this).optInt("snoozeMinutes", (int) AlarmScheduler.DEFAULT_SNOOZE_MIN);
-                web.loadUrl("file:///android_asset/alarm.html#label=" + android.net.Uri.encode(label) + "&snooze=" + snoozeMin + "&lang=" + lang);
-            }
+            loadScreen(isTimer, timerLabel, endAt, getIntent().getIntExtra("id", 0));
             root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         } catch (Throwable t) { web = null; }
 
@@ -113,6 +118,34 @@ public class RingActivity extends Activity {
         setContentView(root);
         hideSystemBars();
     }
+
+    private void loadScreen(boolean timer, String timerLabel, long endAt, int alarmId) {
+        String lang = ClockI18n.resolveLang(this);
+        if (timer) {
+            String safeLbl = (timerLabel == null || timerLabel.isEmpty()) ? ClockI18n.str(this, "timer_done") : timerLabel;
+            web.loadUrl("file:///android_asset/timer.html#label=" + android.net.Uri.encode(safeLbl) + "&endAt=" + endAt + "&lang=" + lang);
+        } else {
+            JSONObject o = AlarmScheduler.get(this, alarmId);
+            String label = o == null ? "" : o.optString("label");
+            int snoozeMin = AlarmScheduler.getSettings(this).optInt("snoozeMinutes", (int) AlarmScheduler.DEFAULT_SNOOZE_MIN);
+            web.loadUrl("file:///android_asset/alarm.html#label=" + android.net.Uri.encode(label) + "&snooze=" + snoozeMin + "&lang=" + lang);
+        }
+    }
+
+    /** Chuông trước xong animation: ẩn, nạp màn hình chuông kế tiếp rồi fade-in. */
+    private void showNext() {
+        Bundle b = pendingNext;
+        if (b == null || web == null) { finish(); return; }
+        pendingNext = null;
+        keepOpen = false;
+        gen++;
+        isTimer = "timer".equals(b.getString("mode"));
+        web.animate().cancel();
+        web.setAlpha(0f);
+        fadeInPending = true;
+        loadScreen(isTimer, b.getString("label"), b.getLong("endAt", System.currentTimeMillis()), b.getInt("id", 0));
+    }
+    private void finishOrNext() { if (pendingNext != null) showNext(); else finish(); }
 
     private void hideSystemBars() {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -192,27 +225,32 @@ public class RingActivity extends Activity {
             MainActivity.notifyWebLiveSync();
             sendBroadcast(new Intent(TIMER_STOP).setPackage(getPackageName()));
         }
+        boolean more = RingService.ringingCount > 1;
         startService(new Intent(this, RingService.class)
                 .setAction(action)
+                .putExtra("single", true)
                 .putExtra("mode", isTimer ? "timer" : "alarm"));
-        if (close) finish();
+        if (close && !more) finish();
     }
     private void keepAndSend(String action) {
         keepOpen = true;
         send(action, false);
-        web.postDelayed(this::finish, 7000); // chốt an toàn nếu JS không gọi finishNow()
+        final int g = gen;
+        web.postDelayed(() -> { if (g == gen) finishOrNext(); }, 7000); // chốt an toàn nếu JS không gọi finishNow()
     }
     private void addMinuteAndClose() { addMinuteImpl(true); }
     private void addMinuteImpl(boolean close) {
         if (!close) keepOpen = true;
         LiveStateStore.addMinuteToExpiredTimer(this);
         MainActivity.notifyWebLiveSync();
+        boolean more = RingService.ringingCount > 1;
         startService(new Intent(this, RingService.class)
                 .setAction(RingService.STOP)
+                .putExtra("single", true)
                 .putExtra("mode", "timer"));
         sendBroadcast(new Intent(TIMER_ADD_MIN).setPackage(getPackageName()));
-        if (close) finish();
-        else web.postDelayed(this::finish, 7000); // chốt an toàn
+        if (close) { if (!more) finish(); }
+        else { final int g = gen; web.postDelayed(() -> { if (g == gen) finishOrNext(); }, 7000); } // chốt an toàn
     }
     class Bridge {
         @JavascriptInterface public boolean is24Hour() {
@@ -224,7 +262,7 @@ public class RingActivity extends Activity {
         /** Tắt/báo lại nhưng giữ màn hình mở để chạy animation; JS gọi finishNow() khi xong. */
         @JavascriptInterface public void stopKeep() { runOnUiThread(() -> keepAndSend(RingService.STOP)); }
         @JavascriptInterface public void snoozeKeep() { runOnUiThread(() -> keepAndSend(RingService.SNOOZE)); }
-        @JavascriptInterface public void finishNow() { runOnUiThread(RingActivity.this::finish); }
+        @JavascriptInterface public void finishNow() { runOnUiThread(RingActivity.this::finishOrNext); }
         @JavascriptInterface public void addMinuteKeep() { runOnUiThread(() -> RingActivity.this.addMinuteImpl(false)); }
         @JavascriptInterface public void addMinute() { runOnUiThread(RingActivity.this::addMinuteAndClose); }
     }
@@ -246,6 +284,7 @@ public class RingActivity extends Activity {
     @Override protected void onDestroy() {
         unregisterReceiver(closer);
         unregisterReceiver(nowPlayingReceiver);
+        unregisterReceiver(nextReceiver);
         if (web != null) web.destroy();
         super.onDestroy();
     }

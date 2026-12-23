@@ -22,7 +22,40 @@ public class RingService extends Service {
     private int id;
     private boolean isTimer;
     // Nhiều chuông/hẹn giờ cùng kêu: giữ danh sách (key -> nhãn), âm thanh của cái đầu tiên tiếp tục phát
-    private final java.util.LinkedHashMap<String, String> ringing = new java.util.LinkedHashMap<>();
+    static class Item { boolean timer; int id; long endAt; String label; }
+    static volatile int ringingCount;
+    static final String NEXT = "com.tuanphong.clock.RING_NEXT";
+    private final java.util.LinkedHashMap<String, Item> ringing = new java.util.LinkedHashMap<>();
+    private static Item item(boolean timer, int id, long endAt, String label) {
+        Item it = new Item(); it.timer = timer; it.id = id; it.endAt = endAt; it.label = label; return it;
+    }
+    private void syncCount() { ringingCount = ringing.size(); }
+    /** Màn hình chuông tắt/báo lại riêng cái đang hiện; các chuông còn lại tiếp tục kêu và được hiện tiếp. */
+    private void handleSingle(String act, Intent i) {
+        String fk = ringing.keySet().iterator().next();
+        Item front = ringing.remove(fk);
+        if (STOP.equals(act) && front.timer) {
+            LiveStateStore.stopExpiredTimers(this);
+            MainActivity.notifyWebLiveSync();
+            sendBroadcast(new Intent(RingActivity.TIMER_STOP).setPackage(getPackageName()));
+        }
+        if (SNOOZE.equals(act) && !front.timer && front.id > 0) {
+            int customMin = i.getIntExtra(android.provider.AlarmClock.EXTRA_ALARM_SNOOZE_DURATION, -1);
+            if (customMin >= 1 && customMin <= 60) AlarmScheduler.snooze(this, front.id, customMin * 60_000L);
+            else AlarmScheduler.snooze(this, front.id);
+        }
+        Item next = ringing.values().iterator().next();
+        isTimer = next.timer;
+        id = next.id;
+        isRingingTimer = isTimer;
+        syncCount();
+        postMultiNotification();
+        sendBroadcast(new Intent(NEXT).setPackage(getPackageName())
+                .putExtra("mode", next.timer ? "timer" : "alarm")
+                .putExtra("id", next.id)
+                .putExtra("endAt", next.endAt)
+                .putExtra("label", next.label));
+    }
     private boolean anyTimer() { for (String k : ringing.keySet()) if (k.startsWith("t")) return true; return false; }
     private final Handler h = new Handler(Looper.getMainLooper());
     private Runnable fadeRunnable;
@@ -38,6 +71,10 @@ public class RingService extends Service {
                     try { m.notify(1, lastRingNotif); } catch (SecurityException ignored) {}
                 }
             }
+            return START_NOT_STICKY;
+        }
+        if ((STOP.equals(act) || SNOOZE.equals(act)) && i.getBooleanExtra("single", false) && ringing.size() > 1) {
+            handleSingle(act, i);
             return START_NOT_STICKY;
         }
         if (STOP.equals(act) || SNOOZE.equals(act)) {
@@ -68,6 +105,7 @@ public class RingService extends Service {
             }
             lastRingNotif = null;
             ringing.clear();
+            syncCount();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -86,7 +124,8 @@ public class RingService extends Service {
                 lb = o2 == null ? "" : o2.optString("label");
                 if (lb.isEmpty()) lb = ClockI18n.str(this, "alarm");
             }
-            ringing.put(key, lb);
+            ringing.put(key, item(t2, id2, t2 ? i.getLongExtra("endAt", 0) : 0, lb));
+            syncCount();
             postMultiNotification();
             return START_REDELIVER_INTENT;
         }
@@ -154,7 +193,9 @@ public class RingService extends Service {
             nb.addAction(0, ClockI18n.str(this, "snooze"), svc(SNOOZE)).addAction(0, ClockI18n.str(this, "dismiss"), svc(STOP));
         }
         ringing.clear();
-        ringing.put(isTimer ? "t" + i.getLongExtra("endAt", 0) : "a" + id, label.isEmpty() ? ClockI18n.str(this, isTimer ? "timer_done" : "alarm") : label);
+        ringing.put(isTimer ? "t" + i.getLongExtra("endAt", 0) : "a" + id,
+                item(isTimer, id, isTimer ? i.getLongExtra("endAt", 0) : 0, label.isEmpty() ? ClockI18n.str(this, isTimer ? "timer_done" : "alarm") : label));
+        syncCount();
         Notification ringNotif = nb.build();
         ringNotif.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
         lastRingNotif = ringNotif;
@@ -201,16 +242,19 @@ public class RingService extends Service {
         boolean hasAlarm = false;
         for (String k : ringing.keySet()) if (k.startsWith("a")) hasAlarm = true;
         NotificationCompat.InboxStyle inbox = new NotificationCompat.InboxStyle();
-        for (String lb : ringing.values()) inbox.addLine(lb);
+        java.util.ArrayList<String> labels = new java.util.ArrayList<>();
+        for (Item it : ringing.values()) labels.add(it.label);
+        for (String lb : labels) inbox.addLine(lb);
         Intent open = new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (isTimer) open.putExtra("mode", "timer"); else open.putExtra("id", id);
         PendingIntent full = PendingIntent.getActivity(this, 998, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder nb = new NotificationCompat.Builder(this, "ring")
                 .setSmallIcon(R.drawable.ic_clock)
-                .setContentTitle(String.format(java.util.Locale.US, ClockI18n.str(this, "ringing_n"), ringing.size()))
-                .setContentText(String.join(", ", ringing.values()))
-                .setStyle(inbox)
+                .setContentTitle(ringing.size() == 1 ? labels.get(0)
+                        : String.format(java.util.Locale.US, ClockI18n.str(this, "ringing_n"), ringing.size()))
+                .setContentText(ringing.size() == 1 ? null : String.join(", ", labels))
+                .setStyle(ringing.size() == 1 ? null : inbox)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -635,6 +679,7 @@ public class RingService extends Service {
         h.removeCallbacksAndMessages(null);
         lastNowPlaying = null;
         isRingingTimer = false;
+        ringingCount = 0;
         synchronized (this) { if (player != null) player.release(); }
         if (vib != null) vib.cancel();
         if (wake != null && wake.isHeld()) wake.release();

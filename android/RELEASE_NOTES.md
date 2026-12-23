@@ -1,3 +1,2 @@
-- Nhiều chuông báo/hẹn giờ cùng kêu: không còn ghi đè nhau. Thông báo gộp thành "N chuông đang kêu" liệt kê từng nhãn, âm thanh đang phát giữ nguyên; Tắt sẽ tắt tất cả, Báo lại sẽ báo lại tất cả báo thức đang kêu.
-- Tìm thành phố hiện loading, sửa tên thành phố đè giờ ở đồng hồ thế giới.
+- Nhiều chuông báo/hẹn giờ cùng kêu: màn hình chuông xử lý lần lượt từng cái. Tắt/Báo lại/+1:00 xong animation của chuông trước thì fade-in màn hình chuông kế tiếp (nhạc vẫn phát liên tục). Nút trên thông báo vẫn tắt/báo lại tất cả.
 - Chưa test trên máy thật.
