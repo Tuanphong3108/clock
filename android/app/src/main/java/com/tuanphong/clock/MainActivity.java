@@ -77,8 +77,9 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (u != null && "appassets.androidplatform.net".equals(u.getHost()) && "/__mpcover/".equals(u.getPath())) {
                     String path = u.getQueryParameter("p");
+                    String ed = u.getQueryParameter("ed");
                     if (path != null && !path.isEmpty()) {
-                        android.os.ParcelFileDescriptor pfd = MediaLink.openCover(MainActivity.this, path);
+                        android.os.ParcelFileDescriptor pfd = MediaLink.openCover(MainActivity.this, path, ed);
                         if (pfd != null) {
                             java.util.Map<String, String> headers = new java.util.HashMap<>();
                             headers.put("Cache-Control", "public, max-age=604800");
@@ -595,10 +596,17 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> applyBackEnabled(on));
         }
         @JavascriptInterface public boolean mpInstalled() {
-            try { getPackageManager().getPackageInfo("com.tuanphong.mediaplayer", 0); return true; } catch (Exception e) { return false; }
+            try { getPackageManager().getPackageInfo(MediaLink.PKG_STD, 0); return true; } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public boolean mpMd1Installed() {
+            try { getPackageManager().getPackageInfo(MediaLink.PKG_MD1, 0); return true; } catch (Exception e) { return false; }
         }
         @JavascriptInterface public String mpLibrary() {
             String j = MediaLink.library(MainActivity.this);
+            return j == null ? "" : j;
+        }
+        @JavascriptInterface public String mpLibraryFor(String ed) {
+            String j = MediaLink.library(MainActivity.this, ed);
             return j == null ? "" : j;
         }
         @JavascriptInterface public void setMpShuffle(String id, boolean on) {
@@ -681,9 +689,10 @@ public class MainActivity extends Activity {
                 boolean isDefault = "default".equals(id);
                 boolean stock = StockSounds.isStock(id);
                 if (id != null && id.startsWith("mp_")) {
+                    String ed = MediaLink.editionOf(MainActivity.this, id);
                     java.util.List<String> q = MediaLink.resolve(MainActivity.this, id);
                     for (String mp : q) {
-                        android.os.ParcelFileDescriptor pfd = MediaLink.open(MainActivity.this, mp);
+                        android.os.ParcelFileDescriptor pfd = MediaLink.open(MainActivity.this, mp, ed);
                         if (pfd == null) continue;
                         MediaPlayer p = new MediaPlayer();
                         try {
