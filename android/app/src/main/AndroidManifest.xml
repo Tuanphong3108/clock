@@ -19,6 +19,8 @@
     <queries>
         <package android:name="com.tuanphong.mediaplayer" />
         <provider android:authorities="com.tuanphong.mediaplayer.clocklink" />
+        <package android:name="com.tuanphong.mediaplayer.md1" />
+        <provider android:authorities="com.tuanphong.mediaplayer.md1.clocklink" />
     </queries>
 
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
