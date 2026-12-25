@@ -408,6 +408,7 @@ public class RingService extends Service {
     private java.util.Map<String, String[]> mpTrackMeta;
     private String mpLastPath;
     private String mpLastKey;
+    private String mpEd = "std";
     private int mpIdx;
     private int mpFade;
     private boolean mpShuffle;
@@ -457,10 +458,10 @@ public class RingService extends Service {
         } catch (Exception ignored) {}
     }
 
-    private void loadMpTrackMeta() {
+    private void loadMpTrackMeta(String ed) {
         java.util.Map<String, String[]> map = new java.util.HashMap<>();
         try {
-            String lib = MediaLink.library(this);
+            String lib = MediaLink.library(this, ed);
             if (lib != null) {
                 org.json.JSONArray tracks = new JSONObject(lib).optJSONArray("tracks");
                 for (int i = 0; tracks != null && i < tracks.length(); i++) {
@@ -500,6 +501,7 @@ public class RingService extends Service {
     }
 
     private boolean startMedia(String soundId, int fadeInSec) {
+        mpEd = MediaLink.editionOf(this, soundId);
         mpQueue = MediaLink.resolve(this, soundId);
         if (mpQueue.isEmpty()) return false;
         mpIdx = 0;
@@ -507,11 +509,11 @@ public class RingService extends Service {
         mpLastKey = "mp_last_" + (isTimer ? "timer" : ("alarm_" + id)) + "_" + soundId;
         String prevLast = AlarmScheduler.prefs(this).getString(mpLastKey, null);
         mpLastPath = prevLast;
-        loadMpTrackMeta();
+        loadMpTrackMeta(mpEd);
         JSONObject src = AlarmScheduler.getMpSource(this, soundId);
         mpShuffle = hasShufflePref ? mpShufflePref : (src != null && src.optBoolean("sh", false));
         if (mpShuffle && mpQueue.size() > 1) {
-            mpArtists = MediaLink.artistMap(this);
+            mpArtists = MediaLink.artistMap(this, mpEd);
             // Chọn ngẫu nhiên 1 bài mở đầu (ưu tiên khác bài kêu lần trước), rồi xáo trộn lại phần còn lại
             java.util.Random rng = new java.util.Random();
             java.util.List<Integer> candidates = new java.util.ArrayList<>();
@@ -596,7 +598,7 @@ public class RingService extends Service {
         for (int t = 0; t < n; t++) {
             int i = (from + t) % n;
             String path = mpQueue.get(i);
-            ParcelFileDescriptor pfd = MediaLink.open(this, path);
+            ParcelFileDescriptor pfd = MediaLink.open(this, path, mpEd);
             if (pfd == null) continue;
             MediaPlayer p = new MediaPlayer();
             try {
