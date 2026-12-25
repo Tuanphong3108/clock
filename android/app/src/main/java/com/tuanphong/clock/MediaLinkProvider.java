@@ -22,11 +22,12 @@ import org.json.JSONObject;
 public class MediaLinkProvider extends ContentProvider {
     static final String AUTH = "com.tuanphong.clock.medialink";
     private static final String ALLOWED = "com.tuanphong.mediaplayer";
+    private static final String ALLOWED_MD1 = "com.tuanphong.mediaplayer.md1";
 
     private void check() {
         String cp = getCallingPackage();
         Context c = getContext();
-        if (cp == null || !(cp.equals(ALLOWED) || (c != null && cp.equals(c.getPackageName())))) {
+        if (cp == null || !(cp.equals(ALLOWED) || cp.equals(ALLOWED_MD1) || (c != null && cp.equals(c.getPackageName())))) {
             throw new SecurityException("Not allowed");
         }
     }
