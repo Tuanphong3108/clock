@@ -599,7 +599,10 @@ public class MainActivity extends Activity {
             try { getPackageManager().getPackageInfo(MediaLink.PKG_STD, 0); return true; } catch (Exception e) { return false; }
         }
         @JavascriptInterface public boolean mpMd1Installed() {
-            try { getPackageManager().getPackageInfo(MediaLink.PKG_MD1, 0); return true; } catch (Exception e) { return false; }
+            try { getPackageManager().getPackageInfo(MediaLink.PKG_MD1, 0); } catch (Exception e) { return false; }
+            // Đồng bộ 2 chiều đang bật + đã có bản thường -> ẩn tab MD1 (dữ liệu đã giống nhau)
+            if (mpInstalled() && MediaLink.peerSyncOn(MainActivity.this)) return false;
+            return true;
         }
         @JavascriptInterface public String mpLibrary() {
             String j = MediaLink.library(MainActivity.this);

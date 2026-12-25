@@ -1,3 +1,2 @@
-- Hỗ trợ **Media Player MD1** (`com.tuanphong.mediaplayer.md1`) trong phần chọn chuông: tự hiện tab `Media Player MD1` cạnh `Media Player` và mục trong bottom sheet thêm âm thanh khi đã cài app.
-- Đọc thư viện, ảnh bìa, phát thử và phát chuông trực tiếp từ MD1; dùng tiền tố `mp_md1_` để không đụng với nguồn nhạc của bản Media Player thường.
+- Khi đồng bộ 2 chiều giữa Media Player và Media Player MD1 đang bật, ẩn tab/mục **Media Player MD1** trong phần chọn chuông (dữ liệu hai bản đã giống nhau).
 - Chưa test trên máy thật.

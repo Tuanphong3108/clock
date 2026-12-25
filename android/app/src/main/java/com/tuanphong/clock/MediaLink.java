@@ -26,6 +26,17 @@ final class MediaLink {
 
     private MediaLink() {}
 
+    /** Đồng bộ 2 chiều Media Player <-> MD1 đang bật (ở bất kỳ bản nào): thư viện giống nhau nên chỉ cần 1 nguồn. */
+    static boolean peerSyncOn(Context c) {
+        String[] auths = {AUTH, AUTH_MD1};
+        for (String a : auths) {
+            try (Cursor cur = c.getContentResolver().query(Uri.parse("content://" + a + "/syncstate"), null, null, null, null)) {
+                if (cur != null && cur.moveToFirst() && "1".equals(cur.getString(0))) return true;
+            } catch (Throwable ignored) {}
+        }
+        return false;
+    }
+
     static String authFor(String ed) {
         return "md1".equals(ed) ? AUTH_MD1 : AUTH;
     }
