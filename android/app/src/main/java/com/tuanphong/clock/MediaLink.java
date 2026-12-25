@@ -17,14 +17,38 @@ import java.util.List;
  * để người gọi rơi về chuông mặc định.
  */
 final class MediaLink {
+    static final String PKG_STD = "com.tuanphong.mediaplayer";
+    static final String PKG_MD1 = "com.tuanphong.mediaplayer.md1";
     static final String AUTH = "com.tuanphong.mediaplayer.clocklink";
+    static final String AUTH_MD1 = "com.tuanphong.mediaplayer.md1.clocklink";
     private static final Uri LIB = Uri.parse("content://" + AUTH + "/library");
+    private static final Uri LIB_MD1 = Uri.parse("content://" + AUTH_MD1 + "/library");
 
     private MediaLink() {}
 
+    static String authFor(String ed) {
+        return "md1".equals(ed) ? AUTH_MD1 : AUTH;
+    }
+
+    static String editionOf(Context c, String id) {
+        try {
+            JSONObject s = AlarmScheduler.getMpSource(c, id);
+            if (s != null) {
+                String ed = s.optString("ed", "").trim();
+                if ("md1".equals(ed) || "std".equals(ed)) return ed;
+            }
+        } catch (Throwable ignored) {}
+        return (id != null && id.startsWith("mp_md1_")) ? "md1" : "std";
+    }
+
     /** JSON {v, tracks:[{p,t,a}], playlists:[{id,n,p[]}]} hoặc null. */
     static String library(Context c) {
-        try (Cursor cur = c.getContentResolver().query(LIB, null, null, null, null)) {
+        return library(c, "std");
+    }
+
+    static String library(Context c, String ed) {
+        Uri uri = "md1".equals(ed) ? LIB_MD1 : LIB;
+        try (Cursor cur = c.getContentResolver().query(uri, null, null, null, null)) {
             if (cur != null && cur.moveToFirst()) {
                 String j = cur.getString(0);
                 if (j != null && j.length() > 2) return j;
@@ -34,24 +58,36 @@ final class MediaLink {
     }
 
     static ParcelFileDescriptor open(Context c, String path) {
+        return open(c, path, "std");
+    }
+
+    static ParcelFileDescriptor open(Context c, String path, String ed) {
         try {
-            Uri u = new Uri.Builder().scheme("content").authority(AUTH).path("track").appendQueryParameter("p", path).build();
+            Uri u = new Uri.Builder().scheme("content").authority(authFor(ed)).path("track").appendQueryParameter("p", path).build();
             return c.getContentResolver().openFileDescriptor(u, "r");
         } catch (Throwable t) { return null; }
     }
 
     static ParcelFileDescriptor openCover(Context c, String path) {
+        return openCover(c, path, "std");
+    }
+
+    static ParcelFileDescriptor openCover(Context c, String path, String ed) {
         try {
-            Uri u = new Uri.Builder().scheme("content").authority(AUTH).path("cover").appendQueryParameter("p", path).build();
+            Uri u = new Uri.Builder().scheme("content").authority(authFor(ed)).path("cover").appendQueryParameter("p", path).build();
             return c.getContentResolver().openFileDescriptor(u, "r");
         } catch (Throwable t) { return null; }
     }
 
     /** Bản đồ path -> artist (chữ thường, đã trim) từ Media Player để tránh phát liên tiếp cùng nghệ sĩ khi Shuffle. */
     static java.util.Map<String, String> artistMap(Context c) {
+        return artistMap(c, "std");
+    }
+
+    static java.util.Map<String, String> artistMap(Context c, String ed) {
         java.util.Map<String, String> map = new java.util.HashMap<>();
         try {
-            String lib = library(c);
+            String lib = library(c, ed);
             if (lib == null) return map;
             JSONArray tracks = new JSONObject(lib).optJSONArray("tracks");
             for (int i = 0; tracks != null && i < tracks.length(); i++) {
@@ -83,7 +119,7 @@ final class MediaLink {
             JSONArray snap = s.optJSONArray("p");
             String k = s.optString("k");
             if ("p".equals(k) || "liked".equals(k) || "album".equals(k) || "artist".equals(k)) {
-                String lib = library(c);
+                String lib = library(c, editionOf(c, id));
                 if (lib != null) {
                     JSONObject root = new JSONObject(lib);
                     if ("liked".equals(k)) {
