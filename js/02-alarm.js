@@ -3096,7 +3096,8 @@
   // --- SOUND PICKER ---
   let soundPickCb = null, soundPickCurrent = 'default', soundPickKind = 'alarm', soundPickShuffle = false;
   function switchSoundTab(tab) {
-    const isMedia = tab === 'media';
+    const isMedia = tab === 'media' || tab === 'media-md1';
+    if (isMedia) activeMpEd = tab === 'media-md1' ? 'md1' : 'std';
     $$('.sound-tab').forEach(b => {
       const active = b.dataset.stab === tab;
       b.classList.toggle('active', active);
@@ -3124,7 +3125,9 @@
   });
 
   // --- Tab Media Player: chọn bài lẻ / danh sách phát từ app Media Player làm chuông ---
-  let mpLib = null, mpQuery = '';
+  let activeMpEd = 'std', mpQuery = '';
+  const mpLibs = { std: null, md1: null };
+  const mpMd1Available = () => !!(ClockBridge.isAndroid && ClockBridge.mpMd1Installed && ClockBridge.mpMd1Installed());
   const MP_MAX_ROWS = 150;
   const mpHash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36); };
   const mpNorm = str => String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
@@ -3173,7 +3176,7 @@
       ico.innerHTML = `<span class="material-symbols-rounded">${icon}</span>`;
     };
     const coverUrl = opts.coverPath && ClockBridge.isAndroid && ClockBridge.mpCoverUrl
-      ? ClockBridge.mpCoverUrl(opts.coverPath)
+      ? ClockBridge.mpCoverUrl(opts.coverPath, activeMpEd)
       : '';
     if (coverUrl) {
       ico.classList.add('mp-art');
@@ -3211,9 +3214,10 @@
   }
   function mpPick(id, name, src) {
     src.sh = !!soundPickShuffle;
+    src.ed = activeMpEd;
     if (!ClockBridge.saveMpSource(id, src)) { toast(window.ClockI18n ? ClockI18n.t('mpPickError') : 'Không chọn được nhạc này'); return; }
     const names = readJson('clock-mp-names', {});
-    names[id] = name || 'Media Player';
+    names[id] = name || (activeMpEd === 'md1' ? 'Media Player MD1' : 'Media Player');
     writeJson('clock-mp-names', names);
     soundPickCurrent = id;
     if (soundPickCb) soundPickCb(id);
@@ -3226,12 +3230,15 @@
       mpShowEmpty(tr('mpAndroidOnlyTitle'), tr('mpAndroidOnlyDesc'), false);
       return;
     }
-    if (reload || mpLib === null) mpLib = ClockBridge.mpLibrary();
-    const lib = mpLib;
+    const ed = activeMpEd;
+    const idPfx = ed === 'md1' ? 'mp_md1_' : 'mp_';
+    if (reload || mpLibs[ed] === null) mpLibs[ed] = ClockBridge.mpLibrary(ed);
+    const lib = mpLibs[ed];
     if (!lib || !Array.isArray(lib.tracks)) {
-      if (!ClockBridge.mpInstalled()) {
+      const installed = ed === 'md1' ? mpMd1Available() : ClockBridge.mpInstalled();
+      if (!installed) {
         mpShowEmpty(tr('mpNotInstalledTitle'), tr('mpNotInstalledDesc'), true);
-        mpShowFrame();
+        if (ed !== 'md1') mpShowFrame(); else mpKillFrame();
         return;
       }
       mpKillFrame();
@@ -3246,11 +3253,12 @@
     const match = (...f) => !q || f.some(x => mpNorm(x).includes(q));
     const likedPaths = Array.isArray(lib.liked) ? lib.liked : [];
     const likedLabel = tr('mpLikedSongs');
+    const likedId = idPfx + 'liked';
     const showLiked = likedPaths.length > 0 && match(likedLabel, 'Bài hát đã thích', 'Yêu thích', 'Liked Songs');
     $('#mp-liked-title').hidden = !showLiked;
     $('#mp-liked-list').replaceChildren(...(showLiked ? [
-      mpRow('favorite', likedLabel, tr('mpTrackCount', { n: likedPaths.length }), 'mp_liked',
-        () => mpPick('mp_liked', likedLabel, { k: 'liked', n: likedLabel, p: likedPaths }),
+      mpRow('favorite', likedLabel, tr('mpTrackCount', { n: likedPaths.length }), likedId,
+        () => mpPick(likedId, likedLabel, { k: 'liked', n: likedLabel, p: likedPaths }),
         { variant: 'pl-liked' })
     ] : []));
     const formatMpArtist = raw => {
@@ -3273,7 +3281,7 @@
     const trFallback = tr('mpTrackFallback');
     $('#mp-pl-title').hidden = !pls.length;
     $('#mp-pl-list').replaceChildren(...pls.map(p => {
-      const id = 'mp_p_' + mpHash(String(p.id));
+      const id = idPfx + 'p_' + mpHash(String(p.id));
       const variant = p.k === 'smart' ? 'pl-smart' : (p.k === 'ai' ? 'pl-ai' : 'pl');
       const plIcon = p.k ? 'auto_awesome' : 'playlist_play';
       const prefix = p.k === 'smart' ? tr('mpSmartPrefix') : (p.k === 'ai' ? tr('mpAiPrefix') : '');
@@ -3283,7 +3291,7 @@
     }));
     $('#mp-al-title').hidden = !als.length;
     $('#mp-al-list').replaceChildren(...als.slice(0, MP_MAX_GROUPS).map(a => {
-      const id = 'mp_al_' + mpHash(String(a.id));
+      const id = idPfx + 'al_' + mpHash(String(a.id));
       const artistLabel = a.a ? formatMpArtist(a.a) : '';
       const sub = `${artistLabel ? artistLabel + ' · ' : ''}${tr('mpTrackCount', { n: a.p.length })}`;
       return mpRow('album', a.n || alFallback, sub, id,
@@ -3292,7 +3300,7 @@
     }));
     $('#mp-ar-title').hidden = !ars.length;
     $('#mp-ar-list').replaceChildren(...ars.slice(0, MP_MAX_GROUPS).map(ar => {
-      const id = 'mp_ar_' + mpHash(String(ar.id));
+      const id = idPfx + 'ar_' + mpHash(String(ar.id));
       return mpRow('person', ar.n || arFallback, tr('mpTrackCount', { n: ar.p.length }), id,
         () => mpPick(id, ar.n || arFallback, { k: 'artist', n: ar.n || '', pl: String(ar.id), p: ar.p }),
         { variant: 'ar' });
@@ -3300,7 +3308,7 @@
     $('#mp-tr-title').hidden = !trs.length;
     const shown = trs.slice(0, MP_MAX_ROWS);
     $('#mp-tr-list').replaceChildren(...shown.map(t => {
-      const id = 'mp_t_' + mpHash(String(t.p));
+      const id = idPfx + 't_' + mpHash(String(t.p));
       return mpRow('music_note', t.t, formatMpArtist(t.a), id,
         () => mpPick(id, t.t || trFallback, { k: 't', n: t.t || '', p: [t.p] }),
         { coverPath: t.p });
@@ -3339,8 +3347,12 @@
     returnToAlarmSheet = !!fromAlarmSheet;
     $('#sound-page-title').textContent = title;
     renderSounds();
+    const md1Tab = $('.sound-tab[data-stab="media-md1"]');
+    const hasMd1 = mpMd1Available();
+    if (md1Tab) md1Tab.hidden = !hasMd1;
     $('#sound-page').hidden = false;
-    switchSoundTab(/^mp_/.test(current || '') ? 'media' : 'sound');
+    const initTab = (/^mp_md1_/.test(current || '') && hasMd1) ? 'media-md1' : (/^mp_/.test(current || '') ? 'media' : 'sound');
+    switchSoundTab(initTab);
   }
   function closeSoundPicker() {
     stopPreview();
@@ -3486,8 +3498,14 @@
     sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }
   $('#sound-add-btn').onclick = () => {
-    // Media Player khả dụng thì cho chọn nguồn; không thì mở chọn tệp luôn
-    if (!(ClockBridge.isAndroid && ClockBridge.mpInstalled())) { pickLocalSoundFile(); return; }
+    // Có ít nhất một bản Media Player khả dụng thì cho chọn nguồn; không thì mở chọn tệp luôn
+    const hasStd = ClockBridge.isAndroid && ClockBridge.mpInstalled();
+    const hasMd1 = mpMd1Available();
+    if (!(hasStd || hasMd1)) { pickLocalSoundFile(); return; }
+    const mpBtn = $('#sound-source-mp');
+    const md1Btn = $('#sound-source-mp-md1');
+    if (mpBtn) mpBtn.hidden = !hasStd;
+    if (md1Btn) md1Btn.hidden = !hasMd1;
     ClockBridge.haptic('tick');
     $('#sound-source-sheet').hidden = false;
   };
@@ -3496,6 +3514,12 @@
   $('#sound-source-mp').onclick = () => {
     closeSoundSourceSheet();
     switchSoundTab('media');
+    setTimeout(mpScrollToTracks, 120);
+  };
+  const mpMd1SrcBtn = $('#sound-source-mp-md1');
+  if (mpMd1SrcBtn) mpMd1SrcBtn.onclick = () => {
+    closeSoundSourceSheet();
+    switchSoundTab('media-md1');
     setTimeout(mpScrollToTracks, 120);
   };
   window.__onAndroidAudioPicked = item => {
