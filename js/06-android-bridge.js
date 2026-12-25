@@ -155,7 +155,13 @@
       if (A && typeof A.deleteCustomAudio === 'function') { try { A.deleteCustomAudio(String(id)); } catch {} }
     },
     // Liên kết Media Player: thư viện bài/danh sách phát được chia sẻ (null nếu chưa cài / chưa mở / lỗi)
-    mpLibrary: () => {
+    mpLibrary: ed => {
+      if (ed === 'md1') {
+        if (A && typeof A.mpLibraryFor === 'function') {
+          try { const j = String(A.mpLibraryFor('md1') || ''); return j ? JSON.parse(j) : null; } catch {}
+        }
+        return null;
+      }
       if (A && typeof A.mpLibrary === 'function') {
         try { const j = String(A.mpLibrary() || ''); return j ? JSON.parse(j) : null; } catch {}
       }
@@ -167,6 +173,10 @@
     mpInstalled: () => {
       if (A && typeof A.mpInstalled === 'function') { try { return !!A.mpInstalled(); } catch {} }
       return true;
+    },
+    mpMd1Installed: () => {
+      if (A && typeof A.mpMd1Installed === 'function') { try { return !!A.mpMd1Installed(); } catch {} }
+      return false;
     },
     setMpShuffle: (id, on) => {
       if (A && typeof A.setMpShuffle === 'function') { try { A.setMpShuffle(String(id), !!on); return true; } catch {} }
@@ -180,7 +190,7 @@
       if (A && typeof A.getMpSourceName === 'function') { try { return String(A.getMpSourceName(String(id)) || '').trim(); } catch {} }
       return '';
     },
-    mpCoverUrl: path => path ? 'https://appassets.androidplatform.net/__mpcover/?p=' + encodeURIComponent(String(path)) : '',
+    mpCoverUrl: (path, ed) => path ? 'https://appassets.androidplatform.net/__mpcover/?p=' + encodeURIComponent(String(path)) + (ed === 'md1' ? '&ed=md1' : '') : '',
     getDefaultSoundTitle: kind => {
       if (A && typeof A.getDefaultSoundTitle === 'function') {
         try { return String(A.getDefaultSoundTitle(String(kind || 'alarm')) || '').trim(); } catch {}
