@@ -1,2 +1,1 @@
-- Khi đồng bộ 2 chiều giữa Media Player và Media Player MD1 đang bật, ẩn tab/mục **Media Player MD1** trong phần chọn chuông (dữ liệu hai bản đã giống nhau).
-- Chưa test trên máy thật.
+- Thêm cài đặt **Yêu cầu xác thực từ màn hình khoá** (mặc định tắt): khi bật và máy đang khoá, phải mở khoá bằng vân tay/mã PIN/hình mở khoá mới tắt hoặc báo lại được chuông báo thức, tắt hoặc +1:00 hẹn giờ (kể cả bằng nút âm lượng). Chuông vẫn kêu trong lúc xác thực.

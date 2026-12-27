@@ -1,6 +1,7 @@
 package com.tuanphong.clock;
 
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.*;
 import android.graphics.Color;
 import android.os.*;
@@ -110,11 +111,11 @@ public class RingActivity extends Activity {
         fallback.setOrientation(LinearLayout.VERTICAL);
         fallback.setGravity(Gravity.CENTER);
         if (isTimer) {
-            fallback.addView(btn(ClockI18n.str(this, "stop"), () -> send(RingService.STOP)));
-            fallback.addView(btn("+1:00", this::addMinuteAndClose));
+            fallback.addView(btn(ClockI18n.str(this, "stop"), () -> withAuth(ok -> { if (ok) send(RingService.STOP); })));
+            fallback.addView(btn("+1:00", () -> withAuth(ok -> { if (ok) addMinuteAndClose(); })));
         } else {
-            fallback.addView(btn(ClockI18n.str(this, "dismiss"), () -> send(RingService.STOP)));
-            fallback.addView(btn(ClockI18n.str(this, "snooze"), () -> send(RingService.SNOOZE)));
+            fallback.addView(btn(ClockI18n.str(this, "dismiss"), () -> withAuth(ok -> { if (ok) send(RingService.STOP); })));
+            fallback.addView(btn(ClockI18n.str(this, "snooze"), () -> withAuth(ok -> { if (ok) send(RingService.SNOOZE); })));
         }
         root.addView(fallback, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
@@ -220,6 +221,29 @@ public class RingActivity extends Activity {
         b.setOnClickListener(v -> r.run());
         return b;
     }
+    private boolean authPending;
+    /** Bật "Yêu cầu xác thực từ màn hình khoá" + máy đang khoá + có khoá bảo mật -> phải mở khoá mới tắt/báo lại được. */
+    private boolean needsAuth() {
+        try {
+            if (!AlarmScheduler.getSettings(this).optBoolean("requireAuthLock", false)) return false;
+            KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+            return km != null && km.isKeyguardLocked() && km.isDeviceSecure();
+        } catch (Throwable t) { return false; }
+    }
+    /** Gọi done(true) khi được phép (không cần xác thực hoặc đã mở khoá), done(false) nếu huỷ/lỗi. Chuông vẫn kêu trong lúc chờ. */
+    private void withAuth(java.util.function.Consumer<Boolean> done) {
+        if (!needsAuth()) { done.accept(true); return; }
+        if (authPending) return;
+        KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        authPending = true;
+        try {
+            km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
+                @Override public void onDismissSucceeded() { authPending = false; done.accept(true); }
+                @Override public void onDismissCancelled() { authPending = false; done.accept(false); }
+                @Override public void onDismissError() { authPending = false; done.accept(false); }
+            });
+        } catch (Throwable t) { authPending = false; done.accept(false); }
+    }
     private void send(String action) { send(action, true); }
     private void send(String action, boolean close) {
         if (isTimer && RingService.STOP.equals(action)) {
@@ -258,6 +282,14 @@ public class RingActivity extends Activity {
         @JavascriptInterface public boolean is24Hour() {
             try { return android.text.format.DateFormat.is24HourFormat(RingActivity.this); } catch (Exception e) { return true; }
         }
+        @JavascriptInterface public boolean needsAuth() { return RingActivity.this.needsAuth(); }
+        /** Hiện khung xác thực của hệ thống; xong gọi window.<cb>(true|false) trong trang. */
+        @JavascriptInterface public void authenticate(String cb) {
+            final String fn = (cb != null && cb.matches("[A-Za-z_$][A-Za-z0-9_$]*")) ? cb : null;
+            runOnUiThread(() -> withAuth(ok -> {
+                if (fn != null && web != null) web.evaluateJavascript("window." + fn + "&&window." + fn + "(" + ok + ")", null);
+            }));
+        }
         @JavascriptInterface public void ready() { runOnUiThread(() -> fallback.setVisibility(android.view.View.GONE)); }
         @JavascriptInterface public void stop() { runOnUiThread(() -> send(RingService.STOP)); }
         @JavascriptInterface public void snooze() { runOnUiThread(() -> send(RingService.SNOOZE)); }
@@ -272,11 +304,10 @@ public class RingActivity extends Activity {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
             String action = AlarmScheduler.getSettings(this).optString("volumeButtonAction", "volume");
             if ("dismiss".equals(action)) {
-                send(RingService.STOP);
+                withAuth(ok -> { if (ok) send(RingService.STOP); });
                 return true;
             } else if ("snooze".equals(action)) {
-                if (isTimer) addMinuteAndClose();
-                else send(RingService.SNOOZE);
+                withAuth(ok -> { if (ok) { if (isTimer) addMinuteAndClose(); else send(RingService.SNOOZE); } });
                 return true;
             }
         }

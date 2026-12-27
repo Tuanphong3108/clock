@@ -4,7 +4,7 @@
 <script>try{if(!window.AndroidClock&&!/[?&]preview\b/.test(location.search))document.documentElement.classList.add('web-landing')}catch(e){}</script>
   <meta charset="utf-8">
   <meta id="theme-meta" name="theme-color" content="#121216">
-  <meta name="app-version" content="clock-m3e-redesign-50">
+  <meta name="app-version" content="clock-m3e-redesign-51">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content,maximum-scale=1,user-scalable=no">
   <meta id="color-scheme-meta" name="color-scheme" content="dark light">
   <title>Đồng hồ</title>
@@ -347,6 +347,11 @@
           <span class="material-symbols-rounded st-lead" aria-hidden="true">volume_up</span>
           <div><strong>Nút âm lượng khi chuông báo đang kêu</strong><span id="st-volbtn-val">Điều khiển âm lượng</span></div>
         </button>
+        <div class="st-row static" id="st-require-auth-row">
+          <span class="material-symbols-rounded st-lead" aria-hidden="true">lock</span>
+          <div><strong>Yêu cầu xác thực từ màn hình khoá</strong><span>Phải mở khoá thiết bị mới tắt hoặc báo lại được</span></div>
+          <label class="c-switch"><input type="checkbox" id="st-require-auth" aria-label="Yêu cầu xác thực từ màn hình khoá"><span class="c-switch-track"><span class="c-switch-thumb"><span class="material-symbols-rounded c-sw-on" aria-hidden="true">check</span><span class="material-symbols-rounded c-sw-off" aria-hidden="true">close</span></span></span></label>
+        </div>
         <button type="button" class="st-row" id="st-weekstart-btn">
           <span class="material-symbols-rounded st-lead" aria-hidden="true">calendar_view_week</span>
           <div><strong>Tuần bắt đầu vào</strong><span id="st-weekstart-val">Thứ hai</span></div>

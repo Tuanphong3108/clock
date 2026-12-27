@@ -3568,6 +3568,7 @@
     $('#st-timer-sound-val').textContent = soundName(settings.timerSound);
     $('#st-timer-fade-val').textContent = settings.timerFadeInSeconds ? `${settings.timerFadeInSeconds} ${tr('unitSec')}` : tr('never');
     $('#st-timer-vibrate').checked = !!settings.timerVibrate;
+    $('#st-require-auth').checked = !!settings.requireAuthLock;
 
     const themeVal = $('#st-theme-val');
     if (themeVal) {
@@ -3878,6 +3879,7 @@
     ], settings.timerFadeInSeconds, v => updateSetting({ timerFadeInSeconds: v }));
   };
   $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').checked }));
+  $('#st-require-auth').addEventListener('change', () => updateSetting({ requireAuthLock: $('#st-require-auth').checked }));
   const stThemeBtn = $('#st-theme-btn');
   if (stThemeBtn) stThemeBtn.onclick = () => openRadioDialog(window.ClockI18n ? ClockI18n.t('stTheme') : 'Chủ đề', [
     { value: 'system', label: window.ClockI18n ? ClockI18n.t('themeSystem') : 'Hệ thống' },

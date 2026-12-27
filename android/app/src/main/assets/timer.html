@@ -628,15 +628,30 @@
       curStr = next;
     };
     // Dừng: fade-out toàn bộ UI rồi ẩn
-    const doStop = () => {
-      if (leaving) return; leaving = true;
+    // "Yêu cầu xác thực từ màn hình khoá": hỏi native trước khi chạy hành động; huỷ thì không làm gì (chuông vẫn kêu)
+    const authGate = fn => {
+      try {
+        if (window.Ring?.needsAuth?.()) {
+          window.__authDone = ok => { if (ok) fn(true); };
+          window.Ring.authenticate('__authDone');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    };
+    const doStop = authed => {
+      if (leaving) return;
+      if (authed !== true && authGate(doStop)) return;
+      leaving = true;
       document.body.classList.add('out-all');
       window.Ring?.stopKeep ? window.Ring.stopKeep() : window.Ring?.stop();
       finishLater(480);
     };
     // +1:00: fade-out UI trừ đồng hồ, cuộn thành 01:00, đếm ngược 2s rồi ẩn
-    const doAdd = () => {
-      if (leaving) return; leaving = true;
+    const doAdd = authed => {
+      if (leaving) return;
+      if (authed !== true && authGate(doAdd)) return;
+      leaving = true;
       curStr = ovEl.textContent;
       document.body.classList.add('out-add');
       if (window.Ring?.addMinuteKeep) window.Ring.addMinuteKeep(); else window.Ring?.addMinute();

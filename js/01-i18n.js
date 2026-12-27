@@ -46,6 +46,8 @@
       stDateTimeDesc: 'Mở cài đặt hệ thống',
       stTimerSound: 'Âm thanh hẹn giờ',
       stTimerVibrate: 'Bộ hẹn giờ rung',
+      stRequireAuth: 'Yêu cầu xác thực từ màn hình khoá',
+      stRequireAuthDesc: 'Phải mở khoá thiết bị mới tắt hoặc báo lại được',
       stTheme: 'Chủ đề',
       stLanguage: 'Ngôn ngữ',
       stPermFs: 'Thông báo toàn màn hình khoá',
@@ -266,6 +268,8 @@
       stDateTimeDesc: 'Open system settings',
       stTimerSound: 'Timer sound',
       stTimerVibrate: 'Timer vibrate',
+      stRequireAuth: 'Require authentication on lock screen',
+      stRequireAuthDesc: 'Unlock the device to dismiss or snooze alarms and timers',
       stTheme: 'Theme',
       stLanguage: 'Language',
       stPermFs: 'Full-screen notifications',
@@ -486,6 +490,8 @@
       stDateTimeDesc: 'システム設定を開く',
       stTimerSound: 'タイマーのサウンド',
       stTimerVibrate: 'タイマーのバイブレーション',
+      stRequireAuth: 'ロック画面で認証を要求',
+      stRequireAuthDesc: 'アラームやタイマーを止める・スヌーズするには端末のロック解除が必要',
       stTheme: 'テーマ',
       stLanguage: '言語',
       stPermFs: '全画面通知',
@@ -706,6 +712,8 @@
       stDateTimeDesc: '打开系统设置',
       stTimerSound: '计时器铃声',
       stTimerVibrate: '计时器振动',
+      stRequireAuth: '锁屏时需要验证身份',
+      stRequireAuthDesc: '需解锁设备才能关闭或延后闹钟和计时器',
       stTheme: '主题',
       stLanguage: '语言',
       stPermFs: '全屏通知权限',
@@ -926,6 +934,8 @@
       stDateTimeDesc: '開啟系統設定',
       stTimerSound: '計時器音效',
       stTimerVibrate: '計時器震動',
+      stRequireAuth: '鎖定畫面時需要驗證身分',
+      stRequireAuthDesc: '需解鎖裝置才能關閉或延後鬧鐘和計時器',
       stTheme: '主題',
       stLanguage: '語言',
       stPermFs: '全螢幕通知權限',
@@ -1146,6 +1156,8 @@
       stDateTimeDesc: '시스템 설정 열기',
       stTimerSound: '타이머 소리',
       stTimerVibrate: '타이머 진동',
+      stRequireAuth: '잠금 화면에서 인증 요구',
+      stRequireAuthDesc: '알람과 타이머를 끄거나 다시 알림하려면 기기 잠금을 해제해야 합니다',
       stTheme: '테마',
       stLanguage: '언어',
       stPermFs: '전체 화면 알림',
@@ -1472,6 +1484,8 @@
     setText('#st-datetime-btn > div > span', t('stDateTimeDesc'));
     setText('#st-timer-sound-btn strong', t('stTimerSound'));
     setText('#st-timer-fade-btn strong', t('stFade'));
+    setText('#st-require-auth-row strong', t('stRequireAuth'));
+    setText('#st-require-auth-row > div > span', t('stRequireAuthDesc'));
     const tvRow = document.querySelector('#st-timer-vibrate')?.closest('.st-row')?.querySelector('strong');
     if (tvRow) tvRow.textContent = t('stTimerVibrate');
     setText('#st-theme-btn strong', t('stTheme'));

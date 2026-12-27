@@ -79,6 +79,7 @@
         snoozeMinutes: 10,
         fadeInSeconds: 5,
         volumeButtonAction: 'volume',
+        requireAuthLock: false,
         weekStart: 1,
         clockStyle: 'digital',
         showSeconds: true,
