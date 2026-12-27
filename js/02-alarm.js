@@ -3879,7 +3879,18 @@
     ], settings.timerFadeInSeconds, v => updateSetting({ timerFadeInSeconds: v }));
   };
   $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').checked }));
-  $('#st-require-auth').addEventListener('change', () => updateSetting({ requireAuthLock: $('#st-require-auth').checked }));
+  $('#st-require-auth').addEventListener('change', () => {
+    const sw = $('#st-require-auth');
+    if (sw.checked) { updateSetting({ requireAuthLock: true }); return; }
+    // Tắt tính năng: phải xác thực 1 lần trước, nếu không thì giữ nguyên trạng thái bật
+    sw.checked = true;
+    const A = window.AndroidClock;
+    if (!A || !A.confirmDeviceCredential) { sw.checked = false; updateSetting({ requireAuthLock: false }); return; }
+    window.__credDone = ok => {
+      if (ok) { sw.checked = false; updateSetting({ requireAuthLock: false }); }
+    };
+    A.confirmDeviceCredential('__credDone');
+  });
   const stThemeBtn = $('#st-theme-btn');
   if (stThemeBtn) stThemeBtn.onclick = () => openRadioDialog(window.ClockI18n ? ClockI18n.t('stTheme') : 'Chủ đề', [
     { value: 'system', label: window.ClockI18n ? ClockI18n.t('themeSystem') : 'Hệ thống' },

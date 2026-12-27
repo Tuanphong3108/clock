@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
     static final String LOCAL_URL = "https://appassets.androidplatform.net/assets/web/index.html";
     private static final int REQ_NOTIF = 1;
     private static final int REQ_PICK_AUDIO = 3;
+    private static final int REQ_CONFIRM_CRED = 4;
+    private String credCallback;
     private static volatile MainActivity instance;
 
     private WebView web;
@@ -329,6 +331,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_CONFIRM_CRED) {
+            final String cb = credCallback; credCallback = null;
+            if (cb != null) js("window." + cb + "&&window." + cb + "(" + (resultCode == RESULT_OK) + ")");
+            return;
+        }
         if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK && data != null && data.getData() != null) {
             final Uri uri = data.getData();
             new Thread(() -> savePickedAudio(uri)).start();
@@ -592,6 +599,21 @@ public class MainActivity extends Activity {
         }
         /** Thư viện Media Player đã chia sẻ (JSON) hoặc "" nếu chưa cài / chưa mở / lỗi. */
         /** Web báo còn lớp để đóng bằng Back hay không; quyết định có đăng ký callback dự đoán cử chỉ quay lại. */
+        /** Cần xác thực (PIN/hình/vân tay của máy) trước khi tắt "Yêu cầu xác thực từ màn hình khoá". Máy không có khoá bảo mật thì cho qua. */
+        @JavascriptInterface public void confirmDeviceCredential(String cb) {
+            final String fn = (cb != null && cb.matches("[A-Za-z_$][A-Za-z0-9_$]*")) ? cb : null;
+            runOnUiThread(() -> {
+                if (fn == null) return;
+                try {
+                    android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+                    if (km == null || !km.isDeviceSecure()) { js("window." + fn + "&&window." + fn + "(true)"); return; }
+                    Intent i = km.createConfirmDeviceCredentialIntent(null, null);
+                    if (i == null) { js("window." + fn + "&&window." + fn + "(true)"); return; }
+                    credCallback = fn;
+                    startActivityForResult(i, REQ_CONFIRM_CRED);
+                } catch (Throwable t) { js("window." + fn + "&&window." + fn + "(false)"); }
+            });
+        }
         @JavascriptInterface public void setBackEnabled(boolean on) {
             runOnUiThread(() -> applyBackEnabled(on));
         }
