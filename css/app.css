@@ -3338,3 +3338,31 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
   opacity: 0.38;
 }
 .c-dialog-text { margin: 0; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
+
+/* ===== Tab nguồn âm thanh: connected button group kiểu M3E (giống tab Thứ bên tkb) =====
+   Các tab dính sát nhau (gap 2px), đầu ngoài bo tròn, đầu trong bo nhỏ. Nhấn: tab đó nở ra (flex-grow) và bo góc co lại 4px,
+   thả ra thì thu về và nảy lại theo spring. Tab đang chọn: nền primary, bo tròn hẳn. */
+.sound-tabs { gap: 2px; padding-inline: 16px; }
+.sound-tab {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border-radius: 8px;
+  transition: border-radius 0.35s var(--m3e-radius-ease), flex-grow 0.35s var(--m3e-fast-spatial), background-color 0.2s var(--m3e-default-effects), color 0.2s var(--m3e-default-effects);
+}
+.sound-tab:first-child { border-radius: 22px 8px 8px 22px; }
+.sound-tab:last-child,
+.sound-tab:nth-last-child(2):has(+ .sound-tab[hidden]) { border-radius: 8px 22px 22px 8px; }
+.sound-tab:first-child:last-child { border-radius: 22px; }
+.sound-tab:active { transform: none; border-radius: 4px; flex-grow: 1.25; }
+.sound-tab.active {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: 22px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-tab { transition: background-color 0.01s, color 0.01s; }
+}
