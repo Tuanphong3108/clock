@@ -921,6 +921,7 @@ html, body {
 .m3e-group > :last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
 .st-row:not(.static):active { background: var(--md-sys-color-surface-high); border-radius: var(--m3e-r-lg-inc); transform: scale(0.988); }
 .st-row.static { cursor: default; }
+.st-row.locked { opacity: .38; pointer-events: none; }
 .st-row > div { flex: 1; min-width: 0; }
 .st-row strong { display: block; font-size: 1rem; font-weight: 500; font-variation-settings: "ROND" 100; }
 .st-row > div > span { display: block; margin-top: 2px; font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
@@ -3336,3 +3337,4 @@ button, a, [role="button"], .fab, .nav-item, .alarm-card, .c-switch, .chip-btn, 
   font-variation-settings: "ROND" 100, "wdth" 25, "wght" 100;
   opacity: 0.38;
 }
+.c-dialog-text { margin: 0; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }

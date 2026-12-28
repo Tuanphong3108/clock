@@ -302,7 +302,9 @@ public class RingActivity extends Activity {
     }
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-            String action = AlarmScheduler.getSettings(this).optString("volumeButtonAction", "volume");
+            org.json.JSONObject st = AlarmScheduler.getSettings(this);
+            // Đang yêu cầu xác thực từ màn hình khoá: nút âm lượng chỉ chỉnh âm lượng, không tắt/báo lại
+            String action = st.optBoolean("requireAuthLock", false) ? "volume" : st.optString("volumeButtonAction", "volume");
             if ("dismiss".equals(action)) {
                 withAuth(ok -> { if (ok) send(RingService.STOP); });
                 return true;

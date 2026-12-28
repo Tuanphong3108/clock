@@ -3559,7 +3559,11 @@
     $('#st-snooze-val').textContent = `${settings.snoozeMinutes} ${tr('unitMin')}`;
     $('#st-fade-val').textContent = settings.fadeInSeconds ? `${settings.fadeInSeconds} ${tr('unitSec')}` : tr('never');
     const vbMap = { volume: tr('volActionVolume'), snooze: tr('volActionSnooze'), dismiss: tr('volActionDismiss') };
-    $('#st-volbtn-val').textContent = vbMap[settings.volumeButtonAction] || tr('volActionVolume');
+    // Đang yêu cầu xác thực thì nút âm lượng bị khoá ở "điều chỉnh âm lượng" (giữ nguyên giá trị đã lưu để trả lại khi tắt)
+    const volLocked = !!settings.requireAuthLock;
+    $('#st-volbtn-btn').classList.toggle('locked', volLocked);
+    $('#st-volbtn-btn').setAttribute('aria-disabled', volLocked ? 'true' : 'false');
+    $('#st-volbtn-val').textContent = volLocked ? tr('stVolBtnLocked') : (vbMap[settings.volumeButtonAction] || tr('volActionVolume'));
     $('#st-weekstart-val').textContent = settings.weekStart === 0 ? tr('weekSun') : settings.weekStart === 6 ? tr('weekSat') : tr('weekMon');
     $('#st-clockstyle-val').textContent = settings.clockStyle === 'analog' ? tr('styleAnalog') : tr('styleDigital');
     $('#st-show-seconds').checked = !!settings.showSeconds;
@@ -3850,6 +3854,7 @@
     ], settings.fadeInSeconds, v => updateSetting({ fadeInSeconds: v }));
   };
   $('#st-volbtn-btn').onclick = () => {
+    if (settings.requireAuthLock) return;
     const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
     openRadioDialog(tr('stVolBtn'), [
       { value: 'volume', label: tr('volActionVolume') }, { value: 'snooze', label: tr('volActionSnooze') }, { value: 'dismiss', label: tr('volActionDismiss') },
@@ -3881,7 +3886,23 @@
   $('#st-timer-vibrate').addEventListener('change', () => updateSetting({ timerVibrate: $('#st-timer-vibrate').checked }));
   $('#st-require-auth').addEventListener('change', () => {
     const sw = $('#st-require-auth');
-    if (sw.checked) { updateSetting({ requireAuthLock: true }); return; }
+    if (sw.checked) {
+      // Bật: hiện hộp thoại nhắc trước, chỉ bật thật khi người dùng đồng ý
+      sw.checked = false;
+      const tr = k => (window.ClockI18n ? ClockI18n.t(k) : k);
+      const p = document.createElement('p');
+      p.className = 'c-dialog-text';
+      p.textContent = tr('stRequireAuthBody');
+      openCustomDialog({
+        title: tr('stRequireAuth'),
+        bodyEl: p,
+        actions: [
+          { label: tr('cancel'), variant: 'tonal' },
+          { label: tr('stRequireAuthEnable'), variant: 'primary', onClick: () => { sw.checked = true; updateSetting({ requireAuthLock: true }); } },
+        ],
+      });
+      return;
+    }
     // Tắt tính năng: phải xác thực 1 lần trước, nếu không thì giữ nguyên trạng thái bật
     sw.checked = true;
     const A = window.AndroidClock;

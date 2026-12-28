@@ -1,1 +1,1 @@
-- Sửa lỗi bấm tắt **Yêu cầu xác thực từ màn hình khoá** không hiện màn hình xác thực: nếu hộp thoại sinh trắc học không dùng được thì tự chuyển sang màn hình xác thực khoá máy.
+- **Yêu cầu xác thực từ màn hình khoá**: bật lên sẽ hiện hộp thoại giải thích trước, chỉ bật khi bạn đồng ý. Khi đang bật, nút âm lượng bị khoá ở chế độ điều chỉnh âm lượng (không tắt hay báo lại chuông được), dòng cài đặt tương ứng chuyển xám.
