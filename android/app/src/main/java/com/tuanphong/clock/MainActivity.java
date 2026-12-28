@@ -123,6 +123,11 @@ public class MainActivity extends Activity {
                 evalJs("window.__onNativeLiveSync && window.__onNativeLiveSync()");
                 flushPendingTab();
             }
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                // Tiến trình vẽ của WebView bị hệ thống thu hồi: không xử lý thì cả app sập. Giữ app sống và tải lại trang.
+                try { v.loadUrl(APP_URL); } catch (Throwable ignored) {}
+                return true;
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) v.loadUrl(LOCAL_URL);
             }
@@ -160,6 +165,7 @@ public class MainActivity extends Activity {
         setContentView(root);
         web.setHapticFeedbackEnabled(false); // không rung mỗi lần nhấn giữ; chỉ rung ở chỗ app chủ động gọi
         web.loadUrl(APP_URL);
+        showLastCrashIfAny();
         captureOpenTabIntent(getIntent());
         AlarmScheduler.rescheduleAll(this);
         // targetSdk 36+: predictive back bật mặc định, hệ thống không còn gọi onBackPressed()
@@ -222,6 +228,29 @@ public class MainActivity extends Activity {
         } catch (Throwable t) { credResult(fn, false); }
     }
     private void credResult(String fn, boolean ok) { js("window." + fn + "&&window." + fn + "(" + ok + ")"); }
+    private void showLastCrashIfAny() {
+        try {
+            android.content.SharedPreferences sp = getSharedPreferences(ClockApp.CRASH_PREFS, MODE_PRIVATE);
+            final String c = sp.getString("last", null);
+            if (c == null) return;
+            sp.edit().remove("last").apply();
+            web.post(() -> {
+                try {
+                    android.app.AlertDialog.Builder bd = new android.app.AlertDialog.Builder(this)
+                            .setTitle("Lần trước app bị sập")
+                            .setMessage(c.length() > 1800 ? c.substring(0, 1800) : c)
+                            .setPositiveButton("Sao chép", (d, w) -> {
+                                try {
+                                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                                    cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", c));
+                                } catch (Throwable ignored) {}
+                            })
+                            .setNegativeButton("Đóng", null);
+                    bd.show();
+                } catch (Throwable ignored) {}
+            });
+        } catch (Throwable ignored) {}
+    }
     private void js(String code) { if (web != null) web.evaluateJavascript(code, null); }
 
     private android.window.OnBackInvokedCallback makeBackCallback() {

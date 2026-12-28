@@ -1,1 +1,1 @@
-- **Yêu cầu xác thực từ màn hình khoá**: bật lên sẽ hiện hộp thoại giải thích trước, chỉ bật khi bạn đồng ý. Khi đang bật, nút âm lượng bị khoá ở chế độ điều chỉnh âm lượng (không tắt hay báo lại chuông được), dòng cài đặt tương ứng chuyển xám.
+- Gia cố khi app bị hệ thống thu hồi tiến trình hiển thị (không còn sập app) và ghi lại vết lỗi lần sập gần nhất để chẩn đoán.
