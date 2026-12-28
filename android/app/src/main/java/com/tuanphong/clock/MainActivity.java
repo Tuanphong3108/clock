@@ -227,7 +227,15 @@ public class MainActivity extends Activity {
             startActivityForResult(i, REQ_CONFIRM_CRED);
         } catch (Throwable t) { credResult(fn, false); }
     }
-    private void credResult(String fn, boolean ok) { js("window." + fn + "&&window." + fn + "(" + ok + ")"); }
+    /** Xác thực thành công -> tắt "Yêu cầu xác thực từ màn hình khoá" ngay ở tầng native; web chỉ đọc lại trạng thái. */
+    private void disableRequireAuthNative() {
+        try {
+            org.json.JSONObject st = AlarmScheduler.getSettings(this);
+            st.put("requireAuthLock", false);
+            AlarmScheduler.saveSettings(this, st.toString());
+        } catch (Throwable ignored) {}
+    }
+    private void credResult(String fn, boolean ok) { if (ok) disableRequireAuthNative(); js("window." + fn + "&&window." + fn + "(" + ok + ")"); }
     private void showLastCrashIfAny() {
         try {
             android.content.SharedPreferences sp = getSharedPreferences(ClockApp.CRASH_PREFS, MODE_PRIVATE);
@@ -371,7 +379,9 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_CONFIRM_CRED) {
             final String cb = credCallback; credCallback = null;
-            try { if (cb != null) credResult(cb, resultCode == RESULT_OK); } catch (Throwable ignored) {}
+            // Ghi trạng thái ở native trước, không phụ thuộc vào việc trang web còn sống hay đã được tạo lại
+            if (resultCode == RESULT_OK) disableRequireAuthNative();
+            try { if (cb != null) js("window." + cb + "&&window." + cb + "(" + (resultCode == RESULT_OK) + ")"); } catch (Throwable ignored) {}
             return;
         }
         if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK && data != null && data.getData() != null) {

@@ -3689,7 +3689,12 @@
       if (ClockBridge.openNotificationSettings) ClockBridge.openNotificationSettings();
     };
   });
+  window.__syncRequireAuthFromNative = () => {
+    try { settings = { ...settings, requireAuthLock: !!ClockBridge.getSettings().requireAuthLock }; } catch (e) {}
+    syncSettingsUI();
+  };
   window.__onAppResume = () => {
+    window.__syncRequireAuthFromNative();
     applyTheme(settings.theme);
     if (window.ClockI18n) ClockI18n.applyDom(settings.language || 'system');
     pullNativeLiveState();
@@ -3907,9 +3912,8 @@
     sw.checked = true;
     const A = window.AndroidClock;
     if (!A || !A.confirmDeviceCredential) { sw.checked = false; updateSetting({ requireAuthLock: false }); return; }
-    window.__credDone = ok => {
-      if (ok) { sw.checked = false; updateSetting({ requireAuthLock: false }); }
-    };
+    // Native tự tắt khi xác thực thành công; web chỉ đọc lại trạng thái từ native
+    window.__credDone = () => window.__syncRequireAuthFromNative();
     try { A.confirmDeviceCredential('__credDone', (window.ClockI18n?.t?.('stRequireAuth') || 'Clock')); }
     catch (e) {
       // APK cũ chưa có hàm 2 tham số: thử bản 1 tham số, không được thì giữ nguyên trạng thái bật (không tắt vòng qua xác thực)

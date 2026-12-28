@@ -1,1 +1,1 @@
-- Gia cố khi app bị hệ thống thu hồi tiến trình hiển thị (không còn sập app) và ghi lại vết lỗi lần sập gần nhất để chẩn đoán.
+- Tắt **Yêu cầu xác thực từ màn hình khoá**: khi xác thực thành công, trạng thái được tắt ngay ở tầng native; giao diện chỉ đọc lại trạng thái, nên không còn mất thay đổi nếu trang bị tải lại.
