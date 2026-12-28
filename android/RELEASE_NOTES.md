@@ -1,1 +1,1 @@
-- Sửa lỗi tắt **Yêu cầu xác thực từ màn hình khoá**: dùng hộp thoại xác thực sinh trắc học của hệ thống ngay trong app (Android 11 trở lên), xác thực xong không còn bị thoát app và tắt được bình thường.
+- Sửa lỗi bấm tắt **Yêu cầu xác thực từ màn hình khoá** không hiện màn hình xác thực: nếu hộp thoại sinh trắc học không dùng được thì tự chuyển sang màn hình xác thực khoá máy.

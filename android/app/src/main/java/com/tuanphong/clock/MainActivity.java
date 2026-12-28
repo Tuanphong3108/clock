@@ -213,6 +213,14 @@ public class MainActivity extends Activity {
     private android.window.OnBackInvokedCallback backCallback;
     private boolean backOn;
 
+    private void confirmViaActivity(android.app.KeyguardManager km, String fn, String ttl) {
+        try {
+            Intent i = km.createConfirmDeviceCredentialIntent(ttl, null);
+            if (i == null) { credResult(fn, false); return; }
+            credCallback = fn;
+            startActivityForResult(i, REQ_CONFIRM_CRED);
+        } catch (Throwable t) { credResult(fn, false); }
+    }
     private void credResult(String fn, boolean ok) { js("window." + fn + "&&window." + fn + "(" + ok + ")"); }
     private void js(String code) { if (web != null) web.evaluateJavascript(code, null); }
 
@@ -610,23 +618,25 @@ public class MainActivity extends Activity {
                     android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
                     if (km == null || !km.isDeviceSecure()) { credResult(fn, true); return; }
                     if (Build.VERSION.SDK_INT >= 30) {
-                        // Hộp thoại sinh trắc học của hệ thống (nằm ngay trên app, không mở Activity riêng)
-                        android.hardware.biometrics.BiometricPrompt bp = new android.hardware.biometrics.BiometricPrompt.Builder(MainActivity.this)
-                                .setTitle(ttl)
-                                .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
-                                        | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-                                .build();
-                        bp.authenticate(new android.os.CancellationSignal(), getMainExecutor(),
-                                new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
-                                    @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { credResult(fn, true); }
-                                    @Override public void onAuthenticationError(int code, CharSequence msg) { credResult(fn, false); }
-                                });
-                        return;
+                        try {
+                            android.hardware.biometrics.BiometricPrompt bp = new android.hardware.biometrics.BiometricPrompt.Builder(MainActivity.this)
+                                    .setTitle(ttl)
+                                    .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                            | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                                    .build();
+                            bp.authenticate(new android.os.CancellationSignal(), getMainExecutor(),
+                                    new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                                        @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { credResult(fn, true); }
+                                        @Override public void onAuthenticationError(int code, CharSequence msg) {
+                                            // 5/10/13: người dùng tự huỷ. Lỗi khác (không có phần cứng, hệ thống từ chối...) thì thử màn hình xác thực khoá máy
+                                            if (code == 5 || code == 10 || code == 13) credResult(fn, false);
+                                            else confirmViaActivity(km, fn, ttl);
+                                        }
+                                    });
+                            return;
+                        } catch (Throwable t) { /* rơi xuống cách dùng màn hình xác thực khoá máy */ }
                     }
-                    Intent i = km.createConfirmDeviceCredentialIntent(ttl, null);
-                    if (i == null) { credResult(fn, true); return; }
-                    credCallback = fn;
-                    startActivityForResult(i, REQ_CONFIRM_CRED);
+                    confirmViaActivity(km, fn, ttl);
                 } catch (Throwable t) { credResult(fn, false); }
             });
         }

@@ -3889,7 +3889,11 @@
     window.__credDone = ok => {
       if (ok) { sw.checked = false; updateSetting({ requireAuthLock: false }); }
     };
-    A.confirmDeviceCredential('__credDone', (window.ClockI18n?.t?.('stRequireAuth') || 'Clock'));
+    try { A.confirmDeviceCredential('__credDone', (window.ClockI18n?.t?.('stRequireAuth') || 'Clock')); }
+    catch (e) {
+      // APK cũ chưa có hàm 2 tham số: thử bản 1 tham số, không được thì giữ nguyên trạng thái bật (không tắt vòng qua xác thực)
+      try { A.confirmDeviceCredential('__credDone'); } catch (e2) { window.__credDone = null; }
+    }
   });
   const stThemeBtn = $('#st-theme-btn');
   if (stThemeBtn) stThemeBtn.onclick = () => openRadioDialog(window.ClockI18n ? ClockI18n.t('stTheme') : 'Chủ đề', [
