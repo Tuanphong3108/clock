@@ -213,6 +213,7 @@ public class MainActivity extends Activity {
     private android.window.OnBackInvokedCallback backCallback;
     private boolean backOn;
 
+    private void credResult(String fn, boolean ok) { js("window." + fn + "&&window." + fn + "(" + ok + ")"); }
     private void js(String code) { if (web != null) web.evaluateJavascript(code, null); }
 
     private android.window.OnBackInvokedCallback makeBackCallback() {
@@ -333,7 +334,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_CONFIRM_CRED) {
             final String cb = credCallback; credCallback = null;
-            if (cb != null) js("window." + cb + "&&window." + cb + "(" + (resultCode == RESULT_OK) + ")");
+            try { if (cb != null) credResult(cb, resultCode == RESULT_OK); } catch (Throwable ignored) {}
             return;
         }
         if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK && data != null && data.getData() != null) {
@@ -599,19 +600,34 @@ public class MainActivity extends Activity {
         }
         /** Thư viện Media Player đã chia sẻ (JSON) hoặc "" nếu chưa cài / chưa mở / lỗi. */
         /** Web báo còn lớp để đóng bằng Back hay không; quyết định có đăng ký callback dự đoán cử chỉ quay lại. */
-        /** Cần xác thực (PIN/hình/vân tay của máy) trước khi tắt "Yêu cầu xác thực từ màn hình khoá". Máy không có khoá bảo mật thì cho qua. */
-        @JavascriptInterface public void confirmDeviceCredential(String cb) {
+        /** Cần xác thực (vân tay/PIN/hình của máy) trước khi tắt "Yêu cầu xác thực từ màn hình khoá". Máy không có khoá bảo mật thì cho qua. */
+        @JavascriptInterface public void confirmDeviceCredential(String cb, String title) {
             final String fn = (cb != null && cb.matches("[A-Za-z_$][A-Za-z0-9_$]*")) ? cb : null;
+            final String ttl = (title == null || title.isEmpty()) ? "Clock" : title;
             runOnUiThread(() -> {
                 if (fn == null) return;
                 try {
                     android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
-                    if (km == null || !km.isDeviceSecure()) { js("window." + fn + "&&window." + fn + "(true)"); return; }
-                    Intent i = km.createConfirmDeviceCredentialIntent(null, null);
-                    if (i == null) { js("window." + fn + "&&window." + fn + "(true)"); return; }
+                    if (km == null || !km.isDeviceSecure()) { credResult(fn, true); return; }
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        // Hộp thoại sinh trắc học của hệ thống (nằm ngay trên app, không mở Activity riêng)
+                        android.hardware.biometrics.BiometricPrompt bp = new android.hardware.biometrics.BiometricPrompt.Builder(MainActivity.this)
+                                .setTitle(ttl)
+                                .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                        | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                                .build();
+                        bp.authenticate(new android.os.CancellationSignal(), getMainExecutor(),
+                                new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                                    @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { credResult(fn, true); }
+                                    @Override public void onAuthenticationError(int code, CharSequence msg) { credResult(fn, false); }
+                                });
+                        return;
+                    }
+                    Intent i = km.createConfirmDeviceCredentialIntent(ttl, null);
+                    if (i == null) { credResult(fn, true); return; }
                     credCallback = fn;
                     startActivityForResult(i, REQ_CONFIRM_CRED);
-                } catch (Throwable t) { js("window." + fn + "&&window." + fn + "(false)"); }
+                } catch (Throwable t) { credResult(fn, false); }
             });
         }
         @JavascriptInterface public void setBackEnabled(boolean on) {

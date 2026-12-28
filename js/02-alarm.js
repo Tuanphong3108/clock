@@ -3889,7 +3889,7 @@
     window.__credDone = ok => {
       if (ok) { sw.checked = false; updateSetting({ requireAuthLock: false }); }
     };
-    A.confirmDeviceCredential('__credDone');
+    A.confirmDeviceCredential('__credDone', (typeof tr === 'function' ? tr('stRequireAuth') : 'Clock'));
   });
   const stThemeBtn = $('#st-theme-btn');
   if (stThemeBtn) stThemeBtn.onclick = () => openRadioDialog(window.ClockI18n ? ClockI18n.t('stTheme') : 'Chủ đề', [

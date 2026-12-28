@@ -1,1 +1,1 @@
-- Cài đặt **Yêu cầu xác thực từ màn hình khoá**: muốn tắt tính năng này phải xác thực bằng khoá của máy (PIN/hình/vân tay) một lần trước, tránh người khác tự tắt đi.
+- Sửa lỗi tắt **Yêu cầu xác thực từ màn hình khoá**: dùng hộp thoại xác thực sinh trắc học của hệ thống ngay trong app (Android 11 trở lên), xác thực xong không còn bị thoát app và tắt được bình thường.
