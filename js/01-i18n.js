@@ -53,6 +53,8 @@
       stVolBtnLocked: 'Khoá ở điều chỉnh âm lượng',
       stTheme: 'Chủ đề',
       stLanguage: 'Ngôn ngữ',
+      stBgMorph: 'Nền hình biến đổi',
+      stBgMorphDesc: 'Hình khối chuyển động nhẹ ở nền ứng dụng',
       stPermFs: 'Thông báo toàn màn hình khoá',
       stBattery: 'Chạy nền không hạn chế',
       battTitle: 'Chạy nền không hạn chế',
@@ -278,6 +280,8 @@
       stVolBtnLocked: 'Locked to volume control',
       stTheme: 'Theme',
       stLanguage: 'Language',
+      stBgMorph: 'Morphing background',
+      stBgMorphDesc: 'Softly moving shapes behind the app',
       stPermFs: 'Full-screen notifications',
       stBattery: 'Unrestricted background',
       battTitle: 'Unrestricted background',
@@ -503,6 +507,8 @@
       stVolBtnLocked: '音量調整に固定',
       stTheme: 'テーマ',
       stLanguage: '言語',
+      stBgMorph: 'モーフィング背景',
+      stBgMorphDesc: 'アプリの背景で図形がゆっくり動きます',
       stPermFs: '全画面通知',
       stBattery: 'バックグラウンドを制限しない',
       battTitle: 'バックグラウンドを制限しない',
@@ -728,6 +734,8 @@
       stVolBtnLocked: '已锁定为调节音量',
       stTheme: '主题',
       stLanguage: '语言',
+      stBgMorph: '动态变形背景',
+      stBgMorphDesc: '应用背景中的柔和动态图形',
       stPermFs: '全屏通知权限',
       stBattery: '后台不受限制',
       battTitle: '后台不受限制',
@@ -953,6 +961,8 @@
       stVolBtnLocked: '已鎖定為調整音量',
       stTheme: '主題',
       stLanguage: '語言',
+      stBgMorph: '動態變形背景',
+      stBgMorphDesc: '應用程式背景中的柔和動態圖形',
       stPermFs: '全螢幕通知權限',
       stBattery: '背景不受限制',
       battTitle: '背景不受限制',
@@ -1178,6 +1188,8 @@
       stVolBtnLocked: '볼륨 조절로 고정',
       stTheme: '테마',
       stLanguage: '언어',
+      stBgMorph: '모핑 배경',
+      stBgMorphDesc: '앱 배경에서 부드럽게 움직이는 도형',
       stPermFs: '전체 화면 알림',
       stBattery: '백그라운드 제한 없음',
       battTitle: '백그라운드 제한 없음',
@@ -1509,6 +1521,10 @@
     setText('#st-theme-btn strong', t('stTheme'));
     setText('#st-lang-btn strong', t('stLanguage'));
     setText('#st-lang-val', langDisplayName(currentMode));
+    setText('#st-bg-morph-row strong', t('stBgMorph'));
+    setText('#st-bg-morph-row > div > span', t('stBgMorphDesc'));
+    const bgmInput = document.querySelector('#st-bg-morph');
+    if (bgmInput) bgmInput.setAttribute('aria-label', t('stBgMorph'));
     setText('#st-perm-fullscreen strong', t('stPermFs'));
     setText('#st-battery-row strong', t('stBattery'));
     setText('#batt-title', t('battTitle'));
