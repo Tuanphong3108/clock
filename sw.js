@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'clock-';
-const CACHE_VERSION = 'clock-m3e-redesign-57';
+const CACHE_VERSION = 'clock-m3e-redesign-58';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime`;
 const RUNTIME_OLD_PREFIX = `${CACHE_PREFIX}runtime-`;
@@ -8,6 +8,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './css/app.css',
+  './css/bg-morph.css',
   './css/fonts/gsf-latin.woff2',
   './css/fonts/gsf-latin-ext.woff2',
   './css/fonts/gsf-vietnamese.woff2',
@@ -17,7 +18,9 @@ const APP_SHELL = [
   './js/24-m3e-loader.js',
   './js/01-i18n.js',
   './js/02-alarm.js',
-  './js/06-android-bridge.js'
+  './js/06-android-bridge.js',
+  './js/40-bg-morph.js',
+  './js/41-reload-overlay.js'
 ];
 
 const CDN_HOSTS = new Set([
